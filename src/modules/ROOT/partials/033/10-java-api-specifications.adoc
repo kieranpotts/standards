@@ -17,15 +17,32 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
+import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 public class User {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+  @GeneratedValue(strategy = GenerationType.SEQUENCE)
+  private @Nullable Long id;
+
+  @Version
+  private int version;
 
   private String name;
   private String email;
+
+  protected User() {}
+
+  public User(String name, String email) {
+    this.name = Objects.requireNonNull(name, "name");
+    this.email = Objects.requireNonNull(email, "email");
+  }
+
+  public @Nullable Long getId() {
+    return id;
+  }
 
   // …
 }
@@ -45,7 +62,359 @@ JPA is widely used in enterprise applications and is a key part of the Jakarta E
 
 For more complex interactions, such as queries that involve deep joins, or otherwise where performance optimization is a key design constraint, it may be more appropriate to use a lower-level abstraction, or no abstraction at all.
 
-[#legacy-apis]
+=== Entity classes
+
+An entity class MUST have a constructor with no parameters, for the JPA provider to use. It SHOULD be `protected`, so other code does not use it by mistake. An entity class MUST NOT be `final` or have `final` methods, because providers such as Hibernate create subclasses of it, called *proxies*, for lazy loading. A record is always `final`, so it cannot be an entity.
+
+Generated IDs SHOULD use `GenerationType.SEQUENCE` where the database supports sequences. With `IDENTITY`, the database generates the ID when it inserts the row, so Hibernate cannot batch the inserts.
+
+An enum attribute MUST be mapped with `@Enumerated(EnumType.STRING)`, or a converter that stores a fixed code. The default mapping stores each constant's ordinal, which changes if the constants are reordered. `EnumType.STRING` stores the constant's name, so renaming a constant requires a data migration.
+
+Entities SHOULD NOT override `equals()` and `hashCode()` unless entities from different persistence contexts are compared, or detached entities are kept in hash-based collections. Within one persistence context, each row is always represented by the same object. Where an entity does override these methods, the following rules apply.
+
+* Where the entity has a unique value that never changes, such as an ISBN, the methods SHOULD use that value alone.
+
+* Otherwise, `equals()` SHOULD compare the generated IDs, and treat an entity with no ID as equal only to itself. `hashCode()` MUST NOT use the generated ID, because the ID is `null` until the entity is saved, and the hash code would then change. It SHOULD return the same value for every instance of the class.
+
+* `equals()` MUST check the type with `instanceof`, not `getClass()`, and read the other object's values through its getters. The other object could be a proxy, which is a subclass, and whose fields might not have been set.
+
+* Neither method may use associations, which can cause lazy loading or infinite recursion. The same applies to `toString()`.
+
+[source,java]
+----
+@Override
+public boolean equals(@Nullable Object object) {
+  if (this == object) {
+    return true;
+  }
+
+  return (object instanceof User other)
+      && (id != null)
+      && id.equals(other.getId());
+}
+
+@Override
+public int hashCode() {
+  return User.class.hashCode();
+}
+----
+
+=== Fetching
+
+`@ManyToOne` and `@OneToOne` associations SHOULD be mapped with `fetch = FetchType.LAZY`, as {link-hibernate-user-guide}[Hibernate recommends]. Their default is `EAGER`, which loads the other entity every time, even where it is not needed. Even with `LAZY`, Hibernate usually loads a `@OneToOne` association eagerly on the side that does not have the foreign key, so that side SHOULD NOT be mapped unless it is needed.
+
+[source,java]
+----
+/* ✗ Every query for an order also loads its customer. */
+@ManyToOne
+private Customer customer;
+
+/* ✓ The customer is loaded only when it is needed. */
+@ManyToOne(fetch = FetchType.LAZY)
+private Customer customer;
+----
+
+Each query SHOULD load the associations that its caller needs. Otherwise, code that loads a list of entities, and then uses an association of each one, runs one more query for each entity. This is the *N+1 query problem*. Use a fetch join, an entity graph, batch fetching, or a projection of only the values that are needed. Tests for these queries MAY check how many SQL statements they run. An association SHOULD NOT be changed to `EAGER` just to fix a lazy-loading error, because the change then affects every query.
+
+[source,java]
+----
+/* ✗ Runs one query for the orders, then more for their customers. */
+var orders = entityManager
+    .createQuery("select o from Order o", Order.class)
+    .getResultList();
+for (var order : orders) {
+  print(order.getCustomer().getName());
+}
+
+/* ✓ Loads the orders and their customers in a single query. */
+var orders = entityManager
+    .createQuery("select o from Order o join fetch o.customer", Order.class)
+    .getResultList();
+----
+
+Entities SHOULD NOT be converted directly to JSON, eg. in an API response. Doing so can cause lazy loading or infinite recursion, and can expose private data. Use a separate type, such as a record, with only the values that the client needs.
+
+=== Updates
+
+An entity that is built from a web request MUST NOT be passed to `merge()`. Any field that is missing from the request would overwrite the stored value with `null` or a default, and the client could change fields that it is not allowed to. Load the entity in a transaction, and set only the fields that the client can change. JPA saves changes to a managed entity automatically, so it does not need to be passed to `merge()` or `persist()`.
+
+[source,java]
+----
+/* ✗ Overwrites every field, including any that the request omits. */
+entityManager.merge(request.toUser());
+
+/* ✓ Changes only the field that the client is allowed to change. */
+User user = loadManagedUser(userId);
+user.changeEmail(request.email());
+----
+
+An entity that more than one user or process can update SHOULD have a `@Version` field. JPA checks the version on each update, and throws an exception if another transaction has changed or deleted the row since the entity was loaded, rather than overwriting the other change. Application code MUST NOT change this field.
+
+`@Version` alone does not detect a change that another user made while a form was open, because the request that saves the form loads the latest version of the entity. Where such a change matters, send the version to the client with the data, and compare it with the loaded entity's version before making the update.
+
+=== Schema changes
+
+Production database schemas MUST be changed using versioned migrations, with a tool such as Flyway or Liquibase, so the changes can be reviewed and tested. Hibernate's automatic schema changes, such as `hibernate.hbm2ddl.auto=update`, MUST NOT be used in production. The `validate` option MAY be used, because it only checks that the schema matches the entities.
+
+Data migrations in general are covered by xref:045.adoc[*TS-45: Data Migrations*].
+
+== Serialization
+
+Java's built-in serialization MUST NOT be used to deserialize untrusted data. An attacker can combine classes that are already on the classpath to run code on the system. Checking or casting the object afterward is too late, because the code can run before `readObject()` returns.
+
+New code SHOULD NOT use built-in serialization at all. Deserializing an ordinary serializable class does not run its constructor, so the constructor's validation is skipped. The class's `private` fields also become part of the stored format. Use a format such as JSON or Protocol Buffers instead, and choose the types to create in code. Libraries for these formats MUST NOT be configured to let untrusted data choose which classes to create.
+
+Where existing code has to use built-in serialization, it MUST read only trusted data. It MUST also use an `ObjectInputFilter` (JDK 9 or later) that allows only the classes it needs, and rejects all others. A filter reduces the risk, but does not make untrusted data safe to read.
+
+[source,java]
+----
+var filter = ObjectInputFilter.Config.createFilter(
+    "maxdepth=5;maxbytes=10000;com.example.orders.OrderSnapshot;!*");
+
+try (var fileInput = Files.newInputStream(path);
+    var objectInput = new ObjectInputStream(fileInput)) {
+  objectInput.setObjectInputFilter(filter);
+  return (OrderSnapshot) objectInput.readObject();
+}
+----
+
+== Tokens and secrets
+
+Values that have to be unpredictable, such as tokens, keys, and generated passwords, MUST be generated with `SecureRandom`. The other random number classes, such as `Random` and `ThreadLocalRandom`, are predictable enough that an attacker might be able to work out the next value.
+
+[source,java]
+----
+byte[] bytes = new byte[32];
+secureRandom.nextBytes(bytes);
+String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+----
+
+Secret values, such as tokens and message signatures, MUST be compared as bytes with `MessageDigest.isEqual`. `String.equals` and `Arrays.equals` can return as soon as they find a difference, so the time they take can reveal how much of a guess is correct.
+
+[source,java]
+----
+/* ✗ The time taken can reveal how much of the signature matches. */
+if (Arrays.equals(expectedSignature, signature)) {
+  // …
+}
+
+/* ✓ The time taken does not depend on where the bytes differ. */
+if (MessageDigest.isEqual(expectedSignature, signature)) {
+  // …
+}
+----
+
+== Untrusted input
+
+Values in SQL, JPQL, and HQL queries MUST be bound as parameters, not added to the query text. Otherwise, an attacker can use a value to change what the query does. A `PreparedStatement` gives no protection to values that are already part of its SQL. Table names, column names, and keywords, such as a sort direction, cannot be bound as parameters. Where one of these depends on input, choose it from a fixed list of allowed values.
+
+[source,java]
+----
+/* ✗ The email address can change the query. */
+var query = connection.prepareStatement(
+    "SELECT id FROM customer WHERE email = '" + email + "'");
+
+/* ✓ The database always treats the email address as a value. */
+var query = connection.prepareStatement(
+    "SELECT id FROM customer WHERE email = ?");
+query.setString(1, email);
+----
+
+Untrusted text MUST NOT be used as a format string, eg. as the first argument of `String.format`. Any format specifiers in the text can cause an exception, or include other arguments in the output. Pass the text as an argument instead, eg. `String.format("%s", text)`.
+
+Untrusted text MUST NOT be used as a regular expression. Use `Pattern.quote` where a regular expression has to match the text literally.
+
+A regular expression that is applied to untrusted text MUST NOT be open to regular expression denial of service (ReDoS). When part of a match fails, Java goes back and tries other ways to match the text. Some expressions have so many possibilities that a short input can keep a thread busy for a long time, and Java's regular expression engine has no timeout. The following rules reduce the risk.
+
+* Do not use nested quantifiers, such as `(a+)+`, or repeated alternatives that can match the same text, such as `(a|a)*`.
+* Use possessive quantifiers, such as `a++`, where they do not change what the expression is meant to match.
+* Limit the length of the text before matching it.
+
+== File paths
+
+Where untrusted input is used in a file path, an attacker might be able to read or change files outside the intended directory. This is called {link-owasp-path-traversal}[path traversal]. The input can contain `../`, or be an absolute path. If the argument of `Path.resolve` is an absolute path, the method ignores the base directory and returns the argument.
+
+Untrusted input SHOULD NOT be used in file paths. Use it to look up a file instead, such as by an ID that the application maps to a path. Where an application saves an uploaded file, it SHOULD generate the file's name itself.
+
+Where untrusted input has to be used in a path, the code MUST check that the resulting path is inside the intended directory, and reject the input if it is not. Removing sequences such as `../` from the input MUST NOT be used instead of this check. The check MUST use `Path.startsWith`, not `String.startsWith`. As strings, `/data/reports-private` starts with `/data/reports`, but as paths it does not.
+
+* *Existing files.* Call `toRealPath()` on both the directory and the resulting path {link-cert-fio16-j}[before checking them], and then use the checked path to open the file. By default, `toRealPath()` {link-path}[resolves symbolic links], as well as names such as `..`. `normalize()` does not resolve symbolic links, so a link inside the directory could still lead to a file outside it.
+
+* *New files.* `toRealPath()` throws an exception if the file does not exist. Call it on the directory, resolve the input against the result, and call `normalize()` on the new path before comparing them. This does not detect symbolic links below the directory, so untrusted users MUST NOT be able to create links there.
+
+In both cases, the files could change between the check and their use. Untrusted users MUST NOT be able to replace files, directories, or links in the checked path.
+
+[source,java]
+----
+/* ✗ The name can contain "../", or be an absolute path. */
+Path report = reportDirectory.resolve(fileName);
+return Files.readString(report);
+
+/* ✓ The real path is checked, and then used to open the file. */
+Path root = reportDirectory.toRealPath();
+Path report = root.resolve(fileName).toRealPath();
+if (!report.startsWith(root)) {
+  throw new IllegalArgumentException("Invalid file name.");
+}
+return Files.readString(report);
+----
+
+The names of the entries in an archive, such as a ZIP file, are also untrusted input, unless the archive comes from a trusted source. An entry name that contains `../` can make the code write a file outside the target directory, which is called {link-snyk-zip-slip}[Zip Slip]. The path of every entry MUST be checked before anything is written to it, including creating directories. Untrusted archives SHOULD be extracted into a new, empty directory, without creating any symbolic links that they contain. The code SHOULD also limit the total size of the extracted data, {link-oracle-secure-coding}[without relying on the sizes] given in the archive.
+
+[source,java]
+----
+Path root = targetDirectory.toRealPath();
+Path target = root.resolve(entry.getName()).normalize();
+if (!target.startsWith(root)) {
+  throw new IOException("Invalid archive entry.");
+}
+----
+
+== External commands
+
+Application code SHOULD use a Java API or library rather than run an external command, where a suitable one exists. This avoids {link-owasp-command-injection}[command injection], where an attacker uses input to change which commands are run, or what they do.
+
+Where an external command is needed, the following rules apply.
+
+* Untrusted input MUST NOT be included in a command that is run by a shell or other command interpreter, such as `sh -c` or `cmd /c`. The shell can treat characters such as `;`, `|`, and `&` as part of the command. Untrusted input MUST NOT be used to create scripts for an interpreter to run, either.
+
+* Untrusted input MUST NOT be used as the name or path of the program. Where input has to select a program, choose it from a fixed list of allowed values.
+
+* Use `ProcessBuilder`, and pass the program and each argument as a separate string. `Runtime.exec(String)`, and its overloads that take the command as a single string, MUST NOT be used. They are deprecated since JDK 18, and split the command at whitespace, so input that contains a space can add extra arguments.
+
+* Untrusted input SHOULD NOT be used in arguments, even as separate strings. Oracle's {link-oracle-secure-coding}[Secure Coding Guidelines] advise against it, because how arguments are handled depends on the platform, and a program can treat a value that starts with `-` or `/` as an option. Where the program supports it, pass the data another way, such as through standard input or a temporary file.
+
+* Where untrusted input has to be an argument, the code MUST check it against a list of allowed values, or a strict pattern that limits its characters and length. A file path MUST be checked as described in the previous section instead. Where the program supports it, put `--` before values that are not options, so that the program does not treat them as options. This does not make the values themselves safe. A URL, for example, could still refer to an internal system.
+
+* Run the command with the lowest privileges that it needs.
+
+[source,java]
+----
+/* ✗ The shell can run commands that are included in the file name. */
+var builder = new ProcessBuilder(
+    "sh", "-c", "file --brief --mime-type " + fileName);
+
+/* ✓ There is no shell, and the path has already been checked. */
+var builder = new ProcessBuilder(
+    "file", "--brief", "--mime-type", "--", checkedPath.toString());
+----
+
+== XML processing
+
+XML from an untrusted source can contain an XML external entity (XXE) attack. An XML document can include a document type definition (DTD), which can define entities that refer to files or URLs. If the parser loads them, an attacker might be able to read local files, make the server send requests to other systems (server-side request forgery, or SSRF), or use up the server's resources. The JDK's XML processors {link-oracle-jaxp-security}[do not restrict external entities by default], even though secure processing is enabled by default.
+
+Code that processes untrusted XML MUST prevent access to external resources. It SHOULD reject or disable DTDs entirely. The settings depend on the API. The following table is based on the {link-owasp-xxe}[OWASP XXE Prevention Cheat Sheet], and applies to the JDK's built-in implementations on JDK 9 or later.
+
+[cols="1,2"]
+|===
+| API | Settings
+
+| `DocumentBuilderFactory`, `SAXParserFactory`
+| Set the `disallow-doctype-decl` feature and `XMLConstants.FEATURE_SECURE_PROCESSING` to `true`, before creating the parser. Leave XInclude disabled.
+
+| `XMLInputFactory` (StAX)
+| Set `SUPPORT_DTD` and `IS_SUPPORTING_EXTERNAL_ENTITIES` to `false`, and set an `XMLResolver` that throws an exception. StAX does not support `FEATURE_SECURE_PROCESSING`.
+
+| `TransformerFactory` (XSLT)
+| Set `FEATURE_SECURE_PROCESSING` to `true`, and the `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` attributes to an empty string, before compiling the style sheet. Use only trusted style sheets.
+
+| `SchemaFactory`
+| Set `FEATURE_SECURE_PROCESSING` to `true`, and the `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_SCHEMA` properties to an empty string, before compiling the schema. Use only trusted schemas.
+
+| `XPath`, JAXB `Unmarshaller`
+| Do not pass these APIs raw XML. Give `XPath` a document from a secured `DocumentBuilder`, and give the `Unmarshaller` a secured StAX reader.
+|===
+
+[source,java]
+----
+/* ✗ By default, the parser loads external entities. */
+var factory = DocumentBuilderFactory.newInstance();
+Document document = factory.newDocumentBuilder().parse(untrustedStream);
+
+/* ✓ The parser rejects any document that contains a DOCTYPE. */
+var factory = DocumentBuilderFactory.newDefaultInstance();
+factory.setFeature(
+    "http://apache.org/xml/features/disallow-doctype-decl", true);
+factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+Document document = factory.newDocumentBuilder().parse(untrustedStream);
+----
+
+The XML SHOULD be passed to the parser as a stream. These settings do not restrict a file name or URL that is passed directly to the parser, so it MUST NOT come from an untrusted source.
+
+If a required security setting is not supported, the code MUST stop, rather than catch the exception and parse the XML anyway. `newInstance()` can select a third-party implementation that has different settings. The code SHOULD use `newDefaultInstance()`, or `newDefaultFactory()` for StAX, to select the JDK's own implementation. Where it uses a third-party implementation, the settings MUST be checked against that implementation's documentation. `setExpandEntityReferences(false)` MUST NOT be relied on to prevent XXE attacks, because it only changes how entity references appear in the parsed document.
+
+Where an application needs DTDs, or external schemas or style sheets, another approach MAY be used, such as a resolver or an XML catalog that allows only approved local resources. The code MUST still block all other external access, and limit how far entities can be expanded. Tests SHOULD check that XML containing an external entity cannot be used to read a local file.
+
+== HTTP clients
+
+Code that uses `java.net.http.HttpClient` (JDK 11 or later) MUST set a connection timeout on the client, and a timeout on each request. There are no timeouts by default, so a server that does not respond can make the calling code wait forever.
+
+What the request timeout covers {link-jdk-26-release-notes}[depends on the JDK version].
+
+* *JDK 11 to 25.* The timeout applies only until the response headers are received. Where a slow response body would be a problem, the code MUST also limit the time it takes to receive the body.
+
+* *JDK 26 or later.* The timeout also covers receiving the response body. Before upgrading to JDK 26 or later, check that existing timeouts are long enough for large or slow response bodies.
+
+Code that supports versions from both groups MUST follow the rule for JDK 11 to 25, and its request timeouts MUST also allow enough time to receive the body.
+
+[source,java]
+----
+var client = HttpClient.newBuilder()
+    .connectTimeout(Duration.ofSeconds(5))
+    .build();
+
+var request = HttpRequest.newBuilder(uri)
+    .timeout(Duration.ofSeconds(10))
+    .build();
+----
+
+== Character encodings
+
+Code that supports JDK 17 or earlier MUST specify the character encoding wherever it converts between text and bytes using an API that would otherwise use the default, such as `new String(bytes)`, `getBytes()`, or `FileReader`. On these versions, the default depends on the operating system and its settings. From JDK 18, the default is UTF-8 on every platform, unless it is changed when the JVM starts. Data in any other encoding MUST always be read and written with that encoding specified.
+
+[source,java]
+----
+/* ✗ On JDK 17 or earlier, the result depends on the machine. */
+byte[] bytes = text.getBytes();
+
+/* ✓ The result is the same on every machine. */
+byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+----
+
+== Current date and time
+
+Code that gets the current local date or time MUST specify the time zone. Methods such as `LocalDate.now()` use the JVM's default time zone, which can differ between a server and a developer's machine. As xref:047.adoc[*TS-47: Dates and Times*] requires the current time to come from an injected clock, set the zone on that clock.
+
+[source,java]
+----
+/* ✗ Uses the system clock, and the machine's time zone. */
+LocalDate today = LocalDate.now();
+
+/* ✓ Uses the injected clock, and the customer's time zone. */
+LocalDate today = LocalDate.now(clock.withZone(customerZone));
+----
+
+== Reflection
+
+Application code SHOULD NOT use reflection where an interface, a lambda, or pattern matching would work. The compiler cannot check that a member accessed by reflection exists, or has the expected type, so mistakes cause exceptions at run time. Renaming a member can break the code without a compile-time error. Reflection can also bypass access modifiers, unless modules prevent it, and can be slower than ordinary code.
+
+A class name from untrusted input MUST NOT be used to load a class, eg. with `Class.forName`. Where input has to select an implementation, choose it from a fixed list of allowed values.
+
+[source,java]
+----
+/* ✗ The input can name any class on the classpath. */
+var exporter = (Exporter) Class.forName(request.format())
+    .getDeclaredConstructor()
+    .newInstance();
+
+/* ✓ The input can only select a known exporter. */
+Exporter exporter = switch (request.format()) {
+  case "csv" -> new CsvExporter();
+  case "json" -> new JsonExporter();
+  default -> throw new IllegalArgumentException("Unknown format.");
+};
+----
+
 == Legacy APIs
 
 New code MUST NOT use a deprecated API, whether in the JDK or in a library. Existing code that already uses one MAY keep doing so when it is changed for another reason, to stay consistent with its surroundings, but the deprecation is a reason to migrate it, not a style to copy.
@@ -81,10 +450,9 @@ Date due = new Date(System.currentTimeMillis() + 86_400_000L);
 
 /* ✓ Their modern replacements. */
 Deque<Node> pending = new ArrayDeque<>();
-Instant due = Instant.now().plus(Duration.ofDays(1));
+Instant due = clock.instant().plus(Duration.ofDays(1));
 ----
 
-[#console-output]
 == Console output
 
 Production code MUST NOT write diagnostic output to `System.out` or `System.err`, whether directly, eg. with `System.out.println()`, or indirectly, eg. with `Throwable.printStackTrace()`. Output written this way bypasses the logging framework. It carries no level, timestamp, or logger name, it cannot be filtered, routed, or rate-limited, and in some runtime environments it is discarded altogether. Use the project's logging API instead.
@@ -107,7 +475,6 @@ A command-line program whose purpose is to write to standard output or standard 
 
 Logging practice, in general, is covered by xref:057.adoc[*TS-57: Logging, Monitoring, Observability*].
 
-[#deferred-log-formatting]
 == Deferred log formatting
 
 As per the logging rules defined in xref:057.adoc[*TS-57*], log statements SHOULD NOT do work that is thrown away when their level is disabled. In the first of the following examples, because Java evaluates a method's arguments before calling it, the string concatenation is built in full, and then discarded. The second example instead passes a message template and its arguments, rather than a pre-built string. With SLF4J, the `{}` placeholders are filled in only when the entry is written.
@@ -139,7 +506,7 @@ Where neither form fits, for example where several statements share one expensiv
 [source,java]
 ----
 if (logger.isDebugEnabled()) {
-  var snapshot = cache.snapshot();
+  CacheSnapshot snapshot = cache.snapshot();
   logger.debug("Cache entries: {}", snapshot.size());
   logger.debug("Cache hit rate: {}", snapshot.hitRate());
 }

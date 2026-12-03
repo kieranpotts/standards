@@ -1,4 +1,3 @@
-[#javadoc]
 = Javadoc
 
 Javadoc is a developer tool, intended to help developers understand, maintain, change, and extend the code. Javadoc comments are read by humans in passing, as they read through the code. They're also parsed by tools. Code editors display them alongside the code they document, and the Javadoc tool generates API documentation from them.
@@ -7,13 +6,13 @@ Javadoc is a developer tool, intended to help developers understand, maintain, c
 
 Javadoc comments SHOULD be used as *API specification*. They specify an interface contract, including parameter ranges and thrown exception types, plus behavior that a caller can rely on, including edge cases.
 
-Javadoc comments SHOULD NOT be used as a *programming guide* — illustrative material such as extended usage examples, term definitions, conceptual overviews, and notes on known bugs or workarounds. That material SHOULD instead be placed in a README or other out-of-band document, which the Javadoc links to.
+Javadoc comments MAY also include usage examples, and explanations that help developers to use the API. They SHOULD be kept clearly separate from the contract. Longer material, such as tutorials, conceptual overviews, and notes on known bugs or workarounds, SHOULD usually go in a README or other out-of-band document, which the Javadoc links to.
 
-A single Javadoc comment MUST NOT mix the two concerns. Where a comment would need to both specify a contract and explain a concept, the contract SHOULD stay in the Javadoc and the explanation SHOULD move out-of-band, unless it is short.
+Javadoc SHOULD NOT be used to document implementation details that callers and subclasses do not rely on, such as the algorithm used in a method. Implementation comments SHOULD be used for that purpose.
 
-A short, focused usage example MAY be included in a Javadoc comment where it clarifies the contract itself — for example, showing the shape of an accepted input.
+Where a method can be overridden, subclass authors might need to know how it is implemented, such as which other overridable methods it calls. This information SHOULD be included in its Javadoc, and kept separate from the contract that applies to every implementation. The JDK uses the `@implSpec` tag for this, and has similar tags for API notes (`@apiNote`) and implementation notes (`@implNote`). These tags are described in a {link-jep-8068562}[draft JEP]. Other projects MAY use them too, but they are not standard tags. Each one MUST be registered using the Javadoc tool's `-tag` option, eg. `-tag "implSpec:a:Implementation Requirements:"`, or the tool reports it as an unknown tag. They go after the main description, and before `@param`.
 
-Javadoc MUST NOT be used to document implementation details, such as the algorithm used in a method. Implementation comments MUST be used for that purpose. Information about a class, interface, field, or method that is not appropriate for a Javadoc comment SHOULD instead go in an implementation comment immediately after the declaration.
+Information about a class, interface, field, or method that is not appropriate for a Javadoc comment SHOULD instead go in an implementation comment immediately after the declaration.
 
 == Scope
 
@@ -79,11 +78,15 @@ Javadoc MUST distinguish overloaded methods and constructors from each other. Ea
 [source,java]
 ----
 /// Parses a date in ISO 8601 format, such as `2026-09-19`.
+///
+/// @throws DateTimeParseException if `text` is not a valid date
 public static LocalDate parse(String text) {
   // …
 }
 
 /// Parses a date in the given format.
+///
+/// @throws DateTimeParseException if `text` does not match `format`
 public static LocalDate parse(String text, DateTimeFormatter format) {
   // …
 }
@@ -108,7 +111,7 @@ A codebase that targets JDK 23 or later SHOULD write Javadoc comments in Markdow
 
 [IMPORTANT]
 ====
-The Javadoc tool in JDK 22 and earlier treats `///` lines as ordinary line comments, and does not process them as Javadoc. A codebase that targets a runtime older than JDK 23 MUST use classic HTML Javadoc comments instead. A codebase MUST NOT mix the two notations.
+The Javadoc tool in JDK 22 and earlier treats `///` lines as ordinary line comments, and does not process them as Javadoc. A codebase that targets a runtime older than JDK 23 MUST use classic HTML Javadoc comments instead. A codebase SHOULD NOT mix the two notations, except while it is being migrated from one to the other.
 ====
 
 In the Markdown notation, each line of the comment begins with `///`, and a run of consecutive `///` lines forms a single comment.
@@ -129,7 +132,7 @@ Each `///` MUST be indented to the same level as the declaration it documents, a
 
 Paragraphs are separated by a line containing only `///`. HTML elements SHOULD NOT be used where Markdown has an equivalent.
 
-Where a Javadoc comment refers to a Java keyword, a package name, a class, interface, method, or field name, a parameter name, or a code fragment, that text MUST be formatted as inline code, with backticks. A multi-line code example MUST be written as a fenced code block.
+Where a Javadoc comment refers to a Java keyword, a package name, a class, interface, method, or field name, a parameter name, or a code fragment, that text MUST be formatted as inline code, with backticks. A multi-line code example SHOULD be written as a fenced code block, or with the `{@snippet}` inline tag.
 
 A link to another class, method, or field SHOULD be written as a Markdown reference link — for example, `[List]`, `[List#add(Object)]`, or `[the list][List]`. The Javadoc tool resolves and checks these links. Inline tags such as `{@return}` and `{@inheritDoc}` are still available in Markdown Javadoc comments.
 
@@ -152,7 +155,6 @@ public static List<String> split(String text) {
 }
 ----
 
-[#classic-html-javadoc]
 === Classic HTML Javadoc comments
 
 A codebase that targets a runtime older than JDK 23 writes Javadoc comments in the classic `/** … */` notation, with HTML markup. The rules in the rest of this section apply, with the following substitutions.
@@ -171,7 +173,7 @@ In the multi-line form, the opening `/**` MUST be on its own line, indented to t
 
 Each paragraph after the first MUST begin with `<p>`, placed immediately before the first word of the paragraph with no space after it. A blank line (containing only the aligned leading `*`) SHOULD separate paragraphs. The tag of any other block-level HTML element, such as `<ul>`, `<ol>`, `<table>`, or `<pre>`, begins its own block and MUST NOT be preceded by `<p>`.
 
-Code MUST be formatted with the `{@code …}` inline tag rather than `<code>` tags, since `{@code}` escapes HTML special characters. A multi-line code example MUST be written as `<pre>{@code … }</pre>`.
+Code MUST be formatted with the `{@code …}` inline tag rather than `<code>` tags, since `{@code}` escapes HTML special characters. A multi-line code example SHOULD be written with the {link-jep-413}[`{@snippet}`] inline tag (JDK 18 or later). It supports syntax highlighting, and can include code from an external file, which makes it easier for other tools to compile and test the example. The Javadoc tool does not compile or test it. With older versions of the Javadoc tool, use `<pre>{@code … }</pre>` instead.
 
 A link to another class, method, or field SHOULD be written with the `{@link}` inline tag.
 
@@ -182,9 +184,9 @@ A link to another class, method, or field SHOULD be written with the `{@link}` i
  * from each. Empty fields are kept, so the result always has one more
  * element than the number of commas in {@code text}.
  *
- * <pre>{@code
+ * {@snippet :
  * var fields = Fields.split("a, b,,c");  // ["a", "b", "", "c"]
- * }</pre>
+ * }
  *
  * <p>To join the fields again, use {@link #join(List)}.
  *
@@ -221,8 +223,10 @@ Where the first sentence would not make a good summary — because it runs long,
 
 [source,java]
 ----
-/// {@summary Approximates pi to the given precision.} The result is
-/// accurate to within 1.0 e-6 of the true value.
+/// {@summary Approximates pi to the given precision.} The last digit is
+/// rounded, so it might differ from the same digit of pi.
+///
+/// @param digits the number of decimal places, from 1 to 15
 public static double pi(int digits) {
   // …
 }
@@ -289,15 +293,16 @@ Columns MAY be aligned across a run of block tags, but this is a cosmetic choice
 /// @throws IllegalArgumentException if `amount` is zero or negative
 /// @throws InsufficientFundsException if `source` cannot cover `amount`
 /// @see Ledger#reverse(TransferId)
-public TransferId transfer(Account source, Account target, Money amount)
-    throws InsufficientFundsException {
+public TransferId transfer(Account source, Account target, Money amount) {
   // …
 }
 ----
 
 === @param and @return
 
-`@param` and `@return` are REQUIRED — for every parameter, including type parameters, and for every non-`void` method, respectively — even where their purpose seems obvious from the signature alone.
+`@param` and `@return` SHOULD be included where they tell the reader something that is not already clear from the summary and the signature, such as a valid range, a unit, or a special value. They MAY be omitted where they would only repeat that information. `@param` also applies to type parameters.
+
+Some projects, such as public libraries, MAY choose to require these tags for every parameter and return value, eg. so that the Javadoc tool's `-Xdoclint:missing` option can report any that are missing. Where a project has this rule, new code MUST follow it.
 
 `@param` takes the parameter name, not its data type, and MUST NOT format that name as code. A type parameter is named in angle brackets (eg. `@param <T>`). Where a method has more than one `@param` tag, they MUST appear in the same order as the parameters are declared.
 
@@ -307,9 +312,9 @@ The `{@return}` inline tag MAY be used in place of a `@return` block tag. It MUS
 
 === @throws
 
-`@throws` SHOULD cover every checked exception a method can throw, and any unchecked exception a caller might reasonably want to catch — except `NullPointerException`, which SHOULD NOT be documented. Subclasses of `Error` SHOULD NOT be documented, either. An unchecked exception tied to a specific implementation SHOULD be documented by its general supertype rather than the concrete subtype (eg. `IndexOutOfBoundsException`, not `ArrayIndexOutOfBoundsException`).
+`@throws` SHOULD cover every checked exception a method can throw, and any unchecked exception a caller might reasonably want to catch. A `NullPointerException` for a `null` argument MAY be documented, as it often is in the JDK's own Javadoc, eg. for `List.of`. Where the same rule applies throughout a class or package, it MAY be stated once in the Javadoc for that class or package instead. Subclasses of `Error` SHOULD NOT be documented, either. An unchecked exception tied to a specific implementation SHOULD be documented by its general supertype rather than the concrete subtype (eg. `IndexOutOfBoundsException`, not `ArrayIndexOutOfBoundsException`).
 
-Where a method has more than one `@throws` tag, they MUST appear in alphabetical order by exception name.
+Where a method has more than one `@throws` tag, they SHOULD appear in alphabetical order by exception name.
 
 The `@throws` tag is distinct from the method's `throws` clause. An unchecked exception SHOULD NOT be declared in the `throws` clause. It SHOULD be documented with `@throws` only.
 
@@ -350,7 +355,7 @@ For reference, the full block tag order defined by the Javadoc tool's documentat
 
 == Package-level Javadoc
 
-Package-level Javadoc is written in the Javadoc comment that precedes the `package` declaration in a `package-info.java` file (see <<special-source-files,Special source files>>). It SHOULD follow a three-part structure: a summary sentence describing the package's purpose, a "Package Specification" section for any formal contract the package as a whole makes, and a "Related Documentation" section linking out to other relevant material.
+Package-level Javadoc is written in the Javadoc comment that precedes the `package` declaration in a `package-info.java` file. It SHOULD follow a three-part structure: a summary sentence describing the package's purpose, a "Package Specification" section for any formal contract the package as a whole makes, and a "Related Documentation" section linking out to other relevant material.
 
 [source,java]
 ----

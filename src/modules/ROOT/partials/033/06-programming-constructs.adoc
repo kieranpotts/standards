@@ -1,9 +1,8 @@
 = Programming constructs
 
-[#import-statements]
 == Import statements
 
-Wildcard imports, static or otherwise, SHOULD NOT be used. Module imports (`import module java.base;`, JDK 25 or later) MUST NOT be used either. The reasoning is that imports bring in every public type, which has some drawbacks when importing at a large scale via wildcard or module imports. A reader cannot easily tell where a name comes from, and a new type added to any imported package can make existing names ambiguous.
+Wildcard imports, static or otherwise, SHOULD NOT be used. Module imports (`import module java.base;`, JDK 25 or later) SHOULD NOT be used either, except in small, standalone programs. The reasoning is that imports bring in every public type, which has some drawbacks when importing at a large scale via wildcard or module imports. A reader cannot easily tell where a name comes from, and a new type added to any imported package can make existing names ambiguous.
 
 Imports SHOULD be grouped into the following categories, in this order.
 
@@ -31,7 +30,6 @@ Static imports SHOULD NOT be used for static nested classes. They SHOULD be impo
 
 Import statements MAY exceed the column limits, and MUST NOT be line-wrapped.
 
-[#variable-declarations]
 == Variable declarations
 
 Each variable declaration (field or local) MUST be on its own line and declare exactly one variable. Declarations such as `int a, b;` MUST NOT be used, except in the header of a `for` loop.
@@ -77,14 +75,13 @@ void recount() {
 
 A constructor or setter parameter that shares its name with the field it initializes, assigned with `this.name = name`, is the one common exception. The idiom is universal, the `this.` qualifier makes the distinction explicit, and the scope is a single assignment.
 
-[#local-variable-type-inference]
 == Local variable type inference
 
 A local variable MAY be declared with `var` (JDK 10 or later) in place of an explicit type, and the compiler infers the type from the initializer. `var` removes a type from the source, not from the program, so it trades information the reader had for keystrokes the writer saved. Code is read far more often than it is written, so `var` SHOULD be used only where the variable's type is clear from the declaration and the code around it, without requiring a code editor to reveal it.
 
 The following rules apply to the use of `var`.
 
-1. *Encode the type in the variable name.* The variable name SHOULD say what the variable holds, and SHOULD also hint at its type, eg. `customers` or (better still) `customerList`, not `result`.
+1. *Choose a name that helps the reader.* Without an explicit type, the variable's name matters more. It MAY describe the variable's role, eg. `activeCustomers`, or hint at its type, eg. `customerList`. A type-based name can help where the type affects how the variable is used, but is just clutter where it does not. Use whichever is clearer in context, and avoid vague names such as `result`.
 
 2. *Use `var` only when the initializer shows the type.* A constructor call, or a factory method whose name gives the type away, tells the reader the return type. Where the initializer does not, `var` SHOULD NOT be used.
 
@@ -95,13 +92,16 @@ The following rules apply to the use of `var`.
 [source,java]
 ----
 /* ✓ The type is stated explicitly. */
-CustomerPage result = service.fetch(request);
+CustomerPage customerPage = service.fetch(request);
 
-/* ✗ The type is not evident from the initializer, nor the variable name. */
+/* ✗ Neither the initializer nor the variable name shows the type. */
 var result = service.fetch(request);
 
-/* ✓ The name carries the type information. */
-var customers = service.fetch(request);
+/* ✓ The initializer shows the type, and the name describes the role. */
+var activeCustomers = new ArrayList<Customer>();
+
+/* ✓ The initializer shows the type, and the name also hints at it. */
+var customerList = new ArrayList<Customer>();
 ----
 
 In each of the following examples, the initializer makes the type obvious, or the `var` names an intermediate step.
@@ -169,6 +169,16 @@ Whatever the order, its maintainer SHOULD be able to explain its rationale, and 
 
 Overloaded methods — methods of a class that share the same name, but which have different parameters — MUST be grouped together, with no other members between them. This requirement also applies to overloaded constructors.
 
+Overloads that take the same number of parameters SHOULD NOT have parameter types that could accept the same argument. The compiler chooses an overload from the compile-time types of the arguments, not from the objects passed at run time, so a reader can easily expect the wrong one. Give the methods different names instead. `List.remove` shows the problem. It removes by index when passed an `int`, and by value when passed an `Integer`.
+
+[source,java]
+----
+List<Integer> scores = new ArrayList<>(List.of(3, 2, 1));
+
+scores.remove(1);                  // Removes 2, the element at index 1.
+scores.remove(Integer.valueOf(1)); // Removes 1, the value.
+----
+
 Every constructor in a `public` or `protected` class SHOULD be explicit. An implicit default constructor SHOULD NOT be relied upon in a class-like construct that forms part of a public API. Declaring the constructor explicitly forces a deliberate decision about its access level, and prevents a class from becoming publicly instantiable by accident.
 
 A utility class — one containing only `static` methods and constants — SHOULD NOT have a `public` constructor. Instead, explicitly declare its constructor `private` (or `protected` if the class is intended to be subclassed).
@@ -181,6 +191,46 @@ public final class Checksums {
   public static long crc32(byte[] data) {
     // …
   }
+}
+----
+
+A constructor, instance initializer, or field initializer MUST NOT call a method that a subclass can override. If a subclass does override it, the subclass's version runs before the subclass's own fields have been initialized, and sees their default values. Call only methods that are `private`, `static`, or `final`, and that do not call overridable methods themselves, or make the class `final`.
+
+[source,java]
+----
+/* ✗ A subclass's loadDefaults() runs before its fields are initialized. */
+public Settings() {
+  loadDefaults();
+}
+
+protected void loadDefaults() {
+  // …
+}
+
+/* ✓ The method cannot be overridden. */
+public Settings() {
+  loadDefaults();
+}
+
+private void loadDefaults() {
+  // …
+}
+----
+
+A constructor SHOULD NOT let `this` escape to other code, eg. by registering the object as a listener, adding it to a shared collection, or starting a thread that uses it. The other code could use the object before it is fully constructed. Another thread that sees the object early also loses the guarantee that it sees the correct values of the object's `final` fields. Use a static factory method to share the object after its constructor has returned.
+
+[source,java]
+----
+/* ✗ The bus can call the listener before its constructor has finished. */
+public OrderListener(EventBus eventBus) {
+  eventBus.register(this);
+}
+
+/* ✓ The listener is fully constructed before it is registered. */
+public static OrderListener registerWith(EventBus eventBus) {
+  var listener = new OrderListener();
+  eventBus.register(listener);
+  return listener;
 }
 ----
 
@@ -205,11 +255,75 @@ public final class Sku {
 }
 ----
 
+`equals()` and `hashCode()` SHOULD use the same fields. `hashCode()` MAY use fewer fields than `equals()`, but MUST NOT use a field that `equals()` ignores, because two equal objects could then have different hash codes.
+
+The fields that the two methods use SHOULD be `final`. Where they are not, they MUST NOT be changed while the object is in a hash-based set, or is a key in a hash-based map. The collection uses the hash code to choose where to store an object, so it can no longer find the object once its hash code has changed.
+
+The way `equals()` checks the other object's type depends on whether the class can have subclasses.
+
+* *The class is `final`.* Use an `instanceof` pattern, as `Sku` does. It also rejects `null`.
+
+* *Subclasses are equal on the same terms as the class itself.* Use an `instanceof` pattern, and make `equals()` and `hashCode()` `final`, so a subclass cannot change them.
+
+* *Subclasses compare extra fields.* Check for `null`, then compare the results of `getClass()`. With `instanceof`, a superclass object could be equal to a subclass object that is not equal to it in return, which breaks the symmetry that the contract requires.
+
 A record generates `equals()` and `hashCode()` together from its components, and is the simpler choice for a class whose equality is defined entirely by its fields.
 
 `Object.finalize` MUST NOT be overridden. Finalization is unreliable, and the finalization mechanism has been deprecated for removal from the Java platform since JDK 18. A class that holds a resource releases it through an explicit `close()` method instead.
 
-[#resource-management]
+== Inheritance
+
+A class SHOULD be `final` unless it is designed to be extended. A subclass depends on how its superclass works, including which of its own methods the superclass calls, so a class that was not designed for extension cannot be changed safely once another class extends it. Removing `final` later is easy. Adding it later breaks every existing subclass.
+
+A class that is designed to be extended SHOULD say so in its Javadoc, and SHOULD make each method `final` unless it is meant to be overridden.
+
+Some classes cannot be `final` because a framework creates subclasses of them at run time. Examples are JPA entities, and Spring beans that Spring proxies by subclassing. These classes SHOULD NOT be extended by hand-written code, unless they are also designed for it.
+
+For the choice between inheritance and composition, see xref:007.adoc[*TS-7: Code Design*].
+
+== Immutability
+
+A field SHOULD be `final` unless its value has to change after construction. The compiler then checks that the field is assigned exactly once, and the remaining non-`final` fields show a reader which parts of the object can change. Fields that a framework sets after construction, such as those of a JPA entity, are an exception.
+
+A `final` field always refers to the same object, but does not make that object immutable. The contents of a `final List`, for example, can still change.
+
+A class that represents a value SHOULD be immutable. The reasons are covered in xref:007.adoc[*TS-7: Code Design*]. In Java, an immutable class meets the following conditions.
+
+* The class is `final`, so a subclass cannot add mutable state.
+* Every field is `private` and `final`.
+* No method changes the object. A method that represents a change returns a new object.
+* Mutable objects, such as arrays and collections, are copied when they are passed to the constructor. They are copied again before they are returned, unless the stored copy is unmodifiable.
+* The elements of any collection or array are immutable too.
+
+[source,java]
+----
+/* ✗ Any code that holds the customer can change its name. */
+public class Customer {
+  private String name;
+
+  public Customer(String name) {
+    this.name = Objects.requireNonNull(name, "name");
+  }
+
+  public void setName(String name) {
+    this.name = Objects.requireNonNull(name, "name");
+  }
+}
+
+/* ✓ Renaming a customer returns a new object. */
+public final class Customer {
+  private final String name;
+
+  public Customer(String name) {
+    this.name = Objects.requireNonNull(name, "name");
+  }
+
+  public Customer withName(String newName) {
+    return new Customer(newName);
+  }
+}
+----
+
 == Resource management
 
 A class that holds a resource which must be released — a file handle, a socket, a database connection, a lock, a native buffer — SHOULD implement `AutoCloseable` (or its I/O subtype `Closeable`), and release the resource in `close()`. The class's Javadoc SHOULD say that instances must be closed, and by whom — the code that created the instance, or the code it was handed to.
@@ -234,8 +348,7 @@ Code that uses an `AutoCloseable` MUST close it deterministically, and SHOULD do
 
 [source,java]
 ----
-/* ✗ If close() throws, it replaces the exception from write(), and the
-   original failure is lost. */
+/* ✗ An exception from close() replaces the one from write(). */
 final var connection = AuditLogConnection.open(host);
 try {
   connection.write(entry);
@@ -267,15 +380,32 @@ try (var inputStream = socket.getInputStream();
 }
 ----
 
-An existing resource held in a `final` or effectively final variable MAY be named directly in the resource specification (JDK 9 or later), eg. `try (connection) { … }`, rather than being redeclared.
+Code that opens a resource SHOULD declare it in the `try` statement. Where the resource is opened first, an exception thrown before the `try` statement starts leaves it open.
+
+An existing resource held in a `final` or effectively final variable MAY be named directly in the resource specification (JDK 9 or later), eg. `try (connection) { … }`, rather than being redeclared. This suits a method that takes over a resource that its caller opened. There MUST NOT be any code that could throw between taking over the resource and the start of the `try` statement.
 
 [source,java]
 ----
+/* ✗ If authenticate() throws, the connection is never closed. */
 final var connection = AuditLogConnection.open(host);
 connection.authenticate(credentials);
 
 try (connection) {
   connection.write(entry);
+}
+
+/* ✓ The connection is closed, even if authenticate() throws. */
+try (var connection = AuditLogConnection.open(host)) {
+  connection.authenticate(credentials);
+  connection.write(entry);
+}
+
+/* ✓ The method takes over a connection that its caller opened. */
+void writeAndClose(AuditLogConnection connection, Entry entry)
+    throws IOException {
+  try (connection) {
+    connection.write(entry);
+  }
 }
 ----
 
@@ -291,27 +421,72 @@ try {
 }
 ----
 
-[#concurrency]
 == Concurrency
 
 The principles of concurrent design — keeping concurrency apart from business logic, minimizing shared mutable state, and designing thread-safe classes — are covered in xref:007.adoc[*TS-7: Code Design*]. This section covers the Java APIs.
 
-Application code SHOULD NOT create and start `Thread` objects directly. Submit tasks to an `ExecutorService` instead, created from one of the `Executors` factory methods or configured explicitly with a `ThreadPoolExecutor`, so that the number of threads is bounded, threads are reused, and the tasks' lifecycle has a single owner.
+=== Executors
+
+Application code SHOULD NOT create and start `Thread` objects directly. Pass tasks to an `ExecutorService` instead, so the tasks' lifecycle has a single owner, and the limits on their concurrency are set in one place.
 
 [source,java]
 ----
-/* ✗ One thread per request, unbounded, owned by nobody. A burst of
-   requests exhausts the machine's thread budget. */
+/* ✗ One thread per request, with no limit and no owner. */
 for (var request : requests) {
   new Thread(() -> handle(request)).start();
 }
 
-/* ✓ The pool bounds the concurrency, reuses its threads, and owns
-   their lifecycle. */
+/* ✓ The executor owns the threads, and sets any limits. */
 for (var request : requests) {
-  executor.submit(() -> handle(request));
+  executor.execute(() -> handle(request));
 }
 ----
+
+Not every `Executors` factory method limits the number of threads. Those in the following table that do have no practical limit on the number of waiting tasks.
+
+[cols="2,3"]
+|===
+| Factory method | Limits
+
+| `newFixedThreadPool`, `newSingleThreadExecutor`
+| The number of threads is limited. The queue of waiting tasks has no practical limit.
+
+| `newCachedThreadPool`
+| The number of threads has no practical limit. Tasks never wait in a queue.
+
+| `newVirtualThreadPerTaskExecutor` (JDK 21 or later)
+| The number of threads has no limit. Tasks never wait in a queue.
+|===
+
+Where tasks can arrive faster than they are completed, an unlimited queue or number of threads can use up the application's memory. An executor of platform threads that accepts such tasks SHOULD be a `ThreadPoolExecutor` with a bounded queue, and a rejection policy chosen for what the application needs when the queue is full. The default, `AbortPolicy`, throws a `RejectedExecutionException`. `CallerRunsPolicy` runs the task in the thread that passed it to the executor, which slows down the arrival of new tasks, but discards the task silently if the executor has been shut down. `DiscardPolicy` and `DiscardOldestPolicy` also discard tasks silently, and SHOULD NOT be used unless losing a task is acceptable.
+
+[source,java]
+----
+private final ExecutorService executor = new ThreadPoolExecutor(
+    THREAD_COUNT,
+    THREAD_COUNT,
+    0L,
+    TimeUnit.SECONDS,
+    new ArrayBlockingQueue<>(QUEUE_CAPACITY),
+    new ThreadPoolExecutor.AbortPolicy());
+----
+
+A task that returns no result SHOULD be passed to `execute()`, not `submit()`. `submit()` stores any exception from the task in the `Future` that it returns, so if the `Future` is ignored, the failure is never reported. With `execute()`, the exception reaches the thread's uncaught exception handler. The default handler writes to `System.err`, so an application SHOULD set one that uses its logging API, with `Thread.setDefaultUncaughtExceptionHandler`. Where `submit()` is used, the code MUST check the outcome of its `Future`, eg. by calling `get()`.
+
+[source,java]
+----
+/* ✗ If handle() throws, the failure is never reported. */
+executor.submit(() -> handle(request));
+
+/* ✓ The uncaught exception handler reports the failure. */
+executor.execute(() -> handle(request));
+
+/* ✓ get() throws an ExecutionException if the task failed. */
+Future<Report> future = executor.submit(() -> buildReport(request));
+Report report = future.get(30, TimeUnit.SECONDS);
+----
+
+A task MUST NOT wait for another task in the same fixed-size pool. If every thread is running a task that waits, the tasks they are waiting for can never start, and the pool is deadlocked.
 
 Every thread and every executor has a lifecycle, and the code that starts it MUST also arrange for it to stop. A platform thread is either a daemon or a non-daemon thread, and the JVM begins its shutdown sequence only once every started non-daemon thread has terminated. The threads of an executor built with the default thread factory are non-daemon threads, so an executor that is never shut down keeps the JVM alive after `main` returns, and the application appears to hang on exit. Making the threads daemon threads is not a fix, since the JVM then halts them mid-task at shutdown, without running their `finally` blocks.
 
@@ -321,12 +496,12 @@ An `ExecutorService` that is scoped to a block of code SHOULD be declared as a t
 ----
 try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
   for (var request : requests) {
-    executor.submit(() -> handle(request));
+    executor.execute(() -> handle(request));
   }
 } // Waits here until every task has completed.
 ----
 
-An executor that lives as long as a service MUST be shut down when the service stops, in two phases: `shutdown()` to reject new tasks and let submitted ones finish, then, after a bounded wait, `shutdownNow()` to interrupt any that are still running. The `ExecutorService` Javadoc gives this procedure, which also restores the interrupted status if the waiting thread is itself interrupted.
+An executor that lives as long as a service MUST be shut down when the service stops. This SHOULD be done in two phases: `shutdown()` to reject new tasks and let submitted ones finish, then, after a bounded wait, `shutdownNow()` to interrupt any that are still running. The `ExecutorService` Javadoc gives this procedure, which also restores the interrupted status if the waiting thread is itself interrupted.
 
 [source,java]
 ----
@@ -360,7 +535,162 @@ void reindexAll(List<Document> documents) {
 }
 ----
 
-Scheduled work SHOULD use a `ScheduledExecutorService` rather than `java.util.Timer` — see <<legacy-apis,Legacy APIs>>.
+Scheduled work SHOULD use a `ScheduledExecutorService` rather than `java.util.Timer`.
+
+A repeating task that throws an exception does not run again, and the exception is stored in the task's `ScheduledFuture`. A repeating task that has to continue after a failure MUST catch and log its own exceptions.
+
+=== Virtual threads
+
+Virtual threads (JDK 21 or later) suit tasks that spend most of their time waiting, such as for a network response. They SHOULD NOT be used to speed up tasks that mostly use the processor. Those tasks SHOULD use a fixed-size pool of platform threads, with the number of available processors as a starting point for its size.
+
+Virtual threads SHOULD NOT be pooled. They are cheap to create, so each task SHOULD have its own. Without a pool, the number of threads no longer limits access to other resources. Where a resource can support only a limited number of concurrent users, the code MUST enforce that limit separately. A connection pool limits the use of its own connections. For other resources, use a `Semaphore`.
+
+[source,java]
+----
+private final Semaphore permits = new Semaphore(MAX_CONCURRENT_CALLS);
+
+Quote fetchQuote(String symbol) throws InterruptedException {
+  permits.acquire();
+  try {
+    return client.fetchQuote(symbol);
+  } finally {
+    permits.release();
+  }
+}
+----
+
+On JDK 21–23, a virtual thread that blocks while it is running `synchronized` code is *pinned*. It keeps its underlying platform thread, which cannot run other virtual threads until it unblocks. Code that runs on virtual threads on these versions SHOULD use a `ReentrantLock`, rather than `synchronized`, around operations that block often or for a long time. `synchronized` almost never causes pinning from JDK 24, so this rule does not apply to later versions.
+
+=== Completable futures
+
+The `Async` methods of `CompletableFuture`, such as `supplyAsync` and `thenApplyAsync`, normally run on the common fork-join pool, which is shared with the rest of the application. Blocking tasks on this pool can delay unrelated work. A step that blocks MUST use an `Async` method, and MUST pass it an executor. Each step needs its own executor argument, because a step without one uses the default pool, even if the previous step used a different executor.
+
+A step added without `Async`, eg. with `thenApply`, can run in the thread that completes the previous step, or in the thread that adds the step. It SHOULD be short, and MUST NOT block.
+
+An exception that no step handles is reported only if something gets the result. A chain whose result is not returned or waited for MUST end with a step that handles errors.
+
+[source,java]
+----
+/* ✗ Blocks the common pool, and any exception is lost. */
+CompletableFuture.supplyAsync(() -> loadReport(id))
+    .thenAccept(report -> send(report));
+
+/* ✓ Each blocking step has an executor, and errors are logged. */
+CompletableFuture.supplyAsync(() -> loadReport(id), executor)
+    .thenAcceptAsync(report -> send(report), executor)
+    .whenComplete((result, error) -> {
+      if (error != null) {
+        log.error("Could not send report {}.", id, error);
+      }
+    });
+----
+
+=== Shared state
+
+Where threads share mutable state, a compound action, such as checking a value and then changing it, MUST be atomic. A thread-safe collection makes each method call atomic, but not a sequence of calls. Shared maps SHOULD be a `ConcurrentHashMap`, and compound actions on them SHOULD use its atomic methods, such as `putIfAbsent`, `computeIfAbsent`, `compute`, and `merge`. The functions passed to these methods SHOULD be short, and MUST NOT update the same map.
+
+[source,java]
+----
+/* ✗ Another thread can add a session between the two calls. */
+Session session = sessions.get(userId);
+if (session == null) {
+  session = new Session(userId);
+  sessions.put(userId, session);
+}
+
+/* ✓ The check and the update are a single atomic action. */
+Session session = sessions.computeIfAbsent(userId, Session::new);
+----
+
+A `volatile` field guarantees that each read sees the latest write, and that the reading thread also sees everything the writing thread did before that write. It does not make compound actions atomic. `volatile` suits a field whose new value does not depend on its old one, such as a stop flag. It MUST NOT be the only protection for a compound action. Even `count++` reads the field, adds to the value, and then writes it back. Use an atomic class or a lock instead.
+
+[source,java]
+----
+/* ✗ Two threads can read the same value, which loses an update. */
+private volatile int failureCount;
+
+void recordFailure() {
+  failureCount++;
+}
+
+/* ✓ The increment is atomic. */
+private final AtomicInteger failureCount = new AtomicInteger();
+
+void recordFailure() {
+  failureCount.incrementAndGet();
+}
+----
+
+=== Locks
+
+Where a concurrent collection, an atomic class, or an executor can coordinate access to shared state, it SHOULD be used instead of a lock.
+
+Where a lock is needed, every read and write of the state MUST use the same lock. A read without the lock might never see the latest values. Locking only the writes is not enough.
+
+The lock SHOULD be a `private final` object that is used for nothing else, so unrelated code cannot acquire it. A `synchronized` instance method locks the object itself, which any code with a reference to the object can also lock. Strings, boxed primitives, and instances of value-based classes, such as `Optional`, MUST NOT be used as locks, because unrelated code can share the same instance.
+
+[source,java]
+----
+/* ✗ A string literal is shared, and the read does not use the lock. */
+private final String lock = "lock";
+private int balance;
+
+void deposit(int amount) {
+  synchronized (lock) {
+    balance += amount;
+  }
+}
+
+int balance() {
+  return balance;
+}
+
+/* ✓ Reads and writes both use a lock that other code cannot reach. */
+private final Object lock = new Object();
+private int balance;
+
+void deposit(int amount) {
+  synchronized (lock) {
+    balance += amount;
+  }
+}
+
+int balance() {
+  synchronized (lock) {
+    return balance;
+  }
+}
+----
+
+New code SHOULD NOT use `wait()` and `notify()`. Use a higher-level class from `java.util.concurrent`, such as a `BlockingQueue`, `CountDownLatch`, or `Semaphore`. Code that does call `wait()` MUST call it in a loop that checks the condition, because the condition might not be true when the thread wakes up. Another thread might have changed it first, or the thread might have woken up without being notified. Code that notifies waiting threads SHOULD use `notifyAll()`, because `notify()` can wake a thread that is waiting for a different condition.
+
+[source,java]
+----
+synchronized (lock) {
+  while (!ready) {
+    lock.wait();
+  }
+  // …
+}
+----
+
+=== Thread-local variables
+
+Code that sets a `ThreadLocal` value MUST call `remove()` in a `finally` block when it has finished with the value. Thread pools reuse their threads, so a value that is left behind can be seen by the next task on the same thread. If the value identifies a user, one user's request can then run with another user's identity. The value also usually stays in memory for as long as the thread does.
+
+[source,java]
+----
+CURRENT_USER.set(user);
+try {
+  handle(request);
+} finally {
+  CURRENT_USER.remove();
+}
+----
+
+Thread-local variables SHOULD NOT be used on virtual threads to reuse objects that are expensive to create. Each task has its own virtual thread, so it would also create its own object.
+
+A `ScopedValue` (JDK 25 or later) SHOULD be considered for passing context to the methods that a task calls. It is bound only while a given piece of code runs, and cannot be reassigned, so there is nothing to remove afterward.
 
 == Enums
 
@@ -371,7 +701,7 @@ An enum class with no methods and no documentation on its constants MAY be forma
 private enum Suit { CLUBS, HEARTS, SPADES, DIAMONDS }
 ----
 
-Otherwise, the enum constants SHOULD be listed on separate lines, with a comma after each constant except the last, and the opening brace on the same line as the enum name. There SHOULD NOT be any blank lines within enum bodies, except where required around comments.
+Otherwise, the enum constants SHOULD be listed on separate lines, with a comma after each constant except the last, and the opening brace on the same line as the enum name. There SHOULD NOT be any blank lines between enum constants, except where required around comments.
 
 [source,java]
 ----
@@ -386,6 +716,103 @@ private enum Answer {
   MAYBE
 }
 ----
+
+Enum constants MUST be immutable. Each constant is a single object that the whole program shares, so changing its state affects all the code that uses it. An enum MUST NOT have setters, and its instance fields MUST be `final`. `final` prevents a field from being reassigned, but does not protect a mutable object that the field refers to, so the fields' values MUST be immutable too.
+
+A constant's `ordinal()` MUST NOT be stored, or used in a program's logic. It is the constant's position in the declaration, so it changes when constants are reordered, or when a new one is added before the end. Where a constant needs a number or a code, give the enum a field for it.
+
+[source,java]
+----
+/* ✗ The level can be changed, and the stored value is a position. */
+enum Priority {
+  LOW, HIGH;
+
+  private int level;
+
+  void setLevel(int level) {
+    this.level = level;
+  }
+}
+
+statement.setInt(1, priority.ordinal());
+
+/* ✓ The level and code are fixed, and do not depend on the order. */
+enum Priority {
+  LOW(1, "L"),
+  HIGH(5, "H");
+
+  private final int level;
+  private final String code;
+
+  Priority(int level, String code) {
+    this.level = level;
+    this.code = code;
+  }
+
+  int level() {
+    return level;
+  }
+
+  String code() {
+    return code;
+  }
+}
+
+statement.setString(1, priority.code());
+----
+
+== Records
+
+A class that only carries data, such as a data transfer object, value object, or event, SHOULD be a record (JDK 16 or later). A record's fields cannot be reassigned, and its constructor, accessors, `equals()`, `hashCode()`, and `toString()` are generated from its components. Validation SHOULD go in a compact constructor, so no invalid instance can be created.
+
+Records are only shallowly immutable. A component can still refer to an object that changes. A mutable component SHOULD be copied in the compact constructor, not in its accessor. If only the accessor makes a copy, the caller that created the record still holds a reference to the stored object, and can change it. Where the stored copy is unmodifiable, such as one from `List.copyOf`, the accessor does not need to copy it again.
+
+[source,java]
+----
+/* ✗ The caller can still change the list that the record stores. */
+record Team(String name, List<Member> members) {
+  @Override
+  public List<Member> members() {
+    return List.copyOf(members);
+  }
+}
+
+/* ✓ The record stores its own unmodifiable copy. */
+record Team(String name, List<Member> members) {
+  Team {
+    Objects.requireNonNull(name, "name");
+    members = List.copyOf(members);
+  }
+}
+----
+
+An accessor SHOULD NOT change the value of its component, eg. by converting text to uppercase. The generated methods use the fields rather than the accessors, so `equals()` and `toString()` would not match what callers see. A record created from another record's accessors also might not be equal to the original. Make the change in the compact constructor instead.
+
+A record SHOULD NOT have an array as a component. Arrays are always mutable, and the generated `equals()` compares them by reference, not by their contents. Use a `List` instead. Where an array is necessary, copy it in both the compact constructor and the accessor, and override `equals()` and `hashCode()` to use the array's contents. Override `toString()` as well if its output needs to show them.
+
+== Sealed types
+
+A class or interface SHOULD be sealed (JDK 17 or later) where its author knows the full set of its subtypes, and code elsewhere needs to handle each one. Records suit subtypes that only hold data. Where every variant holds the same kind of data, and there is one fixed instance of each, use an enum instead.
+
+[source,java]
+----
+sealed interface Payment permits CardPayment, BankTransfer {}
+
+record CardPayment(String lastFourDigits) implements Payment {}
+
+record BankTransfer(String iban) implements Payment {}
+
+String describe(Payment payment) {
+  return switch (payment) {
+    case CardPayment card -> "Card ending " + card.lastFourDigits();
+    case BankTransfer transfer -> "Bank transfer " + transfer.iban();
+  };
+}
+----
+
+A sealed type makes it easy to add operations, because each new operation is a new `switch`, and the compiler checks that it handles every subtype. Polymorphism makes it easy to add subtypes, because each new subtype carries its own behavior. Use a sealed type where the set of subtypes is stable, and polymorphism, as described in xref:007.adoc[*TS-7: Code Design*], where new subtypes are likely.
+
+A type that other teams or applications are meant to implement, such as a plugin interface, MUST NOT be sealed.
 
 == Modifiers
 
@@ -407,13 +834,34 @@ private static final Logger log = LoggerFactory.getLogger(Foo.class);
 public static synchronized void reset() { … }
 ----
 
-For classes, the `public` access modifier MUST be added only if the class is intended to be used outside of its package.
+For classes, the `public` access modifier SHOULD be added only if the class is intended to be used outside of its package, or if a framework requires it.
 
-For members, an access modifier SHOULD be declared in most cases, so that each member's access level is an explicit choice.
+Each member SHOULD have the most restrictive access level that its intended callers allow. A wider level lets more code depend on the member, and a later change to the member can break that code. In a library, every `public` member, and every `protected` member of a class that can be extended, is part of the API. Consider the access levels in the following order, and use the first that fits.
 
-Most instance fields SHOULD be `private`, to adhere to the principle of data hiding. Most methods will be `public`, unless the method is intended to be used only within the current class or its subclasses, in which case it SHOULD be `protected` — or `private`, in a `final` class.
+1. *Private.* The member is used only within its own top-level class. Most instance fields SHOULD be `private`, to adhere to the principle of data hiding.
 
-Package-private members — which have no access modifier, as this is the default access level — SHOULD generally be avoided, particularly in applications. However, package-private access can be useful in some cases, particularly in libraries, and in the implementation of the *aggregate root* design pattern.
+2. *Package-private.* Other classes in the same package use the member. This level suits a package that groups the classes for one feature, and implementations of the *aggregate root* design pattern. It has no keyword, so a missing access modifier MUST be a deliberate choice, not an omission.
+
+3. *Protected.* The member is designed to be used or overridden by subclasses in other packages. `protected` also gives access to every class in the same package, so it is less restrictive than package-private. It SHOULD NOT be used for a member that only the class itself or its package needs.
+
+4. *Public.* The member is designed to be used from any package.
+
+[source,java]
+----
+/* ✗ Subclasses in any package can come to depend on the helper. */
+public class PriceCalculator {
+  protected BigDecimal applyDiscount(BigDecimal price) {
+    // …
+  }
+}
+
+/* ✓ Only the class itself can use the helper. */
+public class PriceCalculator {
+  private BigDecimal applyDiscount(BigDecimal price) {
+    // …
+  }
+}
+----
 
 A member that would be `private` except that a test needs to reach it SHOULD be widened no further than package-private, since tests conventionally live in the same package as the code under test. The reason for the wider access SHOULD be marked on the member, so a later reader does not treat it as part of the class's intended surface and start calling it from production code. Guava's `@VisibleForTesting` annotation is the common marker. The JDK has no equivalent, and a project without Guava SHOULD use a short comment instead. A test that needs many such members is usually a sign that the class SHOULD be tested through its public interface, or split.
 
@@ -426,7 +874,6 @@ class ConfigReader {
 }
 ----
 
-[#annotations]
 == Annotations
 
 A declaration annotation MUST precede all other modifiers of the element it annotates, eg. `@Deprecated public static`, not `public @Deprecated static`. Type-use annotations are the exception, and are placed as described below.
@@ -486,11 +933,17 @@ The `@Override` annotation MUST be used on every method declaration where it is 
 
 [source,java]
 ----
-record Team(List<Member> members) {
-  @Override
-  public List<Member> members() {
-    return List.copyOf(members);
+record Fingerprint(byte[] bytes) {
+  Fingerprint {
+    bytes = bytes.clone();
   }
+
+  @Override
+  public byte[] bytes() {
+    return bytes.clone();
+  }
+
+  // … equals() and hashCode() use the array's contents.
 }
 ----
 
@@ -522,16 +975,51 @@ myFoo.doSomething();                     // ✗
 somethingThatReturnsFoo().doSomething(); // ✗ Also evaluates the call.
 ----
 
-[#exceptions]
 == Exceptions
+
+New exception types SHOULD be unchecked, ie. subclasses of `RuntimeException`. A checked exception has to be caught or declared by every method between the code that throws it and the code that handles it, although most of those methods can do nothing about it. Most of the built-in functional interfaces do not allow checked exceptions, so they also do not fit well with lambdas and streams. Unchecked exceptions SHOULD be handled in one place, at a boundary of the application, such as a request dispatcher.
+
+This choice is debated. Oracle's {link-oracle-unchecked-exceptions}[Java Tutorials] recommend a checked exception where the caller can reasonably be expected to recover. A checked exception MAY be used in that case, or to match the conventions of an existing API.
+
+xref:007.adoc[*TS-7: Code Design*] recommends including expected failures in a method's return type, rather than throwing exceptions. Where the only other outcome is that there is no value, the method SHOULD return an `Optional` or a `@Nullable` type. Where callers need to know more, it MAY return a sealed type with a record for each outcome. A `switch` can then handle every outcome, and the compiler checks that none is missed.
+
+Returning sealed types for expected failures is not yet common practice in Java. The JDK has no general-purpose result type, and its APIs generally report failures by throwing exceptions. There are {link-goetz-sealed-types}[costs] too, because the result type becomes part of the API, and of all the code that uses the result. An exception MAY be used instead, eg. where a failure has to pass through several layers of code, or where the framework or the rest of the codebase relies on exceptions.
+
+[source,java]
+----
+/* With an exception. Throws an unchecked PaymentDeclinedException. */
+PaymentId charge(Payment payment);
+
+/* With a sealed type, which shows every outcome callers need to handle. */
+ChargeResult charge(Payment payment);
+
+sealed interface ChargeResult {
+  record Accepted(PaymentId id) implements ChargeResult {}
+
+  record Declined(String reason) implements ChargeResult {}
+}
+
+String message = switch (gateway.charge(payment)) {
+  case ChargeResult.Accepted accepted -> "Paid: " + accepted.id();
+  case ChargeResult.Declined declined -> "Declined: " + declined.reason();
+};
+----
+
+In Spring, this choice also affects transactions. By default, {link-spring-rollback}[Spring rolls back] a declarative transaction, such as a `@Transactional` method, when an unchecked exception or an `Error` is thrown from it, but not when a checked exception is. Returning an application's own result type, such as `ChargeResult.Declined`, does not cause a rollback either, so changes made before the failure can still be committed. Spring does treat some return types differently, such as a failed `Try` from the Vavr library.
+
+Where a failure has to undo changes to the database, one of the following approaches SHOULD be used.
+
+* Throw an unchecked exception from the transactional method. Where callers need a result type, catch the exception outside the transaction, and convert it.
+* Check for expected failures before making any changes.
+* Mark the transaction for rollback in code, with `setRollbackOnly()`. Spring's documentation advises against this unless it is absolutely necessary, because it ties the code to Spring's transaction infrastructure.
 
 It is rarely correct to do nothing in response to a caught exception. Where a `catch` block does nothing, the reason MUST be documented in a comment within it.
 
 [source,java]
 ----
 try {
-  int i = Integer.parseInt(response);
-  return handleNumericResponse(i);
+  int number = Integer.parseInt(response);
+  return handleNumericResponse(number);
 } catch (NumberFormatException ok) {
   /* It's not numeric; that's fine, just continue. */
 }
@@ -541,17 +1029,17 @@ return handleTextResponse(response);
 
 An empty `catch` block is a last resort. Before writing one, consider the following alternatives, in this order of preference.
 
-1. *Propagate it.* Don't catch the exception at all, and declare it in the method's `throws` clause, so the caller decides what to do with it.
+1. *Return the outcome.* Where callers are expected to handle the failure, and the method's return type can represent it, catch the exception and return that outcome, such as an empty `Optional`.
 
-2. *Wrap it.* Catch the exception and throw a new one at the level of abstraction of the method that catches it, passing the original as the cause so its stack trace is kept. A configuration loader that fails to parse a number throws a `ConfigurationException`, not a `NumberFormatException`.
+2. *Propagate it.* Don't catch the exception at all, so a caller can handle it. A checked exception also has to be declared in the method's `throws` clause, so propagate one only where it belongs to the method's own API, eg. an `IOException` from a method whose purpose is to read a file.
 
-3. *Substitute a default.* Where there is a sensible fallback value, use it in the `catch` block, and document the fallback in the method's Javadoc.
+3. *Wrap it.* Catch the exception and throw an unchecked one at the level of abstraction of the method that catches it, passing the original as the cause so its stack trace is kept. A configuration loader that fails to parse a number throws an unchecked `ConfigurationException`, not a `NumberFormatException`.
 
-4. *Rethrow it unchecked.* Where the failure means the program cannot usefully continue, wrap it in an unchecked exception, again passing the original as the cause.
+4. *Substitute a default.* Where there is a sensible fallback value, use it in the `catch` block, and document the fallback in the method's Javadoc.
 
 [source,java]
 ----
-void setServerPort(String value) throws ConfigurationException {
+void setServerPort(String value) {
   try {
     serverPort = Integer.parseInt(value);
   } catch (NumberFormatException e) {
@@ -572,16 +1060,16 @@ try {
 }
 ----
 
-A method SHOULD declare the narrowest exception types it throws, and MUST NOT declare `throws Exception`, which forces every caller either to catch everything or to declare `throws Exception` in turn. Equally, a public method SHOULD NOT expose the exception types of its implementation, such as a `SQLException` thrown from a repository whose callers are not meant to know it is backed by SQL. Wrap such exceptions in a type that belongs to the method's own API, as in the *Wrap it* alternative.
+A method that throws checked exceptions SHOULD declare the narrowest types. Production code SHOULD NOT declare `throws Exception`, which forces every caller either to catch everything or to declare `throws Exception` in turn. Test methods MAY declare it, because the test framework handles any exception that they throw. A general-purpose callback MAY declare it too, where its implementations could throw any exception, as `Callable.call()` does in the JDK. Equally, a public method SHOULD NOT expose the exception types of its implementation, such as a `SQLException` thrown from a repository whose callers are not meant to know it is backed by SQL. Wrap such exceptions in an unchecked type that belongs to the method's own API, as in the *Wrap it* alternative.
 
 [source,java]
 ----
 /* ✗ Too broad, and leaks the storage technology. */
-Customer findCustomer(CustomerId id) throws Exception;
-Customer findCustomer(CustomerId id) throws SQLException;
+Optional<Customer> findCustomer(CustomerId id) throws Exception;
+Optional<Customer> findCustomer(CustomerId id) throws SQLException;
 
-/* ✓ A narrow exception type that belongs to the method's API. */
-Customer findCustomer(CustomerId id) throws CustomerNotFoundException;
+/* ✓ Storage failures are wrapped in an unchecked exception. */
+Optional<Customer> findCustomer(CustomerId id);
 ----
 
 A caught `InterruptedException` MUST NOT be swallowed. Catching it clears the thread's interrupted status, so code further up the stack that checks the status — a thread pool shutting down, for example — no longer sees that the thread was asked to stop. Either let the exception propagate, or restore the status before continuing.
@@ -595,6 +1083,27 @@ try {
   return;
 }
 ----
+
+A `finally` block MUST NOT contain a `return` statement, or a `break` or `continue` statement that leaves the block. Each of these discards any exception that is being thrown, so the caller never learns of the failure. A `return` also replaces any value that is already being returned.
+
+[source,java]
+----
+/* ✗ Every exception from load() is lost, including unexpected ones. */
+try {
+  return load(path);
+} finally {
+  return DEFAULT_CONFIG;
+}
+
+/* ✓ Only a missing file is replaced with the default. */
+try {
+  return load(path);
+} catch (NoSuchFileException e) {
+  return DEFAULT_CONFIG;
+}
+----
+
+A `finally` block SHOULD NOT let an exception escape, either. The new exception replaces the original, which is not kept as a suppressed exception. Where cleanup can throw, use a try-with-resources statement. If the resource is not `AutoCloseable`, catch and log the cleanup's exceptions inside the `finally` block. Builds SHOULD enable the compiler's `-Xlint:finally` option, which warns about `finally` blocks that cannot complete normally.
 
 In tests, the following is a common idiom for ensuring that the code under test _does_ throw an exception of the `expected` type. The variable name `expected` explains the empty `catch` block, so a comment is not necessary here. Where the test framework provides an assertion for this, such as JUnit's `assertThrows`, that assertion SHOULD be preferred.
 
@@ -635,12 +1144,17 @@ for (var job : jobs) {
 }
 ----
 
-[#preconditions-and-assertions]
 == Preconditions and assertions
 
 A public constructor or method SHOULD check its arguments on entry, and throw immediately when they are invalid. A check at the boundary reports the failure where the bad value came in, with a message naming it, rather than letting it travel on and fail later — possibly on another thread, or long after the caller has returned — with a stack trace that points nowhere near the cause.
 
-Object parameters of public constructors and methods MUST be checked for `null`, unless the Javadoc states that `null` is allowed. Use `Objects.requireNonNull`, which throws a `NullPointerException` carrying the given message. Other invalid arguments throw `IllegalArgumentException`, and a call that is invalid for the object's current state throws `IllegalStateException`.
+Whether an object parameter needs a run-time check for `null` depends on its callers. A parameter that allows `null`, because it is annotated `@Nullable` or its Javadoc says so, does not need this check.
+
+* *Libraries, and other code with callers that are not checked for null-safety.* Public constructors and methods SHOULD check their parameters for `null`. Annotations such as JSpecify's have no effect at run time, so they do not stop these callers from passing `null`.
+
+* *Null-marked application code, where a build-time tool such as NullAway checks the code and its callers.* The checks MAY be omitted, because the tool reports code that could pass `null`. A check is still useful where a value is stored for later use, or comes from code that the tool does not check.
+
+Where a check is needed, use `Objects.requireNonNull`, which throws a `NullPointerException` carrying the given message. Other invalid arguments throw `IllegalArgumentException`, and a call that is invalid for the object's current state throws `IllegalStateException`.
 
 [source,java]
 ----
@@ -657,20 +1171,19 @@ void readLater(Path file, Consumer<String> callback) {
 
 A project that already depends on Guava MAY use its `Preconditions` class (`checkNotNull`, `checkArgument`, `checkState`) instead, which reads more compactly. A project SHOULD NOT mix the two styles.
 
-The `assert` statement SHOULD NOT be used. Assertions are disabled by default, and enabled only when the JVM is started with `-ea`, so an invariant checked with `assert` is typically not checked at all in production, which is where the check matters. An argument check MUST NOT use `assert`. An internal invariant that is worth checking is worth checking always, with an explicit test that throws `IllegalStateException` or `AssertionError`.
+Assertions are disabled by default, and enabled only when the JVM is started with `-ea`, so an `assert` statement is typically not checked at all in production. A check that has to run in production, including any argument check in a public method, MUST NOT use `assert`. An internal invariant SHOULD be checked with an explicit test that throws `IllegalStateException` or `AssertionError`, so that it is always checked. Alternatively, it MAY be checked with `assert`, as {link-oracle-assertions}[Oracle's guide to assertions] describes, eg. where the check is too slow to run in production. Tests SHOULD then be run with assertions enabled.
 
 [source,java]
 ----
-/* ✗ Not checked unless the JVM runs with -ea. */
+/* Only checked if the JVM runs with -ea. */
 assert balance >= 0 : "Negative balance";
 
-/* ✓ Always checked. */
+/* Always checked. */
 if (balance < 0) {
   throw new IllegalStateException("Negative balance: " + balance);
 }
 ----
 
-[#switch-statements]
 == Switch statements
 
 After a switch label (`case <label>:`, `default:`), there SHOULD be a line break, and then the indentation increased by one level (ie. two spaces) for the statement group.
@@ -692,7 +1205,9 @@ switch (input) {
 }
 ----
 
-Each switch statement MUST include a `default` statement group, even if it has no code. Only a switch statement over an `enum` or `sealed` type MAY omit the `default` statement group, and only if it includes explicit cases that cover all possible values of the type. This enables static analysis tools to issue warnings if cases are missed.
+Each switch statement MUST include a `default` statement group, even if it has no code. Only a switch statement over an `enum` or `sealed` type MAY omit the `default` statement group, and only if it includes explicit cases that cover all possible values of the type.
+
+The compiler does not check that a switch statement over an `enum` covers every constant, whichever syntax it uses, unless the statement also has a pattern or a `case null` label. Where such a statement omits `default`, the build MUST include a static-analysis check for missing cases, such as Error Prone's `MissingCasesInEnumSwitch`. Otherwise, a constant that is added later is silently ignored.
 
 .A switch over every constant of an enum, which may omit `default`
 [source,java]
@@ -738,4 +1253,67 @@ switch (event) {
 }
 ----
 
-The exhaustiveness rule in <<switch-statements,Switch statements>> applies to _every_ switch, whichever syntax it uses. Switch expressions, and switches that match patterns, are already required by the compiler to be exhaustive. An arrow-style switch statement over constants is not, and MUST include a `default` rule, even an empty one, unless its cases cover every value of an `enum` or `sealed` type.
+All switch statements MUST be exhaustive, whichever syntax is used. Switch expressions, and switches that match patterns, are already required by the compiler to be exhaustive. An arrow-style switch statement over constants is not, and MUST include a `default` rule, even an empty one, unless its cases cover every constant of an `enum` type.
+
+A switch over an `enum` or `sealed` type SHOULD list every case and omit `default`, where the compiler requires the switch to be exhaustive. If a constant or subtype is added later, the compiler then reports each switch that does not handle it. With a `default` rule, the new value would be handled without any warning.
+
+[source,java]
+----
+/* ✗ A new constant would be treated as free, without any warning. */
+int monthlyPrice = switch (plan) {
+  case BASIC -> 5;
+  case PREMIUM -> 10;
+  default -> 0;
+};
+
+/* ✓ A new constant is a compile-time error until it has a price. */
+int monthlyPrice = switch (plan) {
+  case FREE -> 0;
+  case BASIC -> 5;
+  case PREMIUM -> 10;
+};
+----
+
+A `default` rule MAY be used where the type comes from a library that can be upgraded without recompiling the switch. Without one, a value that was added in the newer version causes an exception at run time.
+
+== Lambdas and streams
+
+Where a built-in functional interface fits, such as those in `java.util.function`, it SHOULD be used rather than a new one. A new interface that is meant to be implemented by lambdas MUST have the `@FunctionalInterface` annotation, so that adding a second abstract method is a compile-time error.
+
+[source,java]
+----
+@FunctionalInterface
+public interface RetryPolicy {
+  Duration delayBefore(int attempt);
+}
+----
+
+Streams suit short pipelines that select, transform, group, or summarize elements. A loop SHOULD be used where it is clearer. This is often the case where the code changes local variables, throws checked exceptions, exits early based on complex conditions, or would need nested lambdas.
+
+The functions passed to a stream's operations SHOULD NOT have side effects, except in `forEach` and `forEachOrdered`. Results SHOULD be produced by the pipeline itself, eg. with `toList()` or a collector, not added to a collection from inside `forEach`. `peek` SHOULD be used only for debugging, because the stream can skip calls that it does not need to produce its result.
+
+[source,java]
+----
+/* ✗ Builds the result as a side effect. */
+List<String> names = new ArrayList<>();
+customers.stream()
+    .filter(Customer::isActive)
+    .forEach(customer -> names.add(customer.name()));
+
+/* ✓ The pipeline produces the result. */
+List<String> names = customers.stream()
+    .filter(Customer::isActive)
+    .map(Customer::name)
+    .toList();
+----
+
+Parallel streams SHOULD NOT be used by default. They add the cost of splitting the work and combining the results, and normally share the common fork-join pool with the rest of the application. Use one only where measurements show that it helps, typically with a large source that is easy to split, such as an array, and a lot of processing for each element. The functions in a parallel stream MUST NOT use shared mutable state, and a function passed to `reduce` MUST be associative. Parallel streams MUST NOT be used for tasks that block, such as network requests, because they can delay other work in the pool.
+
+A stream that holds a resource MUST be declared in a try-with-resources statement. For example, the stream returned by `Files.lines` keeps its file open. Terminal operations do not close a stream.
+
+[source,java]
+----
+try (Stream<String> lines = Files.lines(path)) {
+  return lines.filter(line -> line.startsWith("ERROR")).count();
+}
+----
