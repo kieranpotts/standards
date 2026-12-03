@@ -1,5 +1,7 @@
 # Contributing
 
+<!-- Agents MUST read `./AGENTS.md`. This document is primarily for humans. -->
+
 These technical standards are living documents. To make changes to a technical
 standard, or to create a new one, use the normal pull request workflow via
 GitHub.
