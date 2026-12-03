@@ -121,7 +121,7 @@ A method with a generic varargs parameter, such as `T...` or `List<T>...`, MUST 
 * It does not store anything in the varargs array.
 * It does not let other code access the array, eg. by returning it.
 
-The annotation suppresses the compiler's warnings, both in the method and where it is called, but the compiler does not check that the method is safe. Where the method is not safe, the array can hold objects of the wrong type, which causes a `ClassCastException` elsewhere. A `List<T>` parameter avoids the problem, and callers can pass `List.of(a, b)`.
+🪤 The annotation suppresses the compiler's warnings, both in the method and where it is called, but the compiler does not check that the method is safe. Where the method is not safe, the array can hold objects of the wrong type, which causes a `ClassCastException` elsewhere. A `List<T>` parameter avoids the problem, and callers can pass `List.of(a, b)`.
 
 A method MUST NOT return a mutable collection that is part of its object's internal state. A caller that modifies the returned collection modifies the object behind its back, bypassing whatever invariants the object maintains. Return an unmodifiable copy instead, or an unmodifiable view where the caller needs to see later changes.
 
@@ -142,7 +142,7 @@ public final class Team {
 }
 ----
 
-`List.copyOf`, `Set.copyOf`, and `Map.copyOf` (JDK 10 or later) return an unmodifiable copy, and reject `null` elements. `Collections.unmodifiableList` and its siblings return an unmodifiable _view_, which reflects later changes to the underlying collection. The same care applies in reverse. A constructor or setter that stores a collection passed to it SHOULD store a copy, so the caller cannot mutate the object's state through the reference it kept.
+🪤 `List.copyOf`, `Set.copyOf`, and `Map.copyOf` (JDK 10 or later) return an unmodifiable copy, and reject `null` elements. `Collections.unmodifiableList` and its siblings return an unmodifiable _view_, which reflects later changes to the underlying collection. The same care applies in reverse. A constructor or setter that stores a collection passed to it SHOULD store a copy, so the caller cannot mutate the object's state through the reference it kept.
 
 [source,java]
 ----
@@ -151,7 +151,7 @@ public Team(List<Member> members) {
 }
 ----
 
-Elements MUST NOT be added to or removed from a collection while an enhanced `for` loop is iterating over it, unless the collection is designed for concurrent modification, such as `CopyOnWriteArrayList`. Most `java.util` collections try to detect the change and throw a `ConcurrentModificationException`, even if there is only one thread. But detection is not guaranteed, and the loop can end early without an exception. To remove elements, use `removeIf`, or the iterator's own `remove` method.
+🪤 Elements MUST NOT be added to or removed from a collection while an enhanced `for` loop is iterating over it, unless the collection is designed for concurrent modification, such as `CopyOnWriteArrayList`. Most `java.util` collections try to detect the change and throw a `ConcurrentModificationException`, even if there is only one thread. But detection is not guaranteed, and the loop can end early without an exception. To remove elements, use `removeIf`, or the iterator's own `remove` method.
 
 [source,java]
 ----
@@ -168,7 +168,7 @@ sessions.removeIf(Session::isExpired);
 
 == Comparisons and sorting
 
-A `Comparator` or `compareTo` method MUST NOT calculate its result by subtracting one integer from another. The result can overflow, which gives it the wrong sign. Use a method such as `Integer.compare`, or a `Comparator` built with methods such as `Comparator.comparingInt`. This rule applies only to ordering values. Subtraction MAY be used in other comparisons, eg. to check that the difference between two values is within a tolerance.
+🪤 A `Comparator` or `compareTo` method MUST NOT calculate its result by subtracting one integer from another. The result can overflow, which gives it the wrong sign. Use a method such as `Integer.compare`, or a `Comparator` built with methods such as `Comparator.comparingInt`. This rule applies only to ordering values. Subtraction MAY be used in other comparisons, eg. to check that the difference between two values is within a tolerance.
 
 [source,java]
 ----
@@ -179,7 +179,7 @@ Comparator<Integer> ascending = (left, right) -> left - right;
 Comparator<Integer> ascending = Integer::compare;
 ----
 
-Sorted sets and maps, such as `TreeSet` and `TreeMap`, treat two elements or keys as duplicates when comparing them gives 0, even if `equals()` says they are different. Where a comparator used by one of these collections could give 0 for objects that are not equal, it MUST also compare something that tells them apart, such as an ID.
+🪤 Sorted sets and maps, such as `TreeSet` and `TreeMap`, treat two elements or keys as duplicates when comparing them gives 0, even if `equals()` says they are different. Where a comparator used by one of these collections could give 0 for objects that are not equal, it MUST also compare something that tells them apart, such as an ID.
 
 [source,java]
 ----
@@ -195,7 +195,7 @@ var customers = new TreeSet<Customer>(
 
 == Strings
 
-`==` and `!=` MUST NOT be used to compare `String` values. Use `.equals()` instead. `==` compares reference identity — whether two variables point to the same `String` object — not content, so two `String` instances holding the same characters can compare unequal with `==` if they were not interned to the same object.
+🪤 `==` and `!=` MUST NOT be used to compare `String` values. Use `.equals()` instead. `==` compares reference identity — whether two variables point to the same `String` object — not content, so two `String` instances holding the same characters can compare unequal with `==` if they were not interned to the same object.
 
 [source,java]
 ----
@@ -206,9 +206,9 @@ System.out.println(first.equals(second)); // true
 System.out.println(first == second);      // false
 ----
 
-Changing the case of text that a program reads, such as an identifier or a code, MUST use `Locale.ROOT`, eg. `code.toLowerCase(Locale.ROOT)`. Without a locale, `toLowerCase()` and `toUpperCase()` use the default locale of the JVM, so the result can change from one machine to another. In Turkish, for example, `"TITLE".toLowerCase()` is `"tıtle"`, with a dotless "ı".
+🪤 Changing the case of text that a program reads, such as an identifier or a code, MUST use `Locale.ROOT`, eg. `code.toLowerCase(Locale.ROOT)`. Without a locale, `toLowerCase()` and `toUpperCase()` use the default locale of the JVM, so the result can change from one machine to another. In Turkish, for example, `"TITLE".toLowerCase()` is `"tıtle"`, with a dotless "ı".
 
-Text that is sorted for people to read SHOULD be sorted using a `Collator` for their locale. `String.compareTo` compares UTF-16 values, so it puts "Z" before "a".
+🪤 Text that is sorted for people to read SHOULD be sorted using a `Collator` for their locale. `String.compareTo` compares UTF-16 values, so it puts "Z" before "a".
 
 [source,java]
 ----
@@ -235,7 +235,7 @@ String text = builder.toString();
 
 == Object equality
 
-Objects other than strings can have the same problem with `==` and `!=`. These operators MUST NOT be used to compare the values of boxed primitives, such as two `Integer` objects, or instances of value-based classes, such as `Optional` and `LocalDate`. Use `equals()` instead, or `Objects.equals` where either value could be `null`.
+🪤 Objects other than strings can have the same problem with `==` and `!=`. These operators MUST NOT be used to compare the values of boxed primitives, such as two `Integer` objects, or instances of value-based classes, such as `Optional` and `LocalDate`. Use `equals()` instead, or `Objects.equals` where either value could be `null`.
 
 Comparing boxed primitives with `==` can seem to work, because Java caches the objects for common values. By default, the `Integer` cache covers −128 to 127.
 
@@ -251,15 +251,15 @@ System.out.println(uncached == alsoUncached);      // false
 System.out.println(uncached.equals(alsoUncached)); // true
 ----
 
-`equals()` on a boxed primitive returns `true` only if both objects have the same type, so `Long.valueOf(1).equals(1)` is `false`, because `1` is boxed as an `Integer`.
+🪤 `equals()` on a boxed primitive returns `true` only if both objects have the same type, so `Long.valueOf(1).equals(1)` is `false`, because `1` is boxed as an `Integer`.
 
 Enum constants MAY be compared with `==`, because there is only one instance of each.
 
-Arrays do not override `equals()` or `hashCode()`, so both use the array's identity, not its contents. Use `Arrays.equals` and `Arrays.hashCode` for an array's contents, or `Arrays.deepEquals` and `Arrays.deepHashCode` for nested arrays.
+🪤 Arrays do not override `equals()` or `hashCode()`, so both use the array's identity, not its contents. Use `Arrays.equals` and `Arrays.hashCode` for an array's contents, or `Arrays.deepEquals` and `Arrays.deepHashCode` for nested arrays.
 
 == Integer overflow
 
-Integer arithmetic that overflows wraps around without an error. Where the result of a calculation can be too large for an `int`, at least one operand MUST be converted to a `long` before the calculation starts. Assigning the result to a `long` is too late, because the calculation has already been done using `int` values. In a chain of operations, the conversion MUST come early enough to apply to every step that could overflow.
+🪤 Integer arithmetic that overflows wraps around without an error. Where the result of a calculation can be too large for an `int`, at least one operand MUST be converted to a `long` before the calculation starts. Assigning the result to a `long` is too late, because the calculation has already been done using `int` values. In a chain of operations, the conversion MUST come early enough to apply to every step that could overflow.
 
 [source,java]
 ----
@@ -282,7 +282,7 @@ int rowCount = Math.toIntExact(longRowCount);
 
 == Numeric precision
 
-`float` and `double` SHOULD NOT be used for values that require exact decimal precision, such as currency amounts. Binary floating-point cannot represent most decimal fractions exactly, so arithmetic on `float`/`double` values accumulates small rounding errors that compound over repeated calculations.
+🪤 `float` and `double` SHOULD NOT be used for values that require exact decimal precision, such as currency amounts. Binary floating-point cannot represent most decimal fractions exactly, so arithmetic on `float`/`double` values accumulates small rounding errors that compound over repeated calculations.
 
 Instead, use `BigDecimal` for monetary and other precision-sensitive decimal values.
 
@@ -294,9 +294,9 @@ var total = new BigDecimal("0.1").add(new BigDecimal("0.2"));
 System.out.println(total);      // 0.3
 ----
 
-A `BigDecimal` SHOULD be created from a `String` or with `BigDecimal.valueOf`, not with the `BigDecimal(double)` constructor. The constructor takes the `double` exactly as stored, so `new BigDecimal(0.1)` is `0.1000000000000000055511151231257827021181583404541015625`, and the rounding error the class was chosen to avoid is already in the value.
+🪤 A `BigDecimal` SHOULD be created from a `String` or with `BigDecimal.valueOf`, not with the `BigDecimal(double)` constructor. The constructor takes the `double` exactly as stored, so `new BigDecimal(0.1)` is `0.1000000000000000055511151231257827021181583404541015625`, and the rounding error the class was chosen to avoid is already in the value.
 
-`BigDecimal.divide` MUST be given a `RoundingMode` with a scale, or a `MathContext`, unless the exact result is known to have a finite number of decimal places. Otherwise, a division such as 1 ÷ 3 throws an `ArithmeticException`. An explicit rounding mode also shows which rounding rule the calculation needs.
+🪤 `BigDecimal.divide` MUST be given a `RoundingMode` with a scale, or a `MathContext`, unless the exact result is known to have a finite number of decimal places. Otherwise, a division such as 1 ÷ 3 throws an `ArithmeticException`. An explicit rounding mode also shows which rounding rule the calculation needs.
 
 [source,java]
 ----
@@ -304,7 +304,7 @@ BigDecimal share = total.divide(
     BigDecimal.valueOf(3), 2, RoundingMode.HALF_EVEN);
 ----
 
-`BigDecimal` values SHOULD be compared with `compareTo`, not `equals()`, to check that they are numerically equal. `equals()` also compares the scale, which is the number of decimal places, so `2.0` and `2.00` are not equal. The difference also affects collections. A `HashSet` can hold both values, but a `TreeSet` treats them as duplicates.
+🪤 `BigDecimal` values SHOULD be compared with `compareTo`, not `equals()`, to check that they are numerically equal. `equals()` also compares the scale, which is the number of decimal places, so `2.0` and `2.00` are not equal. The difference also affects collections. A `HashSet` can hold both values, but a `TreeSet` treats them as duplicates.
 
 [source,java]
 ----
@@ -315,7 +315,7 @@ System.out.println(oneDecimal.equals(twoDecimals));         // false
 System.out.println(oneDecimal.compareTo(twoDecimals) == 0); // true
 ----
 
-The results of `float` and `double` calculations SHOULD NOT be compared with `==` or `!=`, because they can contain rounding errors. Check that the difference is within a tolerance that suits the calculation.
+🪤 The results of `float` and `double` calculations SHOULD NOT be compared with `==` or `!=`, because they can contain rounding errors. Check that the difference is within a tolerance that suits the calculation.
 
 [source,java]
 ----
@@ -419,7 +419,7 @@ List<Order> findOrders(CustomerId id, Status status);
 
 `Optional.get()` SHOULD NOT be used. `orElseThrow()` (JDK 10 or later) does the same thing, but its name makes clear that it can throw. Where they make the code clearer, methods such as `map`, `orElse`, and `ifPresent` SHOULD be used rather than checking `isPresent()` first.
 
-The argument of `orElse` is evaluated even when the `Optional` has a value. Where the default value is expensive to create, or creating it has side effects, use `orElseGet` instead.
+🪤 The argument of `orElse` is evaluated even when the `Optional` has a value. Where the default value is expensive to create, or creating it has side effects, use `orElseGet` instead.
 
 [source,java]
 ----
@@ -430,7 +430,7 @@ var account = findAccount(userId).orElse(createGuestAccount());
 var account = findAccount(userId).orElseGet(() -> createGuestAccount());
 ----
 
-Unboxing `null` throws a `NullPointerException`. It is easy to miss, because unboxing is usually automatic. A boxed value that might be `null` MUST be checked, or replaced with a default, before it is unboxed.
+🪤 Unboxing `null` throws a `NullPointerException`. It is easy to miss, because unboxing is usually automatic. A boxed value that might be `null` MUST be checked, or replaced with a default, before it is unboxed.
 
 [source,java]
 ----

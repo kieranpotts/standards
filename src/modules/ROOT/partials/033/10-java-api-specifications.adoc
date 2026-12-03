@@ -162,7 +162,7 @@ Data migrations in general are covered by xref:045.adoc[*TS-45: Data Migrations*
 
 Java's built-in serialization MUST NOT be used to deserialize untrusted data. An attacker can combine classes that are already on the classpath to run code on the system. Checking or casting the object afterward is too late, because the code can run before `readObject()` returns.
 
-New code SHOULD NOT use built-in serialization at all. Deserializing an ordinary serializable class does not run its constructor, so the constructor's validation is skipped. The class's `private` fields also become part of the stored format. Use a format such as JSON or Protocol Buffers instead, and choose the types to create in code. Libraries for these formats MUST NOT be configured to let untrusted data choose which classes to create.
+🪤 New code SHOULD NOT use built-in serialization at all. Deserializing an ordinary serializable class does not run its constructor, so the constructor's validation is skipped. The class's `private` fields also become part of the stored format. Use a format such as JSON or Protocol Buffers instead, and choose the types to create in code. Libraries for these formats MUST NOT be configured to let untrusted data choose which classes to create.
 
 Where existing code has to use built-in serialization, it MUST read only trusted data. It MUST also use an `ObjectInputFilter` (JDK 9 or later) that allows only the classes it needs, and rejects all others. A filter reduces the risk, but does not make untrusted data safe to read.
 
@@ -232,7 +232,7 @@ A regular expression that is applied to untrusted text MUST NOT be open to regul
 
 == File paths
 
-Where untrusted input is used in a file path, an attacker might be able to read or change files outside the intended directory. This is called {link-owasp-path-traversal}[path traversal]. The input can contain `../`, or be an absolute path. If the argument of `Path.resolve` is an absolute path, the method ignores the base directory and returns the argument.
+🪤 Where untrusted input is used in a file path, an attacker might be able to read or change files outside the intended directory. This is called {link-owasp-path-traversal}[path traversal]. The input can contain `../`, or be an absolute path. If the argument of `Path.resolve` is an absolute path, the method ignores the base directory and returns the argument.
 
 Untrusted input SHOULD NOT be used in file paths. Use it to look up a file instead, such as by an ID that the application maps to a path. Where an application saves an uploaded file, it SHOULD generate the file's name itself.
 
@@ -301,7 +301,7 @@ var builder = new ProcessBuilder(
 
 == XML processing
 
-XML from an untrusted source can contain an XML external entity (XXE) attack. An XML document can include a document type definition (DTD), which can define entities that refer to files or URLs. If the parser loads them, an attacker might be able to read local files, make the server send requests to other systems (server-side request forgery, or SSRF), or use up the server's resources. The JDK's XML processors {link-oracle-jaxp-security}[do not restrict external entities by default], even though secure processing is enabled by default.
+🪤 XML from an untrusted source can contain an XML external entity (XXE) attack. An XML document can include a document type definition (DTD), which can define entities that refer to files or URLs. If the parser loads them, an attacker might be able to read local files, make the server send requests to other systems (server-side request forgery, or SSRF), or use up the server's resources. The JDK's XML processors {link-oracle-jaxp-security}[do not restrict external entities by default], even though secure processing is enabled by default.
 
 Code that processes untrusted XML MUST prevent access to external resources. It SHOULD reject or disable DTDs entirely. The settings depend on the API. The following table is based on the {link-owasp-xxe}[OWASP XXE Prevention Cheat Sheet], and applies to the JDK's built-in implementations on JDK 9 or later.
 
@@ -347,9 +347,9 @@ Where an application needs DTDs, or external schemas or style sheets, another ap
 
 == HTTP clients
 
-Code that uses `java.net.http.HttpClient` (JDK 11 or later) MUST set a connection timeout on the client, and a timeout on each request. There are no timeouts by default, so a server that does not respond can make the calling code wait forever.
+🪤 Code that uses `java.net.http.HttpClient` (JDK 11 or later) MUST set a connection timeout on the client, and a timeout on each request. There are no timeouts by default, so a server that does not respond can make the calling code wait forever.
 
-What the request timeout covers {link-jdk-26-release-notes}[depends on the JDK version].
+🪤 What the request timeout covers {link-jdk-26-release-notes}[depends on the JDK version].
 
 * *JDK 11 to 25.* The timeout applies only until the response headers are received. Where a slow response body would be a problem, the code MUST also limit the time it takes to receive the body.
 
@@ -370,7 +370,7 @@ var request = HttpRequest.newBuilder(uri)
 
 == Character encodings
 
-Code that supports JDK 17 or earlier MUST specify the character encoding wherever it converts between text and bytes using an API that would otherwise use the default, such as `new String(bytes)`, `getBytes()`, or `FileReader`. On these versions, the default depends on the operating system and its settings. From JDK 18, the default is UTF-8 on every platform, unless it is changed when the JVM starts. Data in any other encoding MUST always be read and written with that encoding specified.
+🪤 Code that supports JDK 17 or earlier MUST specify the character encoding wherever it converts between text and bytes using an API that would otherwise use the default, such as `new String(bytes)`, `getBytes()`, or `FileReader`. On these versions, the default depends on the operating system and its settings. From JDK 18, the default is UTF-8 on every platform, unless it is changed when the JVM starts. Data in any other encoding MUST always be read and written with that encoding specified.
 
 [source,java]
 ----
@@ -383,7 +383,7 @@ byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
 
 == Current date and time
 
-Code that gets the current local date or time MUST specify the time zone. Methods such as `LocalDate.now()` use the JVM's default time zone, which can differ between a server and a developer's machine. As xref:047.adoc[*TS-47: Dates and Times*] requires the current time to come from an injected clock, set the zone on that clock.
+🪤 Code that gets the current local date or time MUST specify the time zone. Methods such as `LocalDate.now()` use the JVM's default time zone, which can differ between a server and a developer's machine. As xref:047.adoc[*TS-47: Dates and Times*] requires the current time to come from an injected clock, set the zone on that clock.
 
 [source,java]
 ----
