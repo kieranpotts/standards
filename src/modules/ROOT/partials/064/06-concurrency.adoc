@@ -12,6 +12,9 @@ that concurrent code is free of data races.
 
 * Tests MUST run with the {link-go-race-detector}[race detector] enabled
   (`go test -race`), whether or not the application uses concurrency directly.
+  The race detector requires cgo, and a C compiler on most platforms, and is
+  supported only on certain platforms. It also increases memory use by 5-10x
+  and execution time by 2-20x, so CI jobs MUST be provisioned accordingly.
 
 == Goroutines
 
@@ -37,7 +40,9 @@ tracing information. See {link-go-context-blog}[_Go Concurrency Patterns: Contex
 * A function that accepts a context MUST take it as its first parameter,
   named `ctx`.
 
-* A context MUST NOT be stored in a struct. Pass it to each call.
+* A context MUST NOT be stored in a struct. Pass it to each call. See
+  {link-go-context-structs}[_Contexts and structs_] for the narrow exceptions,
+  such as preserving backward compatibility in an existing API.
 
 * Operations that call remote systems MUST use a context with a timeout
   or deadline.
@@ -76,7 +81,11 @@ type contextKey string
 
 const jobIDKey contextKey = "job_id"
 
+func withJobID(ctx context.Context, id int) context.Context {
+	return context.WithValue(ctx, jobIDKey, id)
+}
+
 func process(ctx context.Context) {
-	log.Printf("processing job %d", ctx.Value(jobIDKey))
+	log.Printf("processing job %v", ctx.Value(jobIDKey))
 }
 ----
