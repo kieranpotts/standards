@@ -41,15 +41,21 @@ starting point for a new standard, and treat it as the canonical demonstration o
 
 ## Line wrapping
 
-- Prose in `.adoc` files MUST NOT be soft wrapped. Each paragraph, list item, admonition, description-list entry, and
-  table cell MUST sit on a single source line, however long. A soft wrap that falls inside a bold or italic span, a
-  link macro, or an `xref:` can silently break its rendering. Leave visual wrapping to the editor.
+- Prose in `.adoc` files MUST be hard-wrapped at 80 columns, including list items, admonitions, and description-list
+  entries. Titles, attribute entries, comments, and table cells are not wrapped.
+
+- A line break MUST NOT fall inside a bold, italic, or monospace span, a link macro, or an `xref:`. A line MAY exceed 80
+  columns where that is needed to keep one of these constructs whole.
 
 - Verbatim content (source, listing, literal, passthrough, and verse blocks) keeps its own line structure, and a line
   ending in a hard line break (` +`) is intentional. Examples of AsciiDoc markup inside verbatim blocks SHOULD follow
-  the same one-line-per-paragraph rule, so the examples demonstrate it.
+  the same wrapping rule, so the examples demonstrate it.
 
-This reiterates the normative rule in [TS-28: AsciiDoc § Line length and wrapping](https://kieranpotts.com/standards/028), which takes precedence. This Markdown file, like the repository's other Markdown files, is governed by [TS-27: Markdown § Line length and wrapping](https://kieranpotts.com/standards/027) instead, which now carries the same rule. Markdown files in this repository that are still soft wrapped are awaiting that conversion.
+- Existing prose that isn't wrapped this way SHOULD NOT be reflowed as part of an unrelated change.
+
+This reiterates the normative rule in [TS-28: AsciiDoc § Line length and wrapping](https://kieranpotts.com/standards/028),
+which takes precedence. This Markdown file, like the repository's other Markdown files, is governed by
+[TS-27: Markdown § Line length and wrapping](https://kieranpotts.com/standards/027) instead, which carries the same rule.
 
 ## File naming
 

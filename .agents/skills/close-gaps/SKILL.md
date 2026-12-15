@@ -290,11 +290,10 @@ prompt the user for clarification.
 
     - Prose follows `docs/style-guide.md`, TS-26, and TS-28: American English,
       RFC 2119 keywords for normative statements, bold lead-ins terminated
-      with a period, explicit Arabic numbering, one source line per
-      paragraph, list item, and table cell (no soft wraps), language on every
-      code block, long-form admonition blocks, plain double quotes. Where the
-      file being extended is still soft-wrapped, write the new prose unwrapped
-      anyway, and leave the existing wrapping for `unwrap-prose` to remove.
+      with a period, explicit Arabic numbering, prose hard-wrapped at 80
+      columns, language on every code block, long-form admonition blocks, plain
+      double quotes. Where the file being extended isn't wrapped this way, wrap
+      the new prose anyway, and don't reflow the existing prose.
 
     - A cross-reference to another standard is
       `xref:NNN.adoc[*TS-N: Title*]`, with the bold tight around the link
@@ -395,12 +394,12 @@ prompt the user for clarification.
 10. Update the `**Status:**` line, then verify mechanically before reporting.
     Each check below exists because its absence has produced a false report.
 
-    - Check that no prose you added to an `.adoc` file is soft-wrapped. Each
-      new paragraph, list item, and table cell MUST sit on one source line,
-      however long. A soft wrap inside a bold span, a link macro, or an
-      `xref:` can silently break its rendering.
+    - Check that the prose you added to an `.adoc` file is hard-wrapped at 80
+      columns. A line break MUST NOT fall inside a bold span, a link macro, or
+      an `xref:`, which can silently break its rendering. A line MAY exceed 80
+      columns to keep one of these whole. Table cells are not wrapped.
 
-    - Check line length in `GAPS.md` only. It is Markdown, governed by TS-27,
+    - Check line length in `GAPS.md` too. It is Markdown, governed by TS-27,
       and is wrapped. Count characters, not bytes: `awk 'length>80'` counts
       bytes, and an em dash is three bytes in UTF-8, so every em-dash line
       reads two columns wider than it is. Use Python:
