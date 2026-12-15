@@ -24,6 +24,18 @@ Where a de facto standard exists, use it. `X-RateLimit-Limit`, `X-RateLimit-Rema
 
 It's important to distinguish between rate limits (temporary restrictions to protect the API) and usage quotas (permanent restrictions on what a customer is allowed to do), as they have different semantics and SHOULD be communicated differently to clients.
 
+== Retries
+
+Retries are not inherently a resilience measure. A retry recovers from a transient fault, such as a dropped connection or a momentary failover. But when a dependency is failing because it is overloaded, every retry adds load to a system that is already struggling to cope, and can turn a partial degradation into a full outage.
+
+Clients MUST bound their retries. Cap the number of attempts per request, and apply exponential backoff with random jitter between attempts, so that retries from many clients do not arrive in synchronized waves. Retry only failures that are plausibly transient, such as connection errors, timeouts, `429`, and `503`, and never client errors that will fail identically on every attempt. Retry only operations that are idempotent or that carry an idempotency key. Honor any `Retry-After` header the server returns.
+
+Limit retries across a whole client, not just per request. A *retry budget* caps retries as a proportion of total traffic, eg. no more than 10% of requests in a rolling window may be retries. Once the budget is spent, failures are returned to the caller immediately. This keeps the worst-case amplification of a failing dependency to a small, known factor, however many requests are failing at once.
+
+Retries MUST be performed at one layer of a call chain only, normally the layer closest to the original caller. If every layer retries independently, the amplification multiplies: three layers that each make three attempts send up to 27 requests to the dependency at the bottom of the chain for every one request at the top. This includes retries configured in infrastructure, such as a service mesh sidecar or a load balancer, which compound silently with those in application code. See xref:006.adoc#cascading-failures[Cascading failures and retry amplification] in TS-6 for the system-level view.
+
+Servers SHOULD help well-behaved clients. When overloaded, return `503` or `429` quickly, with a `Retry-After` value, rather than accepting work that will time out. A fast rejection costs far less than a slow failure that the client then retries.
+
 == Circuit breakers
 
 The circuit breaker pattern helps prevent cascading failures when downstream services become unhealthy.
