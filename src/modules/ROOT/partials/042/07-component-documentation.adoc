@@ -1,0 +1,54 @@
+= Component documentation
+
+// 📝 DRAFT
+
+Reusable components SHOULD be documented with Storybook's https://storybook.js.org/docs/writing-docs/autodocs[Autodocs] feature, which generates documentation from component metadata. The documentation is only as good as the metadata it is generated from, so the following conventions apply.
+
+== Configuring Autodocs
+
+The Storybook framework options MUST configure `docgen` to use the `vue-component-meta` plugin, with the same TypeScript configuration as the application. This ensures that docs are generated using the same type information as the application.
+
+[source,ts]
+----
+framework: {
+  name: "@storybook/vue3-vite",
+  options: {
+    docgen: {
+      plugin: "vue-component-meta",
+      tsconfig: "tsconfig.app.json",
+    },
+  },
+},
+----
+
+== Props, events, and slots
+
+JSDoc comments MUST be added to each prop, event, and slot, because Autodocs parses them into the generated documentation. Props typed as a union of literals are rendered as radio-button or dropdown controls.
+
+[source,vue]
+----
+defineProps<{
+  /** The status of the notification. */
+  status?: "success" | "warning" | "error"
+}>()
+
+defineEmits<{
+  /** Emitted when the input value changes. */
+  "update:modelValue": [newValue: string | undefined]
+}>()
+
+defineSlots<{
+  /** Optional element that toggles the visibility of the content. */
+  trigger?(props: { isActive: boolean }): any
+}>()
+----
+
+JSDoc on props is also read from interfaces imported from separate type files.
+
+Storybook requires default values to be set explicitly in order to document them, using `withDefaults()`.
+
+Dynamic slots, whose names are generated at runtime, are not detected by Autodocs. They MUST be declared manually in the story's `argTypes`.
+
+== Accessibility checks
+
+Components MUST be checked using Storybook's accessibility tab.
