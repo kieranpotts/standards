@@ -121,6 +121,38 @@ And selecting an ID-bearing element by attribute, rather than by ID selector, ma
 
 Both are remediation techniques for CSS this standard does not govern, not patterns to reach for within a codebase that follows it. A codebase written to this standard avoids the specificity trouble that makes them necessary in the first place — shallow selectors, no ID selectors, and `!important` reserved as above.
 
+[#cascade-layers]
+== Cascade layers
+
+The `@layer` at-rule groups rules into layers whose precedence is set by layer order, not by specificity. A rule in a later layer overrides a rule in an earlier layer even if the earlier rule has higher specificity. Layers do nothing that good CSS architecture cannot, but they state the intended precedence in code instead of leaving it implicit in selector design.
+
+Style sheets SHOULD declare the layer order once, at the top of the entry style sheet and before any rules, so there is a single reference for precedence. Utility and modifier classes belong in the last layer, so they can always adjust a component.
+
+[source,css]
+----
+@layer reset, layout, components, utilities;
+----
+
+Rules can be placed in a layer with a block.
+
+[source,css]
+----
+@layer utilities {
+  .padding-sm {
+    padding: 0.5rem;
+  }
+}
+----
+
+Importing a whole file into a layer is PREFERRED where the file is a layer's only content.
+
+[source,css]
+----
+@import "utilities.css" layer(utilities);
+----
+
+Rules outside any layer override rules in every layer, so a style sheet that uses layers SHOULD put all of its rules in layers. Where CSS files are bundled for production, bundle them so the layer order is preserved and so that `@import` does not add serial network requests.
+
 [#Naming]
 == Naming
 
