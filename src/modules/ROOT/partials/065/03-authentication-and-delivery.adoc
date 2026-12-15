@@ -1,0 +1,46 @@
+= Authentication and delivery
+
+Mailbox providers decide whether to deliver, filter, or reject a message by
+checking that the sender is authorized to send it. Every domain that sends
+mail MUST publish the following DNS records.
+
+* *SPF* ({link-rfc7208}[RFC 7208]) lists the servers that are permitted to send
+  email for the domain. The record SHOULD end in `-all` or `~all`, and MUST
+  list only the senders that are in use.
+
+* *DKIM* ({link-rfc6376}[RFC 6376]) adds a cryptographic signature to each
+  message, which proves that the message came from the domain and was not
+  altered in transit. Keys MUST be at least 2048 bits, and SHOULD be rotated
+  periodically.
+
+* *DMARC* ({link-rfc7489}[RFC 7489]) tells receivers what to do when a message
+  fails SPF and DKIM alignment, and where to send reports. The policy SHOULD be
+  moved from `p=none` through `p=quarantine` to `p=reject` once the reports
+  show that all legitimate email passes. Aggregate reports MUST be monitored.
+
+Domains that do not send email SHOULD publish a restrictive SPF record
+(`v=spf1 -all`) and a DMARC `p=reject` policy, so that attackers cannot
+spoof them.
+
+Email MUST be sent over connections that use TLS. Applications SHOULD send via
+an approved outbound relay or a reputable email delivery service, and SHOULD NOT
+deliver directly to recipients' mail servers from application hosts.
+Applications MUST NOT operate as open relays, which accept and forward email
+from any sender.
+
+== Bounces and complaints
+
+Applications MUST process bounces and spam complaints. Addresses that hard
+bounce MUST be suppressed, and no further email sent to them. Repeatedly sending
+to invalid addresses damages the sender's reputation.
+
+Delivery failures, bounce rates, and complaint rates SHOULD be monitored, with
+alerts when they pass agreed thresholds.
+
+== Rate limiting
+
+Applications MUST limit the rate at which email can be triggered by users, to
+prevent abuse of forms that send email, such as password resets and invitations.
+Applications MUST NOT send email to an address that a user supplies without
+limiting how often and how many times, otherwise they can be used to harass
+third parties.
