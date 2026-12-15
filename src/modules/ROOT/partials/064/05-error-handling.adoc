@@ -1,0 +1,58 @@
+= Error handling
+
+Go handles errors by returning them as values, and checking them explicitly.
+This is simple, but an error does not carry a stack trace. To find where an
+error came from, annotate it with context as it is passed back up the call
+stack.
+
+[source,go]
+----
+func main() {
+	rows, err := readCSV(os.Args[1])
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	fmt.Println(rows)
+}
+
+func readCSV(path string) ([][]string, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", path, err)
+	}
+	defer file.Close()
+
+	rows, err := csv.NewReader(file).ReadAll()
+	if err != nil {
+		return nil, fmt.Errorf("read csv rows: %w", err)
+	}
+
+	return rows, nil
+}
+----
+
+Errors MUST be checked. An error MUST NOT be discarded with `_` unless the
+reason is documented in a comment.
+
+An error that cannot be handled MUST be returned to the caller.
+
+An error MUST be wrapped with context using `fmt.Errorf` and the `%w` verb, so
+that the underlying error remains available to callers. See
+{link-go-errors-blog}[_Working with Errors in Go 1.13_].
+
+Errors MUST be inspected with `errors.Is` and `errors.As`, not by comparing
+with `==` or by matching on the error text.
+
+An error SHOULD be either handled or returned, not both. Logging an error and
+then returning it results in the same failure being reported many times.
+
+Error strings SHOULD NOT be capitalized and SHOULD NOT end with punctuation —
+because they are usually embedded in longer messages.
+
+Code MUST NOT panic to report an error condition, except during program
+initialization, where the program cannot start without the failing operation.
+Libraries MUST NOT panic across their public API.
+
+Callers that need to distinguish between errors SHOULD be given a sentinel
+error value or a custom error type, which becomes part of the package's API.

@@ -1,0 +1,82 @@
+= Concurrency
+
+== Race conditions
+
+Race conditions can cause subtle and intermittent bugs. Engineers MUST ensure
+that concurrent code is free of data races.
+
+* Concurrent code MUST be race-safe.
+
+* Non-concurrent code SHOULD be race-safe, because code that is not concurrent
+  today may become so in the future.
+
+* Tests MUST run with the {link-go-race-detector}[race detector] enabled
+  (`go test -race`), whether or not the application uses concurrency directly.
+
+== Goroutines
+
+Every goroutine started by the application MUST have a known way of stopping.
+The code that starts a goroutine is responsible for knowing when it will end.
+Use a `context.Context`, a done channel, or a `sync.WaitGroup` to coordinate
+shutdown, so that goroutines do not leak.
+
+Prefer to share memory by communicating, using channels, where that makes
+ownership clear. Use mutexes where they are simpler, for example to protect a
+field of a struct. Do not copy a value that contains a `sync.Mutex`.
+
+== Contexts
+
+A `context.Context` carries cancellation signals, deadlines, and request-scoped
+values across API boundaries and between processes. It is used whenever code
+calls out to remote servers such as databases and APIs, and to propagate
+tracing information. See {link-go-context-blog}[_Go Concurrency Patterns: Context_].
+
+* A root context SHOULD be created in `main`, or at the entry point of a
+  request, and passed down the call stack.
+
+* A function that accepts a context MUST take it as its first parameter,
+  named `ctx`.
+
+* A context MUST NOT be stored in a struct. Pass it to each call.
+
+* Operations that call remote systems MUST use a context with a timeout
+  or deadline.
+
+* A cancel function returned by `context.WithCancel`, `WithTimeout`, or
+  `WithDeadline` MUST be called, usually with `defer`.
+
+* A context value MUST NOT be used to smuggle dependencies or optional
+  parameters into functions. Values SHOULD be limited to request-scoped data
+  that crosses API boundaries, such as a request or trace ID.
+
+* Context value keys MUST be an unexported custom type, so that keys from
+  different packages cannot collide.
+
+[source,go]
+----
+func queryWithTimeout(db *sql.DB) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	rows, err := db.QueryContext(ctx, "select * from my_big_table where some_condition = true")
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			return fmt.Errorf("query timed out: %w", err)
+		}
+
+		return fmt.Errorf("execute query: %w", err)
+	}
+	defer rows.Close()
+
+	// ...
+	return nil
+}
+
+type contextKey string
+
+const jobIDKey contextKey = "job_id"
+
+func process(ctx context.Context) {
+	log.Printf("processing job %d", ctx.Value(jobIDKey))
+}
+----

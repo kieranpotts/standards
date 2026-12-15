@@ -1,0 +1,51 @@
+= Testing
+
+Go includes a test runner and a testing package in the standard library. Tests
+are written in `_test.go` files alongside the code that they test. See
+xref:013.adoc[TS-13] for general testing strategy.
+
+* Tests that have many input and output variations SHOULD be written as
+  table-driven tests, with each case run as a subtest using `t.Run`, so
+  that failures are reported against a named case.
+
+* Test helper functions SHOULD call `t.Helper()`, so that failures are reported
+  at the line of the calling test.
+
+* Tests SHOULD be independent, and SHOULD call `t.Parallel()` where they can
+  safely do so.
+
+* Dependencies SHOULD be replaced in tests by small hand-written fakes that
+  implement a consumer-defined interface, in preference to mocking frameworks.
+
+* Failure messages SHOULD state what was received and what was expected,
+  eg. `got %v, want %v`.
+
+* Fuzz tests (`go test -fuzz`) SHOULD be used for code that parses or decodes
+  untrusted input.
+
+[source,go]
+----
+func TestParseDuration(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  time.Duration
+	}{
+		{name: "seconds", input: "5s", want: 5 * time.Second},
+		{name: "minutes", input: "2m", want: 2 * time.Minute},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := time.ParseDuration(tt.input)
+			if err != nil {
+				t.Fatalf("ParseDuration(%q) returned error: %v", tt.input, err)
+			}
+
+			if got != tt.want {
+				t.Errorf("ParseDuration(%q) = %v, want %v", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+----
