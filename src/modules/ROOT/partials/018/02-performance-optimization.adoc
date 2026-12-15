@@ -38,6 +38,33 @@ For the fastest possible web GUIs, the following optimizations are RECOMMENDED. 
 
 * Minimize the JavaScript shipped. Prefer a Baseline widely-available platform feature over a JavaScript reimplementation of the same capability; use a coverage tool (eg. Chrome DevTools' Coverage panel) to find and remove unused code; and periodically prune tag-manager tags that have accumulated without being removed.
 
+[#measuring-performance]
+== Measuring performance
+
+Poor performance is a business risk. Users who have not yet learned the value of a service abandon a slow one first. Run several measurement strategies concurrently.
+
+* *Automated performance tests* in non-production environments catch regressions before release. See xref:014.adoc[TS-14].
+
+* *Regular audits* with a tool such as Lighthouse, alongside manual testing.
+
+* *Production monitoring of real users*, to find the performance problems that people actually experience. See xref:057.adoc[TS-57].
+
+* *Synthetic monitoring*, using a scripted browser such as Playwright to exercise key journeys continuously, so problems are found before users report them.
+
+The following baseline metrics SHOULD be collected: Time to First Byte (TTFB), First Contentful Paint (FCP), Largest Contentful Paint (LCP), Interaction to Next Paint (INP), Total Blocking Time (TBT), and Cumulative Layout Shift (CLS). INP depends on real interactions, so it MUST be gathered from real users in production. TBT is a lab proxy for interactivity that is best gathered from synthetic tests. All metrics MUST be tracked continuously over time, so the effect of a change in code or configuration is visible and severe regressions are caught quickly.
+
+Most of these metrics can be collected with web platform APIs, in the field or in scripted browser tests.
+
+* *Navigation Timing* gives page navigation events such as load time.
+
+* *Resource Timing* gives the load timings of scripts, style sheets, images, and other resources.
+
+* *Paint Timing* gives first paint and FCP.
+
+* *Largest Contentful Paint*, *Layout Instability*, and *Long Tasks* are event streams read with a `PerformanceObserver`, from which LCP, CLS, and TBT are calculated.
+
+Synthetic tests SHOULD emulate realistic network and CPU conditions, for example with network throttling through the Chrome DevTools Protocol, because a fast development machine on a fast connection hides the problems of real users.
+
 [#Profiling]
 == Profiling
 
