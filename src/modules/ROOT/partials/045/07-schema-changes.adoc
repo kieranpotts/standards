@@ -60,3 +60,12 @@ Schema changes SHOULD be applied through a versioned migration tool that records
 A reverse script SHOULD accompany every forward script. Where a change is genuinely irreversible (a destructive type coercion, a column drop with no backup), the reverse script MUST be a no-op that emits a clear warning, and the irreversibility MUST be flagged in the plan.
 
 For versioning practices, see xref:011.adoc[TS-11].
+
+== Migration rules
+
+* Migrations MUST NOT be amended once they have been merged. Correct a mistake with a new migration.
+* Migrations MUST be backward compatible. Schema changes are typically deployed before the application release, and so must work with both the old and the new versions of the application.
+* Migrations MUST NOT be environment-specific. Hard-coded identifiers produce different results in different environments.
+* Migrations SHOULD NOT specify the storage engine, character set, or collation when creating tables, so that the cluster's defaults are preserved. Where a column strictly needs its own collation, specify it for that column only.
+* Migrations SHOULD NOT use `IF NOT EXISTS` when creating tables. A migration to create a table that already exists SHOULD fail, because it indicates that the schema has diverged from what is expected.
+* Database triggers SHOULD be avoided. Logic belongs in the application, where it can be tested and versioned.
