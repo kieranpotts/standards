@@ -4,11 +4,14 @@
 
 == Numeric literals
 
-An uppercase `L` suffix MUST be used for long literals, eg. `3000000000L`, not `3000000000l`. The lowercase `l` can be easily confused with the digit `1`.
+An uppercase `L` suffix MUST be used for long literals, eg. `3000000000L`, not
+`3000000000l`. The lowercase `l` can be easily confused with the digit `1`.
 
 == Text blocks
 
-A multi-line string literal SHOULD use a text block (`""" … """`, JDK 15 or later) rather than concatenated single-line string literals joined with `\n` or `+`.
+A multi-line string literal SHOULD use a text block (`""" … """`, JDK 15 or
+later) rather than concatenated single-line string literals joined with `\n` or
+`+`.
 
 [source,java]
 ----
@@ -22,9 +25,21 @@ String html =
     """;
 ----
 
-The opening `"""` SHOULD begin a new line, as the Google Java Style Guide requires. It MAY instead follow other code on the same line, eg. `String html = """`, which is the style used in {link-jep-378}[JEP 378]. Where it begins a new line, that line follows the same indentation rules as any other continuation line, or MAY start at the left margin with no indentation at all, which leaves the most room for wide content. The opening `"""` is always followed by a line break, as the language requires.
+The opening `"""` SHOULD begin a new line, as the Google Java Style Guide
+requires. It MAY instead follow other code on the same line, eg.
+`String html = """`, which is the style used in {link-jep-378}[JEP 378]. Where
+it begins a new line, that line follows the same indentation rules as any other
+continuation line, or MAY start at the left margin with no indentation at all,
+which leaves the most room for wide content. The opening `"""` is always
+followed by a line break, as the language requires.
 
-The closing `"""` SHOULD be on a new line, and MAY be followed on that line by further code, eg. `""".formatted(name);`. Where the opening `"""` begins a new line, the closing `"""` SHOULD have the same indentation. Each line of text within the block SHOULD be indented at least as much as the closing `"""`. The compiler strips the indentation of the least-indented line from every line, so a line indented further than the closing `"""` keeps the extra spaces at the start of that line in the string's value.
+The closing `"""` SHOULD be on a new line, and MAY be followed on that line by
+further code, eg. `""".formatted(name);`. Where the opening `"""` begins a new
+line, the closing `"""` SHOULD have the same indentation. Each line of text
+within the block SHOULD be indented at least as much as the closing `"""`. The
+compiler strips the indentation of the least-indented line from every line, so a
+line indented further than the closing `"""` keeps the extra spaces at the start
+of that line in the string's value.
 
 [source,java]
 ----
@@ -42,11 +57,13 @@ String greeting =
     """.formatted(name);
 ----
 
-Unlike an ordinary string literal, a text block's contents MAY exceed the column limits, since reflowing the text would change the string's value.
+Unlike an ordinary string literal, a text block's contents MAY exceed the column
+limits, since reflowing the text would change the string's value.
 
 == Arrays
 
-Array initializers MAY be treated as block-like constructs. The following styles are all valid.
+Array initializers MAY be treated as block-like constructs. The following styles
+are all valid.
 
 [source,java]
 ----
@@ -64,7 +81,8 @@ new int[] {
 }
 ----
 
-Authors SHOULD NOT write C-style array declarations. The square brackets SHOULD form part of the _type_, not the _variable_.
+Authors SHOULD NOT write C-style array declarations. The square brackets SHOULD
+form part of the _type_, not the _variable_.
 
 [source,java]
 ----
@@ -77,7 +95,12 @@ String args[]
 
 == Generics and collections
 
-A field, method parameter, or return type SHOULD be declared with the most general type that supports what the code does with it — usually an interface such as `List`, `Map`, `Collection`, or `Iterable` — rather than a concrete implementation such as `ArrayList` or `HashMap`. A concrete type in a signature leaks an implementation detail into the API. Callers become able to depend on it, and the implementation can no longer change without breaking them.
+A field, method parameter, or return type SHOULD be declared with the most
+general type that supports what the code does with it — usually an interface
+such as `List`, `Map`, `Collection`, or `Iterable` — rather than a concrete
+implementation such as `ArrayList` or `HashMap`. A concrete type in a signature
+leaks an implementation detail into the API. Callers become able to depend on
+it, and the implementation can no longer change without breaking them.
 
 [source,java]
 ----
@@ -88,11 +111,20 @@ ArrayList<User> getUsers();
 List<User> getUsers();
 ----
 
-Choose the general type by what callers need, not by what is available. `Iterable<User>` promises only iteration, `Collection<User>` adds size and containment, and `List<User>` adds ordering and indexed access. Returning a narrower promise leaves the implementation more room to change.
+Choose the general type by what callers need, not by what is available.
+`Iterable<User>` promises only iteration, `Collection<User>` adds size and
+containment, and `List<User>` adds ordering and indexed access. Returning a
+narrower promise leaves the implementation more room to change.
 
-Local variables are the exception. A local variable's type does not leak beyond the method, so a local MAY be declared with its concrete type.
+Local variables are the exception. A local variable's type does not leak beyond
+the method, so a local MAY be declared with its concrete type.
 
-A parameterized type MUST NOT be used as a raw type. A raw type such as `List` rather than `List<String>` switches off the compiler's type checks for every use of the variable, and moves any mismatch from a compile-time error to a `ClassCastException` somewhere else at run time. Where the type argument is genuinely unknown, use a wildcard, eg. `List<?>`, or a broad type argument, eg. `List<Object>`, so the omission is explicit and still checked.
+A parameterized type MUST NOT be used as a raw type. A raw type such as `List`
+rather than `List<String>` switches off the compiler's type checks for every use
+of the variable, and moves any mismatch from a compile-time error to a
+`ClassCastException` somewhere else at run time. Where the type argument is
+genuinely unknown, use a wildcard, eg. `List<?>`, or a broad type argument, eg.
+`List<Object>`, so the omission is explicit and still checked.
 
 [source,java]
 ----
@@ -101,7 +133,13 @@ List<String> names = new ArrayList<>();  // ✓
 List<?> items = loadItems();             // ✓ Element type unknown.
 ----
 
-A generic method's parameters SHOULD use wildcards that accept every type the method can safely handle. A parameter that only produces values of type `T` SHOULD use `? extends T`, and a parameter that only consumes them SHOULD use `? super T`. This rule is known as *PECS* (producer `extends`, consumer `super`). A parameter that does both SHOULD use `T` itself. A `Comparable` or `Comparator` only consumes values, so prefer `Comparable<? super T>` to `Comparable<T>`, and `Comparator<? super T>` to `Comparator<T>`.
+A generic method's parameters SHOULD use wildcards that accept every type the
+method can safely handle. A parameter that only produces values of type `T`
+SHOULD use `? extends T`, and a parameter that only consumes them SHOULD use
+`? super T`. This rule is known as *PECS* (producer `extends`, consumer
+`super`). A parameter that does both SHOULD use `T` itself. A `Comparable` or
+`Comparator` only consumes values, so prefer `Comparable<? super T>` to
+`Comparable<T>`, and `Comparator<? super T>` to `Comparator<T>`.
 
 [source,java]
 ----
@@ -116,16 +154,27 @@ static <T> void copy(List<? extends T> source, List<? super T> target) {
 }
 ----
 
-A bounded wildcard, such as `List<? extends Number>`, SHOULD NOT be used in a return type, because every caller then has to deal with it too.
+A bounded wildcard, such as `List<? extends Number>`, SHOULD NOT be used in a
+return type, because every caller then has to deal with it too.
 
-A method with a generic varargs parameter, such as `T...` or `List<T>...`, MUST NOT be annotated `@SafeVarargs` unless it meets both of the following conditions.
+A method with a generic varargs parameter, such as `T...` or `List<T>...`, MUST
+NOT be annotated `@SafeVarargs` unless it meets both of the following
+conditions.
 
 * It does not store anything in the varargs array.
 * It does not let other code access the array, eg. by returning it.
 
-🪤 The annotation suppresses the compiler's warnings, both in the method and where it is called, but the compiler does not check that the method is safe. Where the method is not safe, the array can hold objects of the wrong type, which causes a `ClassCastException` elsewhere. A `List<T>` parameter avoids the problem, and callers can pass `List.of(a, b)`.
+🪤 The annotation suppresses the compiler's warnings, both in the method and
+where it is called, but the compiler does not check that the method is safe.
+Where the method is not safe, the array can hold objects of the wrong type,
+which causes a `ClassCastException` elsewhere. A `List<T>` parameter avoids the
+problem, and callers can pass `List.of(a, b)`.
 
-A method MUST NOT return a mutable collection that is part of its object's internal state. A caller that modifies the returned collection modifies the object behind its back, bypassing whatever invariants the object maintains. Return an unmodifiable copy instead, or an unmodifiable view where the caller needs to see later changes.
+A method MUST NOT return a mutable collection that is part of its object's
+internal state. A caller that modifies the returned collection modifies the
+object behind its back, bypassing whatever invariants the object maintains.
+Return an unmodifiable copy instead, or an unmodifiable view where the caller
+needs to see later changes.
 
 [source,java]
 ----
@@ -144,7 +193,12 @@ public final class Team {
 }
 ----
 
-🪤 `List.copyOf`, `Set.copyOf`, and `Map.copyOf` (JDK 10 or later) return an unmodifiable copy, and reject `null` elements. `Collections.unmodifiableList` and its siblings return an unmodifiable _view_, which reflects later changes to the underlying collection. The same care applies in reverse. A constructor or setter that stores a collection passed to it SHOULD store a copy, so the caller cannot mutate the object's state through the reference it kept.
+🪤 `List.copyOf`, `Set.copyOf`, and `Map.copyOf` (JDK 10 or later) return an
+unmodifiable copy, and reject `null` elements. `Collections.unmodifiableList`
+and its siblings return an unmodifiable _view_, which reflects later changes to
+the underlying collection. The same care applies in reverse. A constructor or
+setter that stores a collection passed to it SHOULD store a copy, so the caller
+cannot mutate the object's state through the reference it kept.
 
 [source,java]
 ----
@@ -153,7 +207,13 @@ public Team(List<Member> members) {
 }
 ----
 
-🪤 Elements MUST NOT be added to or removed from a collection while an enhanced `for` loop is iterating over it, unless the collection is designed for concurrent modification, such as `CopyOnWriteArrayList`. Most `java.util` collections try to detect the change and throw a `ConcurrentModificationException`, even if there is only one thread. But detection is not guaranteed, and the loop can end early without an exception. To remove elements, use `removeIf`, or the iterator's own `remove` method.
+🪤 Elements MUST NOT be added to or removed from a collection while an enhanced
+`for` loop is iterating over it, unless the collection is designed for
+concurrent modification, such as `CopyOnWriteArrayList`. Most `java.util`
+collections try to detect the change and throw a
+`ConcurrentModificationException`, even if there is only one thread. But
+detection is not guaranteed, and the loop can end early without an exception. To
+remove elements, use `removeIf`, or the iterator's own `remove` method.
 
 [source,java]
 ----
@@ -170,7 +230,12 @@ sessions.removeIf(Session::isExpired);
 
 == Comparisons and sorting
 
-🪤 A `Comparator` or `compareTo` method MUST NOT calculate its result by subtracting one integer from another. The result can overflow, which gives it the wrong sign. Use a method such as `Integer.compare`, or a `Comparator` built with methods such as `Comparator.comparingInt`. This rule applies only to ordering values. Subtraction MAY be used in other comparisons, eg. to check that the difference between two values is within a tolerance.
+🪤 A `Comparator` or `compareTo` method MUST NOT calculate its result by
+subtracting one integer from another. The result can overflow, which gives it
+the wrong sign. Use a method such as `Integer.compare`, or a `Comparator` built
+with methods such as `Comparator.comparingInt`. This rule applies only to
+ordering values. Subtraction MAY be used in other comparisons, eg. to check that
+the difference between two values is within a tolerance.
 
 [source,java]
 ----
@@ -181,7 +246,11 @@ Comparator<Integer> ascending = (left, right) -> left - right;
 Comparator<Integer> ascending = Integer::compare;
 ----
 
-🪤 Sorted sets and maps, such as `TreeSet` and `TreeMap`, treat two elements or keys as duplicates when comparing them gives 0, even if `equals()` says they are different. Where a comparator used by one of these collections could give 0 for objects that are not equal, it MUST also compare something that tells them apart, such as an ID.
+🪤 Sorted sets and maps, such as `TreeSet` and `TreeMap`, treat two elements or
+keys as duplicates when comparing them gives 0, even if `equals()` says they are
+different. Where a comparator used by one of these collections could give 0 for
+objects that are not equal, it MUST also compare something that tells them
+apart, such as an ID.
 
 [source,java]
 ----
@@ -197,7 +266,11 @@ var customers = new TreeSet<Customer>(
 
 == Strings
 
-🪤 `==` and `!=` MUST NOT be used to compare `String` values. Use `.equals()` instead. `==` compares reference identity — whether two variables point to the same `String` object — not content, so two `String` instances holding the same characters can compare unequal with `==` if they were not interned to the same object.
+🪤 `==` and `!=` MUST NOT be used to compare `String` values. Use `.equals()`
+instead. `==` compares reference identity — whether two variables point to the
+same `String` object — not content, so two `String` instances holding the same
+characters can compare unequal with `==` if they were not interned to the same
+object.
 
 [source,java]
 ----
@@ -208,16 +281,24 @@ System.out.println(first.equals(second)); // true
 System.out.println(first == second);      // false
 ----
 
-🪤 Changing the case of text that a program reads, such as an identifier or a code, MUST use `Locale.ROOT`, eg. `code.toLowerCase(Locale.ROOT)`. Without a locale, `toLowerCase()` and `toUpperCase()` use the default locale of the JVM, so the result can change from one machine to another. In Turkish, for example, `"TITLE".toLowerCase()` is `"tıtle"`, with a dotless "ı".
+🪤 Changing the case of text that a program reads, such as an identifier or a
+code, MUST use `Locale.ROOT`, eg. `code.toLowerCase(Locale.ROOT)`. Without a
+locale, `toLowerCase()` and `toUpperCase()` use the default locale of the JVM,
+so the result can change from one machine to another. In Turkish, for example,
+`"TITLE".toLowerCase()` is `"tıtle"`, with a dotless "ı".
 
-🪤 Text that is sorted for people to read SHOULD be sorted using a `Collator` for their locale. `String.compareTo` compares UTF-16 values, so it puts "Z" before "a".
+🪤 Text that is sorted for people to read SHOULD be sorted using a `Collator` for
+their locale. `String.compareTo` compares UTF-16 values, so it puts "Z" before
+"a".
 
 [source,java]
 ----
 names.sort(Collator.getInstance(userLocale));
 ----
 
-A string SHOULD NOT be built with `+=` in a loop, because each step copies the whole string so far. Use a `StringBuilder`, or `String.join` where the strings only need a separator. Using `+` in a single expression is fine.
+A string SHOULD NOT be built with
+`+=` in a loop, because each step copies the whole string so far. Use a `StringBuilder`, or `String.join` where the strings only need a separator. Using `+`
+in a single expression is fine.
 
 [source,java]
 ----
@@ -237,9 +318,14 @@ String text = builder.toString();
 
 == Object equality
 
-🪤 Objects other than strings can have the same problem with `==` and `!=`. These operators MUST NOT be used to compare the values of boxed primitives, such as two `Integer` objects, or instances of value-based classes, such as `Optional` and `LocalDate`. Use `equals()` instead, or `Objects.equals` where either value could be `null`.
+🪤 Objects other than strings can have the same problem with `==` and `!=`. These
+operators MUST NOT be used to compare the values of boxed primitives, such as
+two `Integer` objects, or instances of value-based classes, such as `Optional`
+and `LocalDate`. Use `equals()` instead, or `Objects.equals` where either value
+could be `null`.
 
-Comparing boxed primitives with `==` can seem to work, because Java caches the objects for common values. By default, the `Integer` cache covers −128 to 127.
+Comparing boxed primitives with `==` can seem to work, because Java caches the
+objects for common values. By default, the `Integer` cache covers −128 to 127.
 
 [source,java]
 ----
@@ -253,15 +339,26 @@ System.out.println(uncached == alsoUncached);      // false
 System.out.println(uncached.equals(alsoUncached)); // true
 ----
 
-🪤 `equals()` on a boxed primitive returns `true` only if both objects have the same type, so `Long.valueOf(1).equals(1)` is `false`, because `1` is boxed as an `Integer`.
+🪤 `equals()` on a boxed primitive returns `true` only if both objects have the
+same type, so `Long.valueOf(1).equals(1)` is `false`, because `1` is boxed as an
+`Integer`.
 
-Enum constants MAY be compared with `==`, because there is only one instance of each.
+Enum constants MAY be compared with `==`, because there is only one instance of
+each.
 
-🪤 Arrays do not override `equals()` or `hashCode()`, so both use the array's identity, not its contents. Use `Arrays.equals` and `Arrays.hashCode` for an array's contents, or `Arrays.deepEquals` and `Arrays.deepHashCode` for nested arrays.
+🪤 Arrays do not override `equals()` or `hashCode()`, so both use the array's
+identity, not its contents. Use `Arrays.equals` and `Arrays.hashCode` for an
+array's contents, or `Arrays.deepEquals` and `Arrays.deepHashCode` for nested
+arrays.
 
 == Integer overflow
 
-🪤 Integer arithmetic that overflows wraps around without an error. Where the result of a calculation can be too large for an `int`, at least one operand MUST be converted to a `long` before the calculation starts. Assigning the result to a `long` is too late, because the calculation has already been done using `int` values. In a chain of operations, the conversion MUST come early enough to apply to every step that could overflow.
+🪤 Integer arithmetic that overflows wraps around without an error. Where the
+result of a calculation can be too large for an `int`, at least one operand MUST
+be converted to a `long` before the calculation starts. Assigning the result to
+a `long` is too late, because the calculation has already been done using `int`
+values. In a chain of operations, the conversion MUST come early enough to apply
+to every step that could overflow.
 
 [source,java]
 ----
@@ -274,7 +371,11 @@ long millis = days * 24 * 60 * 60 * 1000;  // -1702967296
 long millis = days * 24L * 60 * 60 * 1000; // 2592000000
 ----
 
-Where an overflow would be a bug, and the range of the inputs does not rule it out, use the `Math` methods that throw an `ArithmeticException` instead, such as `addExact` and `multiplyExact`. Use `Math.toIntExact`, not an `(int)` cast, to convert a `long` that might not fit in an `int`. A cast discards the extra bits without an error.
+Where an overflow would be a bug, and the range of the inputs does not rule it
+out, use the `Math` methods that throw an `ArithmeticException` instead, such as
+`addExact` and `multiplyExact`. Use `Math.toIntExact`, not an `(int)` cast, to
+convert a `long` that might not fit in an `int`. A cast discards the extra bits
+without an error.
 
 [source,java]
 ----
@@ -284,9 +385,13 @@ int rowCount = Math.toIntExact(longRowCount);
 
 == Numeric precision
 
-🪤 `float` and `double` SHOULD NOT be used for values that require exact decimal precision, such as currency amounts. Binary floating-point cannot represent most decimal fractions exactly, so arithmetic on `float`/`double` values accumulates small rounding errors that compound over repeated calculations.
+🪤 `float` and `double` SHOULD NOT be used for values that require exact decimal
+precision, such as currency amounts. Binary floating-point cannot represent most
+decimal fractions exactly, so arithmetic on `float`/`double` values accumulates
+small rounding errors that compound over repeated calculations.
 
-Instead, use `BigDecimal` for monetary and other precision-sensitive decimal values.
+Instead, use `BigDecimal` for monetary and other precision-sensitive decimal
+values.
 
 [source,java]
 ----
@@ -296,9 +401,17 @@ var total = new BigDecimal("0.1").add(new BigDecimal("0.2"));
 System.out.println(total);      // 0.3
 ----
 
-🪤 A `BigDecimal` SHOULD be created from a `String` or with `BigDecimal.valueOf`, not with the `BigDecimal(double)` constructor. The constructor takes the `double` exactly as stored, so `new BigDecimal(0.1)` is `0.1000000000000000055511151231257827021181583404541015625`, and the rounding error the class was chosen to avoid is already in the value.
+🪤 A `BigDecimal` SHOULD be created from a `String` or with `BigDecimal.valueOf`,
+not with the `BigDecimal(double)` constructor. The constructor takes the
+`double` exactly as stored, so `new BigDecimal(0.1)` is
+`0.1000000000000000055511151231257827021181583404541015625`, and the rounding
+error the class was chosen to avoid is already in the value.
 
-🪤 `BigDecimal.divide` MUST be given a `RoundingMode` with a scale, or a `MathContext`, unless the exact result is known to have a finite number of decimal places. Otherwise, a division such as 1 ÷ 3 throws an `ArithmeticException`. An explicit rounding mode also shows which rounding rule the calculation needs.
+🪤 `BigDecimal.divide` MUST be given a `RoundingMode` with a scale, or a
+`MathContext`, unless the exact result is known to have a finite number of
+decimal places. Otherwise, a division such as 1 ÷ 3 throws an
+`ArithmeticException`. An explicit rounding mode also shows which rounding rule
+the calculation needs.
 
 [source,java]
 ----
@@ -306,7 +419,11 @@ BigDecimal share = total.divide(
     BigDecimal.valueOf(3), 2, RoundingMode.HALF_EVEN);
 ----
 
-🪤 `BigDecimal` values SHOULD be compared with `compareTo`, not `equals()`, to check that they are numerically equal. `equals()` also compares the scale, which is the number of decimal places, so `2.0` and `2.00` are not equal. The difference also affects collections. A `HashSet` can hold both values, but a `TreeSet` treats them as duplicates.
+🪤 `BigDecimal` values SHOULD be compared with `compareTo`, not `equals()`, to
+check that they are numerically equal. `equals()` also compares the scale, which
+is the number of decimal places, so `2.0` and `2.00` are not equal. The
+difference also affects collections. A `HashSet` can hold both values, but a
+`TreeSet` treats them as duplicates.
 
 [source,java]
 ----
@@ -317,7 +434,9 @@ System.out.println(oneDecimal.equals(twoDecimals));         // false
 System.out.println(oneDecimal.compareTo(twoDecimals) == 0); // true
 ----
 
-🪤 The results of `float` and `double` calculations SHOULD NOT be compared with `==` or `!=`, because they can contain rounding errors. Check that the difference is within a tolerance that suits the calculation.
+🪤 The results of `float` and `double` calculations SHOULD NOT be compared with
+`==` or `!=`, because they can contain rounding errors. Check that the
+difference is within a tolerance that suits the calculation.
 
 [source,java]
 ----
@@ -329,16 +448,26 @@ System.out.println(Math.abs(sum - 0.3) < TOLERANCE); // true
 
 == Nullability
 
-A null reference lets a variable point to nothing, which makes it possible to define an uninitialized reference-typed variable. Most mainstream languages carry some form of this concept, under different names: `None` in Python, `null` in Java, JavaScript, Kotlin, and Scala, `NULL` in PHP, and `nil` in Ruby and Swift. Tony Hoare, who introduced the null reference into ALGOL W in 1965, later called it his "billion-dollar mistake" for the errors, vulnerabilities, and system crashes it has caused since.
+A null reference lets a variable point to nothing, which makes it possible to
+define an uninitialized reference-typed variable. Most mainstream languages
+carry some form of this concept, under different names: `None` in Python, `null`
+in Java, JavaScript, Kotlin, and Scala, `NULL` in PHP, and `nil` in Ruby and
+Swift. Tony Hoare, who introduced the null reference into ALGOL W in 1965, later
+called it his "billion-dollar mistake" for the errors, vulnerabilities, and
+system crashes it has caused since.
 
-Java has neither non-nullable types nor null-safe operators, which makes a `NullPointerException` easy to trigger by accident. Consider the following method chain.
+Java has neither non-nullable types nor null-safe operators, which makes a
+`NullPointerException` easy to trigger by accident. Consider the following
+method chain.
 
 [source,java]
 ----
 Baz baz = getFoo().getBar().getBaz();
 ----
 
-Every method in this chain can potentially return `null`, and calling a method on that `null` result raises a `NullPointerException`. Avoiding this safely means checking every intermediate return value, which quickly becomes verbose.
+Every method in this chain can potentially return `null`, and calling a method
+on that `null` result raises a `NullPointerException`. Avoiding this safely
+means checking every intermediate return value, which quickly becomes verbose.
 
 [source,java]
 ----
@@ -354,15 +483,28 @@ if (foo != null) {
 }
 ----
 
-Java 8 introduced https://docs.oracle.com/javase/8/docs/api/java/util/Optional.html[`Optional`], a wrapper type around a value that may be absent, comparable to `Maybe` or `Option` in other languages.
+Java 8 introduced
+https://docs.oracle.com/javase/8/docs/api/java/util/Optional.html[`Optional`], a
+wrapper type around a value that may be absent, comparable to `Maybe` or
+`Option` in other languages.
 
-There are two main ways for a method to show that its return value might be absent: `Optional<X>`, and a `@Nullable` annotation on the return type. Both are valid, and the choice depends on the context.
+There are two main ways for a method to show that its return value might be
+absent: `Optional<X>`, and a `@Nullable` annotation on the return type. Both are
+valid, and the choice depends on the context.
 
-* *`Optional<X>`* suits methods where callers need a clear way to handle "no result", and where `null` is likely to cause errors. This is its {link-optional}[primary intended use]. A public method that looks something up, such as `findByEmail`, is a typical example. It also suits results that callers are likely to pass to `map` or `flatMap`.
+* *`Optional<X>`* suits methods where callers need a clear way to handle "no
+  result", and where `null` is likely to cause errors. This is its
+  {link-optional}[primary intended use]. A public method that looks something
+  up, such as `findByEmail`, is a typical example. It also suits results that
+  callers are likely to pass to `map` or `flatMap`.
 
-* *`@Nullable X`* suits simple getters, internal and `private` methods, code where creating an extra object matters, and methods that implement an API that allows `null`. Its use SHOULD be checked by a static-analysis tool, as described at the end of this section.
+* *`@Nullable X`* suits simple getters, internal and `private` methods, code
+  where creating an extra object matters, and methods that implement an API that
+  allows `null`. Its use SHOULD be checked by a static-analysis tool, as
+  described at the end of this section.
 
-Where the methods in the above example each return an `Optional`, the calls can be chained safely using `flatMap`.
+Where the methods in the above example each return an `Optional`, the calls can
+be chained safely using `flatMap`.
 
 [source,java]
 ----
@@ -372,7 +514,9 @@ Baz baz = getFoo()
     .orElse(null);
 ----
 
-A method MAY return `null`, but the possibility MUST be clear to its callers. The return type SHOULD be annotated `@Nullable`. In a codebase that does not use nullness annotations, the method's Javadoc MUST say when it returns `null`.
+A method MAY return `null`, but the possibility MUST be clear to its callers.
+The return type SHOULD be annotated `@Nullable`. In a codebase that does not use
+nullness annotations, the method's Javadoc MUST say when it returns `null`.
 
 [source,java]
 ----
@@ -392,9 +536,15 @@ private @Nullable Customer cachedCustomer(String email) {
 }
 ----
 
-`Optional` does not eliminate `NullPointerException` instances entirely. Java gives no guarantee that an `Optional` reference itself is not `null`. A method whose return type is `Optional<X>` MUST NOT return `null`. It returns `Optional.empty()` instead.
+`Optional` does not eliminate `NullPointerException` instances entirely. Java
+gives no guarantee that an `Optional` reference itself is not `null`. A method
+whose return type is `Optional<X>` MUST NOT return `null`. It returns
+`Optional.empty()` instead.
 
-A method that returns a collection, array, or stream SHOULD return an empty one when there are no elements, and its return type SHOULD NOT be wrapped in an `Optional`. Callers can then process the result without a separate check for an absent value.
+A method that returns a collection, array, or stream SHOULD return an empty one
+when there are no elements, and its return type SHOULD NOT be wrapped in an
+`Optional`. Callers can then process the result without a separate check for an
+absent value.
 
 [source,java]
 ----
@@ -405,7 +555,8 @@ Optional<List<Order>> findOrders(CustomerId id);
 List<Order> findOrders(CustomerId id);
 ----
 
-`Optional` SHOULD NOT be used for method input parameters. It exists to communicate an absent return value, not to express an optional argument.
+`Optional` SHOULD NOT be used for method input parameters. It exists to
+communicate an absent return value, not to express an optional argument.
 
 [source,java]
 ----
@@ -417,11 +568,18 @@ List<Order> findOrders(CustomerId id);
 List<Order> findOrders(CustomerId id, Status status);
 ----
 
-`Optional` SHOULD NOT be used for fields either. It adds an extra object for each value, and is not serializable. Annotate a field that might be `null` with `@Nullable` instead.
+`Optional` SHOULD NOT be used for fields either. It adds an extra object for
+each value, and is not serializable. Annotate a field that might be `null` with
+`@Nullable` instead.
 
-`Optional.get()` SHOULD NOT be used. `orElseThrow()` (JDK 10 or later) does the same thing, but its name makes clear that it can throw. Where they make the code clearer, methods such as `map`, `orElse`, and `ifPresent` SHOULD be used rather than checking `isPresent()` first.
+`Optional.get()` SHOULD NOT be used. `orElseThrow()` (JDK 10 or later) does the
+same thing, but its name makes clear that it can throw. Where they make the code
+clearer, methods such as `map`, `orElse`, and `ifPresent` SHOULD be used rather
+than checking `isPresent()` first.
 
-🪤 The argument of `orElse` is evaluated even when the `Optional` has a value. Where the default value is expensive to create, or creating it has side effects, use `orElseGet` instead.
+🪤 The argument of `orElse` is evaluated even when the `Optional` has a value.
+Where the default value is expensive to create, or creating it has side effects,
+use `orElseGet` instead.
 
 [source,java]
 ----
@@ -432,7 +590,9 @@ var account = findAccount(userId).orElse(createGuestAccount());
 var account = findAccount(userId).orElseGet(() -> createGuestAccount());
 ----
 
-🪤 Unboxing `null` throws a `NullPointerException`. It is easy to miss, because unboxing is usually automatic. A boxed value that might be `null` MUST be checked, or replaced with a default, before it is unboxed.
+🪤 Unboxing `null` throws a `NullPointerException`. It is easy to miss, because
+unboxing is usually automatic. A boxed value that might be `null` MUST be
+checked, or replaced with a default, before it is unboxed.
 
 [source,java]
 ----
@@ -442,7 +602,9 @@ int coffee = stockLevels.get("coffee");             // ✗ Throws.
 int coffee = stockLevels.getOrDefault("coffee", 0); // ✓ 0
 ----
 
-A number of annotation libraries exist to make nullability explicit in code that does not use `Optional`, each providing its own `@NonNull`/`@Nullable` (or similarly named) annotations.
+A number of annotation libraries exist to make nullability explicit in code that
+does not use `Optional`, each providing its own `@NonNull`/`@Nullable` (or
+similarly named) annotations.
 
 [cols="1,3"]
 |===
@@ -473,11 +635,30 @@ A number of annotation libraries exist to make nullability explicit in code that
 | `lombok`
 |===
 
-None of these libraries is bulletproof. Each works differently, and none can guarantee null-safety the way a language with built-in non-nullable types can. But where `Optional` does not fit, an annotation library is the best mechanism Java offers. A codebase SHOULD use a single library throughout.
+None of these libraries is bulletproof. Each works differently, and none can
+guarantee null-safety the way a language with built-in non-nullable types can.
+But where `Optional` does not fit, an annotation library is the best mechanism
+Java offers. A codebase SHOULD use a single library throughout.
 
-New codebases SHOULD use {link-jspecify}[JSpecify], and mark every package as `@NullMarked` in its `package-info.java` file. Unannotated types in a null-marked package are non-null, with a few exceptions such as local variables. Packages are not hierarchical, so marking `com.example.orders` does not mark `com.example.orders.api`. The build SHOULD check the annotations with a static-analysis tool, such as {link-nullaway}[NullAway], because the Java compiler does not. An existing codebase MAY keep the library it already uses.
+New codebases SHOULD use {link-jspecify}[JSpecify], and mark every package as
+`@NullMarked` in its `package-info.java` file. Unannotated types in a
+null-marked package are non-null, with a few exceptions such as local variables.
+Packages are not hierarchical, so marking `com.example.orders` does not mark
+`com.example.orders.api`. The build SHOULD check the annotations with a
+static-analysis tool, such as {link-nullaway}[NullAway], because the Java
+compiler does not. An existing codebase MAY keep the library it already uses.
 
-In null-marked code, every reference other than a local variable is non-null by default. A field, parameter, or return value that may hold `null` MUST be annotated `@Nullable`, whatever its visibility, including `private` fields and methods. The type of a local variable SHOULD NOT be annotated. JSpecify does not support annotations there, because tools can work out whether the variable may hold `null` from the values assigned to it. Type arguments and array components in the variable's type SHOULD still be annotated where they may be `null`, eg. `List<@Nullable String>`. The absence of the annotation is then a statement that the value is never `null`, which a reader, and a static-analysis tool, can rely on. In code that is not null-marked, a type without an annotation does not show whether the value might be `null`.
+In null-marked code, every reference other than a local variable is non-null by
+default. A field, parameter, or return value that may hold `null` MUST be
+annotated `@Nullable`, whatever its visibility, including `private` fields and
+methods. The type of a local variable SHOULD NOT be annotated. JSpecify does not
+support annotations there, because tools can work out whether the variable may
+hold `null` from the values assigned to it. Type arguments and array components
+in the variable's type SHOULD still be annotated where they may be `null`, eg.
+`List<@Nullable String>`. The absence of the annotation is then a statement that
+the value is never `null`, which a reader, and a static-analysis tool, can rely
+on. In code that is not null-marked, a type without an annotation does not show
+whether the value might be `null`.
 
 [source,java]
 ----
@@ -494,4 +675,5 @@ class Database {
 }
 ----
 
-In this example, `getConnection()` is a simple getter for a field that can be `null`, so it returns a `@Nullable` type rather than an `Optional`.
+In this example, `getConnection()` is a simple getter for a field that can be
+`null`, so it returns a `@Nullable` type rather than an `Optional`.
