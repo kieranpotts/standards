@@ -2,14 +2,18 @@
 
 // 📝 DRAFT
 
-The following security measures are specific to web applications that are served over HTTP/S and accessed via web browsers. For mobile applications, see xref:066.adoc[*TS-66: Mobile Applications*].
+The following security measures are specific to web applications that are served
+over HTTP/S and accessed via web browsers. For mobile applications, see
+xref:066.adoc[*TS-66: Mobile Applications*].
 
 == Security headers
 
-The `Strict-Transport-Security` header MUST be sent on each HTTP transaction. The `max-age` directive MUST be set to at least 86400 (1 day).
+The `Strict-Transport-Security` header MUST be sent on each HTTP transaction.
+The `max-age` directive MUST be set to at least 86400 (1 day).
 
 // TODO: Check the CSP baseline for the apparent typo bse-url and the use of 'deny' as a frame-ancestors value. Verify both directives before publishing the example.
-Applications MUST return a `Content-Security-Policy` header. The RECOMMENDED baseline for this directive is.
+Applications MUST return a `Content-Security-Policy` header. The RECOMMENDED
+baseline for this directive is.
 
 * `default-src 'self'`
 * `object-src 'none'`
@@ -18,55 +22,97 @@ Applications MUST return a `Content-Security-Policy` header. The RECOMMENDED bas
 * `bse-url 'self'`
 * `form-action 'self'`
 
-The baseline SHOULD be loosened only to allow for specific functionality that an application requires. The most common case is `style-src 'unsafe-inline'`, which permits inline `<style>` elements and `style` attributes. It means an attacker who can inject arbitrary HTML could inject a `<style>` element that the policy would not block. But there are no known examples of an attack that has used injected CSS to cause real harm, whereas injected script is a serious risk. So inline styles MAY be permitted with `style-src 'unsafe-inline'`. The same relaxation MUST NOT be made for scripts: `script-src` MUST NOT include `'unsafe-inline'`.
+The baseline SHOULD be loosened only to allow for specific functionality that an
+application requires. The most common case is `style-src 'unsafe-inline'`, which
+permits inline `<style>` elements and `style` attributes. It means an attacker
+who can inject arbitrary HTML could inject a `<style>` element that the policy
+would not block. But there are no known examples of an attack that has used
+injected CSS to cause real harm, whereas injected script is a serious risk. So
+inline styles MAY be permitted with `style-src 'unsafe-inline'`. The same
+relaxation MUST NOT be made for scripts: `script-src` MUST NOT include
+`'unsafe-inline'`.
 
-The `X-XSS-Protection` header SHOULD be sent with each HTTP transaction in cases where `Content-Security-Policy` is not supported (in legacy browsers). The value MUST be set to `1; mode=block`, which enables XSS protection in browsers that support this header.
+The `X-XSS-Protection` header SHOULD be sent with each HTTP transaction in cases
+where `Content-Security-Policy` is not supported (in legacy browsers). The value
+MUST be set to `1; mode=block`, which enables XSS protection in browsers that
+support this header.
 
-The `X-Frame-Options` header MUST be sent with each HTTP transaction. Either the deny or the same origin directive SHOULD be used.
+The `X-Frame-Options` header MUST be sent with each HTTP transaction. Either the
+deny or the same origin directive SHOULD be used.
 
-The `X-Content-Type-Options` header MUST be sent on each HTTP transaction. The "no-sniff" directive MUST be set.
+The `X-Content-Type-Options` header MUST be sent on each HTTP transaction. The
+"no-sniff" directive MUST be set.
 
 == Caching control
 
-The `Cache-Control` header MUST be sent with each HTTP transaction. The `max-age` directive MUST be sent, unless the `no-cache` directive is used. The `max-age` value MUST be set to a value determined by the sensitivity of the data being sent to the client. Higher sensitivity data SHOULD have a lower `max-age` value. The `max-age` MUST NOT be longer than 1 year.
+The `Cache-Control` header MUST be sent with each HTTP transaction. The
+`max-age` directive MUST be sent, unless the `no-cache` directive is used. The
+`max-age` value MUST be set to a value determined by the sensitivity of the data
+being sent to the client. Higher sensitivity data SHOULD have a lower `max-age`
+value. The `max-age` MUST NOT be longer than 1 year.
 
-The `Expires` header MUST be sent with each HTTP transaction, with a value that is consistent with the `max-age` directive in the `Cache-Control` header.
+The `Expires` header MUST be sent with each HTTP transaction, with a value that
+is consistent with the `max-age` directive in the `Cache-Control` header.
 
 == Other data controls
 
-Web applications MUST NOT operate in such a way that causes confidential or restricted data to be stored on the client after session termination, without explicit acknowledgement by the client/user. Examples include storage in browser caches, browser URL histories, persistent memory objects, form autocomplete histories, client-side JARs, Active-X controls, Flash shared objects, etc.
+Web applications MUST NOT operate in such a way that causes confidential or
+restricted data to be stored on the client after session termination, without
+explicit acknowledgement by the client/user. Examples include storage in browser
+caches, browser URL histories, persistent memory objects, form autocomplete
+histories, client-side JARs, Active-X controls, Flash shared objects, etc.
 
-Applications MUST disable browser and proxy caching if sending confidential or restricted information. A combination of all three of the following headers is RECOMMENDED, to satisfy different browsers.
+Applications MUST disable browser and proxy caching if sending confidential or
+restricted information. A combination of all three of the following headers is
+RECOMMENDED, to satisfy different browsers.
 
 * `Pragma=nocache`
 * `Expires="01 Jan 1971 01:01:01 GMT"`
 * `Cache-Control="no-store"`
 
-In addition, applications MUST disable the browser auto-complete feature on forms via which confidential or restricted information may be inputted by the user.
+In addition, applications MUST disable the browser auto-complete feature on
+forms via which confidential or restricted information may be inputted by the
+user.
 
-Interpreted client-side code MUST NOT contain hard-coded passwords, usernames, or database connection strings.
+Interpreted client-side code MUST NOT contain hard-coded passwords, usernames,
+or database connection strings.
 
-If non-sensitive data needs to be stored on the client, the following procedures MUST be followed.
+If non-sensitive data needs to be stored on the client, the following procedures
+MUST be followed.
 
 * Data that is not intended for public access MUST be encrypted.
 * Data MUST NOT be stored in world readable/writeable locations.
 * Data MUST be purged when it is not longer required.
 
-Web applications that generate file-based content intended for one-time viewing MUST remove access to the file immediately after being retrieved by the user. The request to access the file MUST be validated to prevent unauthorized access.
+Web applications that generate file-based content intended for one-time viewing
+MUST remove access to the file immediately after being retrieved by the user.
+The request to access the file MUST be validated to prevent unauthorized access.
 
 Confidential data MUST NOT be sent via SMS, email, or push notifications.
 
 == Session management
 
-Session identifiers MUST be unique to the application, and MUST NOT be shared with or accessible to untrusted components or applications. They MUST be generated by a cryptographically secure pseudo-random number generator, and MUST NOT be predictable. Applications MUST use the session management mechanisms provided natively by their platform or framework, rather than implementing their own.
+Session identifiers MUST be unique to the application, and MUST NOT be shared
+with or accessible to untrusted components or applications. They MUST be
+generated by a cryptographically secure pseudo-random number generator, and MUST
+NOT be predictable. Applications MUST use the session management mechanisms
+provided natively by their platform or framework, rather than implementing their
+own.
 
-A new session identifier MUST be issued following every successful authentication. Session identifiers MUST NOT be reissued once the session they identify has been terminated.
+A new session identifier MUST be issued following every successful
+authentication. Session identifiers MUST NOT be reissued once the session they
+identify has been terminated.
 
-Session identifiers MUST NOT be transmitted as URL parameters or in the body of a response. Session data MUST NOT hold sensitive information in the clear.
+Session identifiers MUST NOT be transmitted as URL parameters or in the body of
+a response. Session data MUST NOT hold sensitive information in the clear.
 
-Applications MUST provide a logout mechanism that invalidates the session on the server, so that the session cannot be used again without re-authenticating.
+Applications MUST provide a logout mechanism that invalidates the session on the
+server, so that the session cannot be used again without re-authenticating.
 
-Applications MUST enforce an inactivity timeout of 30 minutes or less, and an absolute session lifetime of no more than 10 hours. Applications MUST NOT defeat these timeouts, for example by simulating user activity with client-side scripts that refresh the session automatically.
+Applications MUST enforce an inactivity timeout of 30 minutes or less, and an
+absolute session lifetime of no more than 10 hours. Applications MUST NOT defeat
+these timeouts, for example by simulating user activity with client-side scripts
+that refresh the session automatically.
 
 Applications SHOULD allow a user only one active session at a time.
 
@@ -74,52 +120,88 @@ Applications SHOULD allow a user only one active session at a time.
 
 Cookies MUST be scoped to the most specific domain and path feasible.
 
-Session cookies MUST be set with the `Secure` and `HttpOnly` attributes, and MUST be non-persistent — ie. they MUST NOT have an explicit expiry. A session cookie MUST NOT be replayable by another client.
+Session cookies MUST be set with the `Secure` and `HttpOnly` attributes, and
+MUST be non-persistent — ie. they MUST NOT have an explicit expiry. A session
+cookie MUST NOT be replayable by another client.
 
-Cookies MUST NOT contain unencrypted confidential data. Where confidential data must be passed in a cookie, it MUST be encrypted or one-way hashed. Cookies that contain sensitive data MUST be non-persistent.
+Cookies MUST NOT contain unencrypted confidential data. Where confidential data
+must be passed in a cookie, it MUST be encrypted or one-way hashed. Cookies that
+contain sensitive data MUST be non-persistent.
 
 == Input validation and output encoding
 
-All input from external systems and from users — including the browser, and any client-side code — MUST be treated as untrusted. Untrusted input MUST be validated on the server, for both its form (syntax) and its content (semantics). Client-side validation MAY be used to improve the user experience, but MUST NOT be relied on to make decisions that affect access or authentication.
+All input from external systems and from users — including the browser, and any
+client-side code — MUST be treated as untrusted. Untrusted input MUST be
+validated on the server, for both its form (syntax) and its content (semantics).
+Client-side validation MAY be used to improve the user experience, but MUST NOT
+be relied on to make decisions that affect access or authentication.
 
-Data MUST be validated as soon as it has business meaning. Output MUST be encoded for its context at the latest possible moment, when it is concatenated into an output stream. This applies equally to data that has passed through a database. Escaping data only when it is stored does not protect users who are served that data later.
+Data MUST be validated as soon as it has business meaning. Output MUST be
+encoded for its context at the latest possible moment, when it is concatenated
+into an output stream. This applies equally to data that has passed through a
+database. Escaping data only when it is stored does not protect users who are
+served that data later.
 
-Parameterized queries MUST be used for all database access, so that values intended as data cannot be interpreted as commands. Access control MUST NOT rely on the presentation layer restricting the values that a user can submit.
+Parameterized queries MUST be used for all database access, so that values
+intended as data cannot be interpreted as commands. Access control MUST NOT rely
+on the presentation layer restricting the values that a user can submit.
 
-Applications MUST protect state-changing requests against cross-site request forgery (CSRF), by including a random, unpredictable token in each request that is validated by the server.
+Applications MUST protect state-changing requests against cross-site request
+forgery (CSRF), by including a random, unpredictable token in each request that
+is validated by the server.
 
-Applications MUST NOT perform redirects or forwards to destinations that are determined by unvalidated input. Redirect targets MUST be checked against an allow-list, to prevent users being sent to a rogue site.
+Applications MUST NOT perform redirects or forwards to destinations that are
+determined by unvalidated input. Redirect targets MUST be checked against an
+allow-list, to prevent users being sent to a rogue site.
 
 Sensitive data MUST be submitted from the client using `POST`, not `GET`.
 
 == Error handling
 
-Applications MUST trap all errors and exceptions and handle them deliberately. At a minimum, a generic error message MUST be returned to the client.
+Applications MUST trap all errors and exceptions and handle them deliberately.
+At a minimum, a generic error message MUST be returned to the client.
 
-Applications MUST NOT return raw application or infrastructure errors to clients. Examples include stack traces, detailed SQL errors, server hostnames, internal IP addresses, and directory paths. Web servers MUST be configured not to return detailed development or debug messages.
+Applications MUST NOT return raw application or infrastructure errors to
+clients. Examples include stack traces, detailed SQL errors, server hostnames,
+internal IP addresses, and directory paths. Web servers MUST be configured not
+to return detailed development or debug messages.
 
-Error pages MUST NOT echo unfiltered data, such as the raw requested URL. Error pages that do so are a common vector for cross-site scripting.
+Error pages MUST NOT echo unfiltered data, such as the raw requested URL. Error
+pages that do so are a common vector for cross-site scripting.
 
 == Production hygiene
 
-Non-production functionality and code, such as debug functions, MUST be removed from production builds.
+Non-production functionality and code, such as debug functions, MUST be removed
+from production builds.
 
-Server information sent to clients, such as web server banners, MUST be reduced or eliminated.
+Server information sent to clients, such as web server banners, MUST be reduced
+or eliminated.
 
-Comments in returned content MUST be minimized, and MUST NOT contain sensitive data, developer names, or details of the application's implementation.
+Comments in returned content MUST be minimized, and MUST NOT contain sensitive
+data, developer names, or details of the application's implementation.
 
-Directory browsing MUST be disabled, or restricted to the files and permissions that are strictly necessary.
+Directory browsing MUST be disabled, or restricted to the files and permissions
+that are strictly necessary.
 
 == File uploads
 
-Uploaded file names MUST be decoded and canonicalized first, then validated to ensure that they cannot resolve to unintended paths, for example `../../../../etc/passwd`. File names MUST be restricted to an allow-list of permitted characters.
+Uploaded file names MUST be decoded and canonicalized first, then validated to
+ensure that they cannot resolve to unintended paths, for example
+`../../../../etc/passwd`. File names MUST be restricted to an allow-list of
+permitted characters.
 
-File extensions SHOULD be restricted to those that are expected. File sizes and file name lengths SHOULD be limited.
+File extensions SHOULD be restricted to those that are expected. File sizes and
+file name lengths SHOULD be limited.
 
-Uploaded files MUST be scanned for malware before they are processed. JavaScript MUST be disabled or stripped from uploaded PDF files.
+Uploaded files MUST be scanned for malware before they are processed. JavaScript
+MUST be disabled or stripped from uploaded PDF files.
 
 == Email
 
-For email in general, see xref:065.adoc[*TS-65: Email*]. Web applications MUST NOT operate as open mail relays, and MUST NOT permit email spoofing through their email features. Applications SHOULD send email externally through approved outbound relays, rather than sending directly.
+For email in general, see xref:065.adoc[*TS-65: Email*]. Web applications MUST
+NOT operate as open mail relays, and MUST NOT permit email spoofing through
+their email features. Applications SHOULD send email externally through approved
+outbound relays, rather than sending directly.
 
-A CAPTCHA MUST be used on unauthenticated forms that trigger emails. Any URIs submitted through form-to-email interfaces MUST be validated.
+A CAPTCHA MUST be used on unauthenticated forms that trigger emails. Any URIs
+submitted through form-to-email interfaces MUST be validated.
