@@ -2,77 +2,144 @@
 
 // 📝 DRAFT
 
-When writing shell scripts it is important to consider the target environment and the particular Unix shell(s) that will be available to execute the script in that environment.
+When writing shell scripts it is important to consider the target environment
+and the particular Unix shell(s) that will be available to execute the script in
+that environment.
 
-If in doubt, Bash — the "Bourne Again Shell" — is a good choice. It is widely available: it is the most common shell implementation in Linux; it's bundled with macOS (though it's no longer the default shell there); and versions are even available for Windows (Git Bash, WSL, etc.). In addition, Bash has many customizations that make it particularly suitable for complex scripting — things like `local` variables.
+If in doubt, Bash — the "Bourne Again Shell" — is a good choice. It is widely
+available: it is the most common shell implementation in Linux; it's bundled
+with macOS (though it's no longer the default shell there); and versions are
+even available for Windows (Git Bash, WSL, etc.). In addition, Bash has many
+customizations that make it particularly suitable for complex scripting — things
+like `local` variables.
 
-But, if portability between different Unix shells is a requirement — for example, if you do not control the environments in which your scripts will be run — then it is best to stick to POSIX-compliant features and avoid shell-specific extensions.
+But, if portability between different Unix shells is a requirement — for
+example, if you do not control the environments in which your scripts will be
+run — then it is best to stick to POSIX-compliant features and avoid
+shell-specific extensions.
 
-Many Unix shells have a "POSIX mode", which changes the shell's behavior to match the POSIX standard wherever its default behavior differs. For example, Bash runs in POSIX mode when it is invoked as `sh` or with `bash --posix`. A script whose shebang names `sh` also runs Bash in POSIX mode, on systems where `sh` is Bash.
+Many Unix shells have a "POSIX mode", which changes the shell's behavior to
+match the POSIX standard wherever its default behavior differs. For example,
+Bash runs in POSIX mode when it is invoked as `sh` or with `bash --posix`. A
+script whose shebang names `sh` also runs Bash in POSIX mode, on systems where
+`sh` is Bash.
 
-POSIX mode is not a compliance test. It does not disable the shell's extensions, so Bash in POSIX mode still accepts Bashisms such as `local`, `[[ ]]`, and arrays. A script that runs correctly under Bash in POSIX mode may fail under another POSIX shell. Running the script under a minimal POSIX shell, such as dash, catches more, because dash implements few extensions. But dash still accepts some, including `local`. A linter is needed to catch the rest.
+POSIX mode is not a compliance test. It does not disable the shell's extensions,
+so Bash in POSIX mode still accepts Bashisms such as `local`, `[[ ]]`, and
+arrays. A script that runs correctly under Bash in POSIX mode may fail under
+another POSIX shell. Running the script under a minimal POSIX shell, such as
+dash, catches more, because dash implements few extensions. But dash still
+accepts some, including `local`. A linter is needed to catch the rest.
 
 == Shebang
 
-POSIX-compliant scripts SHOULD use the classic shebang, which names the path to `sh` directly.
+POSIX-compliant scripts SHOULD use the classic shebang, which names the path to
+`sh` directly.
 
 ----
 #!/bin/sh
 ----
 
-The env-style shebang is an acceptable alternative where the script must run on a system whose `/bin/sh` is not POSIX-compliant, or where users must be able to choose the interpreter.
+The env-style shebang is an acceptable alternative where the script must run on
+a system whose `/bin/sh` is not POSIX-compliant, or where users must be able to
+choose the interpreter.
 
 ----
 #!/usr/bin/env sh
 ----
 
-Both shebangs work on all mainstream Unix-like systems — Linux, macOS, the BSDs, WSL, and Git for Windows. POSIX guarantees neither path. The difference between them is which program they expect to find at a fixed path, and whether the user's `PATH` decides which `sh` runs the script.
+Both shebangs work on all mainstream Unix-like systems — Linux, macOS, the BSDs,
+WSL, and Git for Windows. POSIX guarantees neither path. The difference between
+them is which program they expect to find at a fixed path, and whether the
+user's `PATH` decides which `sh` runs the script.
 
 The advantages of `#!/bin/sh` are.
 
-* The script always runs under the system's own POSIX shell, whatever the user's `PATH`. Any `sh` earlier on the user's `PATH`, such as a toolchain shim or a script in `~/bin`, cannot silently become the interpreter.
+* The script always runs under the system's own POSIX shell, whatever the user's
+  `PATH`. Any `sh` earlier on the user's `PATH`, such as a toolchain shim or a
+  script in `~/bin`, cannot silently become the interpreter.
 * There is no `PATH` search and no extra process.
-* It is the convention in long-established POSIX shell codebases. Git's own shell-script commands use it, for example.
-* The `PATH` lookup that the env-style shebang performs gains nothing for `sh`, which is at `/bin/sh` on all mainstream systems. Such a lookup is worthwhile only for interpreters whose location varies, such as Bash, Python, and Node.js.
+* It is the convention in long-established POSIX shell codebases. Git's own
+  shell-script commands use it, for example.
+* The `PATH` lookup that the env-style shebang performs gains nothing for `sh`,
+  which is at `/bin/sh` on all mainstream systems. Such a lookup is worthwhile
+  only for interpreters whose location varies, such as Bash, Python, and
+  Node.js.
 
 The disadvantages of `#!/bin/sh` are.
 
-* The user cannot substitute a different `sh`. On a system whose `/bin/sh` is not POSIX-compliant, the script fails unless it is invoked explicitly with a POSIX shell.
-* It departs from the env-style convention used for other interpreters, so one rule does not cover every script.
+* The user cannot substitute a different `sh`. On a system whose `/bin/sh` is
+  not POSIX-compliant, the script fails unless it is invoked explicitly with a
+  POSIX shell.
+* It departs from the env-style convention used for other interpreters, so one
+  rule does not cover every script.
 
 The advantages of `#!/usr/bin/env sh` are.
 
-* It follows the same pattern as the shebangs for other interpreters, such as `#!/usr/bin/env bash` and `#!/usr/bin/env python3`. This is a matter of consistency, and it is the weaker argument.
-* The user can choose the interpreter by putting a different `sh` earlier on their `PATH`. This is the only substantive advantage, and it applies narrowly: to legacy systems whose `/bin/sh` is not POSIX-compliant, such as Solaris 10 and earlier. On those systems `/bin/sh` is the pre-POSIX Bourne shell, and the POSIX shell is installed elsewhere, at `/usr/xpg4/bin/sh`. Putting that directory first on the `PATH` makes an env-style script run under the right shell.
+* It follows the same pattern as the shebangs for other interpreters, such as
+  `#!/usr/bin/env bash` and `#!/usr/bin/env python3`. This is a matter of
+  consistency, and it is the weaker argument.
+* The user can choose the interpreter by putting a different `sh` earlier on
+  their `PATH`. This is the only substantive advantage, and it applies narrowly:
+  to legacy systems whose `/bin/sh` is not POSIX-compliant, such as Solaris 10
+  and earlier. On those systems `/bin/sh` is the pre-POSIX Bourne shell, and the
+  POSIX shell is installed elsewhere, at `/usr/xpg4/bin/sh`. Putting that
+  directory first on the `PATH` makes an env-style script run under the right
+  shell.
 
 The disadvantages of `#!/usr/bin/env sh` are.
 
-* It swaps one fixed path for another. `/usr/bin/env` is no more guaranteed than `/bin/sh`.
-* The script's behavior depends on the user's environment, because whichever `sh` comes first on the `PATH` becomes the interpreter.
-* It starts slightly more slowly, because it runs an extra program and searches `PATH`. The difference is negligible for most scripts.
+* It swaps one fixed path for another. `/usr/bin/env` is no more guaranteed than
+  `/bin/sh`.
+* The script's behavior depends on the user's environment, because whichever
+  `sh` comes first on the `PATH` becomes the interpreter.
+* It starts slightly more slowly, because it runs an extra program and searches
+  `PATH`. The difference is negligible for most scripts.
 
-Prefer `#!/usr/bin/env sh` only where the script must run on a legacy system of the kind described above, or where the project has another reason to let users choose the interpreter. A project that departs from the recommended shebang SHOULD record the decision and its reasons.
+Prefer `#!/usr/bin/env sh` only where the script must run on a legacy system of
+the kind described above, or where the project has another reason to let users
+choose the interpreter. A project that departs from the recommended shebang
+SHOULD record the decision and its reasons.
 
-The shebang MUST NOT be `#!/bin/env sh`. `/bin/env` exists only on Linux distributions that merge `/bin` into `/usr/bin`. It is absent on macOS, the BSDs, and Alpine Linux, where a script with this shebang fails to run.
+The shebang MUST NOT be `#!/bin/env sh`. `/bin/env` exists only on Linux
+distributions that merge `/bin` into `/usr/bin`. It is absent on macOS, the
+BSDs, and Alpine Linux, where a script with this shebang fails to run.
 
-Scripts that use either the env-style or the classic shebang MUST NOT contain Bashisms — like `local` variables — or other shell-specific syntax or built-ins. A linter MUST be used to identify POSIX compliance issues; https://www.shellcheck.net/[ShellCheck] IS RECOMMENDED for this purpose.
+Scripts that use either the env-style or the classic shebang MUST NOT contain
+Bashisms — like `local` variables — or other shell-specific syntax or built-ins.
+A linter MUST be used to identify POSIX compliance issues;
+https://www.shellcheck.net/[ShellCheck] IS RECOMMENDED for this purpose.
 
 [TIP]
 ======
-Dylan Araps's https://github.com/dylanaraps/pure-sh-bible[Pure SH bible] is an invaluable reference resource for writing POSIX-compliant shell scripts.
+Dylan Araps's https://github.com/dylanaraps/pure-sh-bible[Pure SH bible] is an
+invaluable reference resource for writing POSIX-compliant shell scripts.
 ======
 
 == Built-ins versus external commands
 
-Whatever the choice of target shell, prefer to write scripts that invoke the shell's built-ins rather than external commands. For example, for simple text manipulation prefer to use the shell's built-in parameter expansion functions rather than external commands like `sed` or `awk`.
+Whatever the choice of target shell, prefer to write scripts that invoke the
+shell's built-ins rather than external commands. For example, for simple text
+manipulation prefer to use the shell's built-in parameter expansion functions
+rather than external commands like `sed` or `awk`.
 
-Scripts that rely on external commands are less portable, because those commands may not be available in all deployment environments. Scripts that call external commands _may_ be slower too, because external utility programs are executed as separate processes (whereas built-in commands are run in the shell's process).
+Scripts that rely on external commands are less portable, because those commands
+may not be available in all deployment environments. Scripts that call external
+commands _may_ be slower too, because external utility programs are executed as
+separate processes (whereas built-in commands are run in the shell's process).
 
-But often the use of external commands is unavoidable, especially for more complex tasks that require, for example, advanced text processing or system interaction. Where external commands are needed, prefer to use commands that are specified by the POSIX standard. These commands are (almost) guaranteed to be available in all Unix and Unix-like systems. Standard Unix utilities are listed in the https://pubs.opengroup.org/onlinepubs/9699919799/utilities/[POSIX Shell and Utilities specification].
+But often the use of external commands is unavoidable, especially for more
+complex tasks that require, for example, advanced text processing or system
+interaction. Where external commands are needed, prefer to use commands that are
+specified by the POSIX standard. These commands are (almost) guaranteed to be
+available in all Unix and Unix-like systems. Standard Unix utilities are listed
+in the
+https://pubs.opengroup.org/onlinepubs/9699919799/utilities/[POSIX Shell and Utilities specification].
 
 [TIP]
 ======
-You can check whether a command is a shell built-in or an external command by typing:
+You can check whether a command is a shell built-in or an external command by
+typing:
 
 ----
 type <command>
@@ -88,11 +155,15 @@ rm is /bin/rm
 This output shows that `rm` is an external command, not a shell built-in.
 ======
 
-All other dependencies — where a "dependency" is anything that is not part of the target shell language — SHOULD be documented, either in a file-level comment at the top of the script, or in an accompanying README.
+All other dependencies — where a "dependency" is anything that is not part of
+the target shell language — SHOULD be documented, either in a file-level comment
+at the top of the script, or in an accompanying README.
 
 == Options
 
-It is RECOMMENDED to use `set` at the top of scripts to set shell options, so that calling the script using `sh <script-name>` does not break its functionality.
+It is RECOMMENDED to use `set` at the top of scripts to set shell options, so
+that calling the script using `sh <script-name>` does not break its
+functionality.
 
 The following options are all POSIX-standard and work in any POSIX shell.
 
@@ -104,11 +175,24 @@ The following options are all POSIX-standard and work in any POSIX shell.
 * `set -n`: Read commands but don't execute (syntax check)
 * `set -C`: Prevent output redirection from overwriting files (noclobber)
 
-Exit on error (errexit) with `set -e` is especially useful for improving the robustness of scripts. It prevents scripts from continuing to run after an error has occurred — ie. in the event that any command returns a non-zero exit status — which could otherwise lead to unintended side effects and cascading failures downstream. The downside is this setting makes it harder to handle errors gracefully within the script itself, and it can have some surprising behavior with pipelines and conditionals.
+Exit on error (errexit) with `set -e` is especially useful for improving the
+robustness of scripts. It prevents scripts from continuing to run after an error
+has occurred — ie. in the event that any command returns a non-zero exit status
+— which could otherwise lead to unintended side effects and cascading failures
+downstream. The downside is this setting makes it harder to handle errors
+gracefully within the script itself, and it can have some surprising behavior
+with pipelines and conditionals.
 
-The `set -x` option MUST NOT be used in production scripts. It produces verbose output that is intended only for debugging. It MAY be enabled temporarily while debugging scripts.
+The `set -x` option MUST NOT be used in production scripts. It produces verbose
+output that is intended only for debugging. It MAY be enabled temporarily while
+debugging scripts.
 
-Different shells support extended non-POSIX options. For example, Bash supports `set -o pipefail`, which causes scripts to exit when any command within a pipeline fails. Without this option, `set -e` would exit only if the last command in the pipeline fails. This Bash option tends to be used as an enhancement to the POSIX-compliant `-e` and `-u` options to run scripts in "strict mode":
+Different shells support extended non-POSIX options. For example, Bash supports
+`set -o pipefail`, which causes scripts to exit when any command within a
+pipeline fails. Without this option, `set -e` would exit only if the last
+command in the pipeline fails. This Bash option tends to be used as an
+enhancement to the POSIX-compliant `-e` and `-u` options to run scripts in
+"strict mode":
 
 .POSIX sh
 [source,sh]
