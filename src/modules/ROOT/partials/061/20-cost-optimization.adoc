@@ -2,7 +2,13 @@
 
 // 📝 DRAFT
 
-Most hosted model services are metered, billing per token and charging separately for input and output. The two are not priced equally. Output tokens typically cost several times more than input tokens, and reasoning ("thinking") tokens are treated as output. xref:garden::prompt-caching.adoc[*Cached input tokens*], where supported, are billed at a steep discount — often roughly an order of magnitude cheaper than uncached input.
+Most hosted model services are metered, billing per token and charging
+separately for input and output. The two are not priced equally. Output tokens
+typically cost several times more than input tokens, and reasoning ("thinking")
+tokens are treated as output.
+xref:garden::prompt-caching.adoc[*Cached input tokens*], where supported, are
+billed at a steep discount — often roughly an order of magnitude cheaper than
+uncached input.
 
 The cost of a single inference call is calculated thus.
 
@@ -13,84 +19,143 @@ The cost of a single inference call is calculated thus.
   + (output tokens × output price)
 ----
 
-The total cost of a task is this calculation repeated for every inference call made in the loop, until the success criteria are satisfied.
+The total cost of a task is this calculation repeated for every inference call
+made in the loop, until the success criteria are satisfied.
 
-Cost optimization is the practice of lowering this total without dropping output quality below what a task requires. The overarching principle is to spend tokens and model capability where they change the outcome, and to economize everywhere else.
+Cost optimization is the practice of lowering this total without dropping output
+quality below what a task requires. The overarching principle is to spend tokens
+and model capability where they change the outcome, and to economize everywhere
+else.
 
 == Subscriptions and usage limits
 
-Per-token billing applies to direct API access. Most developers reach a harness through a flat-rate subscription instead, which includes an allowance of usage and slows or stops the service when the allowance is spent. Some subscriptions weight usage by model, or convert it to credits at each model's token rates, so the choice of model sets how fast the allowance drains.
+Per-token billing applies to direct API access. Most developers reach a harness
+through a flat-rate subscription instead, which includes an allowance of usage
+and slows or stops the service when the allowance is spent. Some subscriptions
+weight usage by model, or convert it to credits at each model's token rates, so
+the choice of model sets how fast the allowance drains.
 
-Under a subscription, the marginal cost of a token is zero until the limit is reached, and the thing to optimize is the allowance, not the bill. The practices in this section still apply, because each one stretches the allowance. Two further rules follow.
+Under a subscription, the marginal cost of a token is zero until the limit is
+reached, and the thing to optimize is the allowance, not the bill. The practices
+in this section still apply, because each one stretches the allowance. Two
+further rules follow.
 
-* Spend the allowance where frontier capability changes the outcome. Move mechanical work to a cheaper model before the limit is reached, not after.
+* Spend the allowance where frontier capability changes the outcome. Move
+  mechanical work to a cheaper model before the limit is reached, not after.
 
-* Unattended workflows and loops SHOULD use metered API access with a budget cap, not a personal subscription. Their consumption is hard to predict, a usage limit can halt them partway through a task, and a provider's terms may restrict automated use of a consumer plan.
+* Unattended workflows and loops SHOULD use metered API access with a budget
+  cap, not a personal subscription. Their consumption is hard to predict, a
+  usage limit can halt them partway through a task, and a provider's terms may
+  restrict automated use of a consumer plan.
 
 == Right-size the model
 
-The largest cost lever is usually the choice of model. Defaulting to the biggest model for every task is wasteful. Defaulting to the cheapest is unreliable, and may ultimately cost more in rework.
+The largest cost lever is usually the choice of model. Defaulting to the biggest
+model for every task is wasteful. Defaulting to the cheapest is unreliable, and
+may ultimately cost more in rework.
 
-Assign each step the cheapest tier that satisfies it, in agentic workflows as in interactive work. Frontier models are for work where their capability changes the result. Cheaper models are for everything else.
+Assign each step the cheapest tier that satisfies it, in agentic workflows as in
+interactive work. Frontier models are for work where their capability changes
+the result. Cheaper models are for everything else.
 
 == Economize on context
 
-Every token in the context window is billed on every inference call, and also depletes the model's finite attention budget.
+Every token in the context window is billed on every inference call, and also
+depletes the model's finite attention budget.
 
-The smallest high-signal context is therefore both the most effective and the cheapest. The context engineering practices covered elsewhere in this standard are also cost-reducing strategies.
+The smallest high-signal context is therefore both the most effective and the
+cheapest. The context engineering practices covered elsewhere in this standard
+are also cost-reducing strategies.
 
-* Keep skills, rules, and other reusable context token-efficient. Start with the minimum needed and grow it only in response to observed failure modes.
+* Keep skills, rules, and other reusable context token-efficient. Start with the
+  minimum needed and grow it only in response to observed failure modes.
 
-* Prefer just-in-time retrieval over always-on loading, so context is paid for only when it is needed.
+* Prefer just-in-time retrieval over always-on loading, so context is paid for
+  only when it is needed.
 
 * Prune stale or redundant reusable context regularly.
 
-* Use compaction on long-horizon tasks, so a growing conversation history is not resent in full on every turn.
+* Use compaction on long-horizon tasks, so a growing conversation history is not
+  resent in full on every turn.
 
 == Exploit prompt caching
 
-Prompt caching lets a prompt prefix be reused across inference calls at a large discount. Not all hosting providers offer it. Where it is available, it is one of the highest-leverage levers for multi-turn sessions and agentic loops, which send the same system prompt, skills, and reference context repeatedly.
+Prompt caching lets a prompt prefix be reused across inference calls at a large
+discount. Not all hosting providers offer it. Where it is available, it is one
+of the highest-leverage levers for multi-turn sessions and agentic loops, which
+send the same system prompt, skills, and reference context repeatedly.
 
 To benefit from caching, apply the following.
 
-* Place stable content — eg. system prompt, skills, large reference documents, codebase context — at the start of the prompt, and variable content — eg. the user's current query — at the end.
+* Place stable content — eg. system prompt, skills, large reference documents,
+  codebase context — at the start of the prompt, and variable content — eg. the
+  user's current query — at the end.
 
-* Keep that prefix byte-stable across calls. Even a small edit near the top invalidates the cache for everything after it.
+* Keep that prefix byte-stable across calls. Even a small edit near the top
+  invalidates the cache for everything after it.
 
-* Check what a cache write costs. Some providers charge more for input that writes a cache entry than for uncached input. A prefix that is written once and never read back then costs more than no caching at all, so caching pays only when the prefix is reused.
+* Check what a cache write costs. Some providers charge more for input that
+  writes a cache entry than for uncached input. A prefix that is written once
+  and never read back then costs more than no caching at all, so caching pays
+  only when the prefix is reused.
 
-* Reuse the prefix before the cache entry expires. An entry typically expires after a few minutes without use, so calls spaced further apart than that pay the write price every time.
+* Reuse the prefix before the cache entry expires. An entry typically expires
+  after a few minutes without use, so calls spaced further apart than that pay
+  the write price every time.
 
 == Control output and reasoning length
 
-Output and thinking tokens are the most expensive per token, so output length is the first thing to bound. In an agent loop, however, input is re-sent on every call and its volume often dominates the total, so input economy matters as well.
+Output and thinking tokens are the most expensive per token, so output length is
+the first thing to bound. In an agent loop, however, input is re-sent on every
+call and its volume often dominates the total, so input economy matters as well.
 
 * Set a maximum output token cap, large enough to avoid truncation.
 
 * Request concise or structured output where prose adds no value.
 
-* Scale the reasoning/thinking budget to task complexity rather than defaulting to maximum. Extended thinking adds little on tasks without a verifiable chain of logic.
+* Scale the reasoning/thinking budget to task complexity rather than defaulting
+  to maximum. Extended thinking adds little on tasks without a verifiable chain
+  of logic.
 
 == Batch where latency allows
 
-For high-volume work that is not latency-sensitive, asynchronous batch APIs are commonly offered at a significant discount. These are RECOMMENDED for bulk jobs — large-scale classification, extraction, or migration — where immediate responses are not required.
+For high-volume work that is not latency-sensitive, asynchronous batch APIs are
+commonly offered at a significant discount. These are RECOMMENDED for bulk jobs
+— large-scale classification, extraction, or migration — where immediate
+responses are not required.
 
 == Choose cost-effective access
 
 The access layer also affects cost.
 
-* A single metered gateway (such as OpenRouter) can be simpler than separate API accounts with several AI labs, and lets you route each task to the cheapest model adequate for it. Gateways typically add a fee to the provider's price, so check it before assuming a saving.
+* A single metered gateway (such as OpenRouter) can be simpler than separate API
+  accounts with several AI labs, and lets you route each task to the cheapest
+  model adequate for it. Gateways typically add a fee to the provider's price,
+  so check it before assuming a saving.
 
-* For high-volume, repetitive, or privacy-sensitive work, locally run open-weight models eliminate per-token API costs entirely. The marginal cost becomes hardware and electricity. Consider this wherever the task is within reach of a model you can run on the hardware available.
+* For high-volume, repetitive, or privacy-sensitive work, locally run
+  open-weight models eliminate per-token API costs entirely. The marginal cost
+  becomes hardware and electricity. Consider this wherever the task is within
+  reach of a model you can run on the hardware available.
 
 == Measure before optimizing
 
-Do not optimize blind. Cost decisions SHOULD be grounded in measurement, not assumption.
+Do not optimize blind. Cost decisions SHOULD be grounded in measurement, not
+assumption.
 
-* Track token consumption per task. Most gateways and agent harnesses expose usage and observability data.
+* Track token consumption per task. Most gateways and agent harnesses expose
+  usage and observability data.
 
-* Set a spending limit on metered access, whether or not the work is unattended. Most providers and gateways support a cap per key or per account. Use a separate key for each project or workflow, so that usage can be attributed and a limit can be set for each. A cap is the last control against a runaway session.
+* Set a spending limit on metered access, whether or not the work is unattended.
+  Most providers and gateways support a cap per key or per account. Use a
+  separate key for each project or workflow, so that usage can be attributed and
+  a limit can be set for each. A cap is the last control against a runaway
+  session.
 
-* When evaluating a skill, rule, or prompt change, measure the token-cost delta alongside the quality delta. A reusable unit of context that does not improve outcomes is not worth its token cost.
+* When evaluating a skill, rule, or prompt change, measure the token-cost delta
+  alongside the quality delta. A reusable unit of context that does not improve
+  outcomes is not worth its token cost.
 
-* Re-measure when switching models or model versions. Relative pricing and token efficiency vary between models, so the cost-optimal configuration can change underneath you.
+* Re-measure when switching models or model versions. Relative pricing and token
+  efficiency vary between models, so the cost-optimal configuration can change
+  underneath you.

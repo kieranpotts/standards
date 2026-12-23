@@ -5,83 +5,173 @@
 .Key requirements
 ****
 * Exact computation MUST be delegated to a tool that executes it.
-* An agent that reviews output MUST NOT be the same agent, in the same session, that produced it.
+* An agent that reviews output MUST NOT be the same agent, in the same session,
+  that produced it.
 * The output of a pipeline step MUST be persisted to a durable store.
-* Agents and scripts that operate on one repository at the same time MUST each have an isolated working copy.
-* Verification of AI-generated output MUST NOT rely solely on the session that produced it.
-* A backlog of success criteria MUST be treated as data the agent is graded against, not data it is trusted to maintain.
-* Output from an agentic workflow MUST NOT be merged or released without human approval, unless autonomy has been earned for that class of change.
+* Agents and scripts that operate on one repository at the same time MUST each
+  have an isolated working copy.
+* Verification of AI-generated output MUST NOT rely solely on the session that
+  produced it.
+* A backlog of success criteria MUST be treated as data the agent is graded
+  against, not data it is trusted to maintain.
+* Output from an agentic workflow MUST NOT be merged or released without human
+  approval, unless autonomy has been earned for that class of change.
 ****
 
-For decades, the developer's primary interface with the machine has been syntax — curly braces, type annotations, and the precise grammar of programming languages. Agentic development is a change in emphasis. Developers now express what they want built — their intent — and trust intelligent systems to translate that intent into working software, rather than writing the syntax themselves.
+For decades, the developer's primary interface with the machine has been syntax
+— curly braces, type annotations, and the precise grammar of programming
+languages. Agentic development is a change in emphasis. Developers now express
+what they want built — their intent — and trust intelligent systems to translate
+that intent into working software, rather than writing the syntax themselves.
 
-That intent is captured in artifacts — instructions, rules, standards, specifications, designs, plans — precise enough for an agent to act on and for a human, a script, or another agent to verify against.
+That intent is captured in artifacts — instructions, rules, standards,
+specifications, designs, plans — precise enough for an agent to act on and for a
+human, a script, or another agent to verify against.
 
-Trust in the result is not assumed. It is earned incrementally, through guides and sensors.
+Trust in the result is not assumed. It is earned incrementally, through guides
+and sensors.
 
-Agentic development requires more than a chat interface to a model. It requires a whole ecosystem of supporting development tools and methods, carefully choreographed into a cohesive system of checks and balances that steer agent output to the required level of correctness, completeness, and quality.
+Agentic development requires more than a chat interface to a model. It requires
+a whole ecosystem of supporting development tools and methods, carefully
+choreographed into a cohesive system of checks and balances that steer agent
+output to the required level of correctness, completeness, and quality.
 
-Understood this way, the environment for _agentic_ development, rather than merely AI-assisted development, is much bigger than a harness. It is an extensive suite of methods and tools that extends far beyond the AI interface, of which the harness and reusable context bundles such as skills are only components.
+Understood this way, the environment for _agentic_ development, rather than
+merely AI-assisted development, is much bigger than a harness. It is an
+extensive suite of methods and tools that extends far beyond the AI interface,
+of which the harness and reusable context bundles such as skills are only
+components.
 
 == Objectives
 
-The overriding objective in the design of an agentic workflow is to produce *predictable outcomes*, and for those outcomes to be highly *consistent* across all mainstream coding models. Predictability comes from the guides and sensors wrapped around agents, and from calibrating those constraints so that agents get clear, self-verifiable criteria for what "done" and "correct" look like.
+The overriding objective in the design of an agentic workflow is to produce
+*predictable outcomes*, and for those outcomes to be highly *consistent* across
+all mainstream coding models. Predictability comes from the guides and sensors
+wrapped around agents, and from calibrating those constraints so that agents get
+clear, self-verifiable criteria for what "done" and "correct" look like.
 
-This predictability is engineered, and it is partial. It is a property of the harness wrapped around the agent, never of the model at its center, which remains non-deterministic and capable of confident error however tightly it is constrained. The objective is to make outcomes _more_ predictable and to raise the floor on reliability — not to reach the guaranteed, repeatable behavior of traditional software, which no amount of wrapping delivers. An agent is not to be trusted more than the model driving it. The guards reduce the residual risk, they do not retire it, and they do not remove the need for verification and human oversight in high-stakes work.
+This predictability is engineered, and it is partial. It is a property of the
+harness wrapped around the agent, never of the model at its center, which
+remains non-deterministic and capable of confident error however tightly it is
+constrained. The objective is to make outcomes _more_ predictable and to raise
+the floor on reliability — not to reach the guaranteed, repeatable behavior of
+traditional software, which no amount of wrapping delivers. An agent is not to
+be trusted more than the model driving it. The guards reduce the residual risk,
+they do not retire it, and they do not remove the need for verification and
+human oversight in high-stakes work.
 
-Beneath that sit four supporting objectives, each realized by practices described in this section and elsewhere in this standard.
+Beneath that sit four supporting objectives, each realized by practices
+described in this section and elsewhere in this standard.
 
-* *Composability.* Each step in a workflow is a small, sharp tool with a well-defined interface, which any orchestrator — a human, a script, or an agent — can compose into new pipelines.
+* *Composability.* Each step in a workflow is a small, sharp tool with a
+  well-defined interface, which any orchestrator — a human, a script, or an
+  agent — can compose into new pipelines.
 
-* xref:garden::portability.adoc[*Portability.*] Shared workflow skills encode rules, not knowledge, staying technology- and domain-agnostic so they run unmodified across projects and across models.
+* xref:garden::portability.adoc[*Portability.*] Shared workflow skills encode
+  rules, not knowledge, staying technology- and domain-agnostic so they run
+  unmodified across projects and across models.
 
-* *Context economy.* The quality of a model's output degrades as its context window fills, so workflows are designed to keep each agent's context trim — through small increments of work, narrowly scoped skills, and persisting distilled outputs to disk rather than carrying working state forward in-conversation.
+* *Context economy.* The quality of a model's output degrades as its context
+  window fills, so workflows are designed to keep each agent's context trim —
+  through small increments of work, narrowly scoped skills, and persisting
+  distilled outputs to disk rather than carrying working state forward
+  in-conversation.
 
-* *Earned autonomy.* As deterministic verification proves itself, fewer human checkpoints are needed in the loop. The long-term goal is production-grade code delivered from specifications ("specs-to-code") with minimal human involvement downstream.
+* *Earned autonomy.* As deterministic verification proves itself, fewer human
+  checkpoints are needed in the loop. The long-term goal is production-grade
+  code delivered from specifications ("specs-to-code") with minimal human
+  involvement downstream.
 
 == Agentic versus automated
 
-The section on ways of working with AI sets out how agentic development differs from vibe coding and from AI-assisted development. It is also worth being clear about the distinction between agentic workflows and traditional automation.
+The section on ways of working with AI sets out how agentic development differs
+from vibe coding and from AI-assisted development. It is also worth being clear
+about the distinction between agentic workflows and traditional automation.
 
-Automation consists of static, rules-based processes. An automation script is deterministic, following a predefined sequence of "if-this-then-that" logic. If it encounters a state it was not explicitly programmed to handle, it fails. Automation is ideal for repetitive, predictable tasks in a stable environment.
+Automation consists of static, rules-based processes. An automation script is
+deterministic, following a predefined sequence of "if-this-then-that" logic. If
+it encounters a state it was not explicitly programmed to handle, it fails.
+Automation is ideal for repetitive, predictable tasks in a stable environment.
 
-Agentic workflows are dynamic and reasoning-based. Rather than following a rigid script, an agent uses a probabilistic model to reason through a problem. It can handle ambiguity, adapt to unexpected outputs from tools, and devise new strategies on-the-fly to overcome obstacles.
+Agentic workflows are dynamic and reasoning-based. Rather than following a rigid
+script, an agent uses a probabilistic model to reason through a problem. It can
+handle ambiguity, adapt to unexpected outputs from tools, and devise new
+strategies on-the-fly to overcome obstacles.
 
-That flexibility comes at the cost of determinism. Give an agent the same inputs in different sessions and you may get different outputs each time, whereas an automation script always produces the same result. So an agentic step is worth adding wherever judgment cannot be reduced to a deterministic rule — and nowhere else.
+That flexibility comes at the cost of determinism. Give an agent the same inputs
+in different sessions and you may get different outputs each time, whereas an
+automation script always produces the same result. So an agentic step is worth
+adding wherever judgment cannot be reduced to a deterministic rule — and nowhere
+else.
 
-Automation is about execution of a known path. Agentic workflows are about navigation toward a known goal.
+Automation is about execution of a known path. Agentic workflows are about
+navigation toward a known goal.
 
-This distinction matters when choosing between approaches. Not every task that can be automated is worth making agentic. Traditional automation — scripts, pipelines, scheduled jobs — is preferable when the task is deterministic, the environment is stable, and the failure modes are well understood. Deterministic steps in the delivery lifecycle — linting, building, packaging, deploying, migrating — belong in scripts, not agents. Reserve agentic approaches for work that demands what a language model uniquely brings — the ability to interpret ambiguous input, experimentation to try different paths, and reflection to assess its own progress — such as tasks involving genuine ambiguity, adaptive reasoning, or recovery from unexpected states.
+This distinction matters when choosing between approaches. Not every task that
+can be automated is worth making agentic. Traditional automation — scripts,
+pipelines, scheduled jobs — is preferable when the task is deterministic, the
+environment is stable, and the failure modes are well understood. Deterministic
+steps in the delivery lifecycle — linting, building, packaging, deploying,
+migrating — belong in scripts, not agents. Reserve agentic approaches for work
+that demands what a language model uniquely brings — the ability to interpret
+ambiguous input, experimentation to try different paths, and reflection to
+assess its own progress — such as tasks involving genuine ambiguity, adaptive
+reasoning, or recovery from unexpected states.
 
-Agentic systems carry higher operational complexity and cost than equivalent automation scripts. That overhead is only justified where the model's reasoning capability is genuinely needed.
+Agentic systems carry higher operational complexity and cost than equivalent
+automation scripts. That overhead is only justified where the model's reasoning
+capability is genuinely needed.
 
-This is starkest for exact multi-step computation, such as arithmetic on large numbers or tracing the execution of an algorithm. Such tasks have no pattern-matching shortcut: the only reliable way to know the outcome is to carry out every step, not to predict it from learned patterns.
+This is starkest for exact multi-step computation, such as arithmetic on large
+numbers or tracing the execution of an algorithm. Such tasks have no
+pattern-matching shortcut: the only reliable way to know the outcome is to carry
+out every step, not to predict it from learned patterns.
 
-No model, however capable, reliably shortcuts this, because models are trained to extrapolate statistical patterns rather than to execute exact computation. Computational tasks MUST therefore be delegated to a tool that executes the steps — a code interpreter, a script, a calculator — rather than left to a model to guess token-by-token.
+No model, however capable, reliably shortcuts this, because models are trained
+to extrapolate statistical patterns rather than to execute exact computation.
+Computational tasks MUST therefore be delegated to a tool that executes the
+steps — a code interpreter, a script, a calculator — rather than left to a model
+to guess token-by-token.
 
 == Agentic architectures
 
-Depending on the complexity of the task, agentic systems can be organized into different architectural patterns.
+Depending on the complexity of the task, agentic systems can be organized into
+different architectural patterns.
 
 === Single-agent systems
 
 The simplest architecture is the linear flow: `TASK → AGENT → SOLUTION`.
 
-A single agent is responsible for the entire lifecycle of the task: planning, execution, and verification. Starting with a single agent is RECOMMENDED for most tasks. It is highly effective where goals are well defined and scope is limited.
+A single agent is responsible for the entire lifecycle of the task: planning,
+execution, and verification. Starting with a single agent is RECOMMENDED for
+most tasks. It is highly effective where goals are well defined and scope is
+limited.
 
 === Multi-agent systems
 
-For complex, large-scale projects, a hierarchical structure is often more effective: `TASK → SUPERVISOR AGENT → SUB-AGENTS → SOLUTION`.
+For complex, large-scale projects, a hierarchical structure is often more
+effective: `TASK → SUPERVISOR AGENT → SUB-AGENTS → SOLUTION`.
 
-In a xref:garden::multi-agent-system.adoc[*multi-agent system*], a *supervisor agent* acts as the project manager. It decomposes the high-level task into smaller, specialized sub-tasks and delegates them to *sub-agents*. The supervisor is the orchestrator of the workflow when that role is filled by an agent rather than a human or a script.
+In a xref:garden::multi-agent-system.adoc[*multi-agent system*], a
+*supervisor agent* acts as the project manager. It decomposes the high-level
+task into smaller, specialized sub-tasks and delegates them to *sub-agents*. The
+supervisor is the orchestrator of the workflow when that role is filled by an
+agent rather than a human or a script.
 
-Sub-agents may be specialized for specific roles, eg. a "Security Auditor" agent, a "Test Engineer" agent, or a "Documentation" agent.
+Sub-agents may be specialized for specific roles, eg. a "Security Auditor"
+agent, a "Test Engineer" agent, or a "Documentation" agent.
 
-The supervisor never sees the context of its sub-agents. It captures their responses, aggregates the results, ensures they are cohesive, and verifies the final outcome.
+The supervisor never sees the context of its sub-agents. It captures their
+responses, aggregates the results, ensures they are cohesive, and verifies the
+final outcome.
 
-This architecture models real-world organizational structures. It also reduces the likelihood of a single agent becoming overwhelmed by a massive context window or a too-broad objective.
+This architecture models real-world organizational structures. It also reduces
+the likelihood of a single agent becoming overwhelmed by a massive context
+window or a too-broad objective.
 
-To optimize for both quality and cost, the roles take different model tiers. A frontier model fills the supervisor role, and mid-tier or light models, which may be self-hosted, fill the sub-agent roles that execute pre-approved plans.
+To optimize for both quality and cost, the roles take different model tiers. A
+frontier model fills the supervisor role, and mid-tier or light models, which
+may be self-hosted, fill the sub-agent roles that execute pre-approved plans.
 
 .Supervisor and sub-agents
 [mermaid]
@@ -97,55 +187,138 @@ flowchart LR
 
 === When to upgrade to multi-agent
 
-Single-agent systems are the RECOMMENDED default. Upgrading to a multi-agent architecture introduces coordination overhead — aggregating results, reconciling conflicting outputs, orchestrating handoffs — so it SHOULD be a deliberate response to a specific limitation, not a default posture. Reasons to upgrade include the following.
+Single-agent systems are the RECOMMENDED default. Upgrading to a multi-agent
+architecture introduces coordination overhead — aggregating results, reconciling
+conflicting outputs, orchestrating handoffs — so it SHOULD be a deliberate
+response to a specific limitation, not a default posture. Reasons to upgrade
+include the following.
 
-* *Context management.* A single agent's context window fills with exploratory dead ends, tool output, and reasoning traces as a task grows. Splitting work across sub-agents keeps each agent's context focused on its own sub-task, improving reasoning quality and avoiding degradation as context grows.
+* *Context management.* A single agent's context window fills with exploratory
+  dead ends, tool output, and reasoning traces as a task grows. Splitting work
+  across sub-agents keeps each agent's context focused on its own sub-task,
+  improving reasoning quality and avoiding degradation as context grows.
 
-* xref:garden::parallelism.adoc[*Parallelism.*] Independent sub-tasks — eg. reviewing multiple files, or running security, performance, and style checks — can execute concurrently across sub-agents rather than serially in one agent, reducing wall-clock time.
+* xref:garden::parallelism.adoc[*Parallelism.*] Independent sub-tasks — eg.
+  reviewing multiple files, or running security, performance, and style checks —
+  can execute concurrently across sub-agents rather than serially in one agent,
+  reducing wall-clock time.
 
-* *Specialization.* Different sub-tasks may benefit from different models or tool access, eg. a light model for mechanical execution versus a frontier model for planning, or a sub-agent restricted to only the tools its role requires, tightening the permission surface.
+* *Specialization.* Different sub-tasks may benefit from different models or
+  tool access, eg. a light model for mechanical execution versus a frontier
+  model for planning, or a sub-agent restricted to only the tools its role
+  requires, tightening the permission surface.
 
-* *Fault isolation.* A sub-agent that goes off track — through flawed reasoning or runaway tool use — is contained to its own sub-task. It can be retried or discarded without corrupting the context or state of the overall task, whereas a single agent's error compounds into everything downstream in the same session.
+* *Fault isolation.* A sub-agent that goes off track — through flawed reasoning
+  or runaway tool use — is contained to its own sub-task. It can be retried or
+  discarded without corrupting the context or state of the overall task, whereas
+  a single agent's error compounds into everything downstream in the same
+  session.
 
-* *Independent verification.* An agent reviewing another agent's output needs fresh context, uncontaminated by the implementer's reasoning, to judge that output fairly rather than sycophantically.
+* *Independent verification.* An agent reviewing another agent's output needs
+  fresh context, uncontaminated by the implementer's reasoning, to judge that
+  output fairly rather than sycophantically.
 
-* xref:garden::reusability.adoc[*Reusability.*] A well-scoped sub-agent (eg. a "Security Auditor" agent) becomes a composable unit that other workflows can invoke, not only the supervisor that first defined it.
+* xref:garden::reusability.adoc[*Reusability.*] A well-scoped sub-agent (eg. a
+  "Security Auditor" agent) becomes a composable unit that other workflows can
+  invoke, not only the supervisor that first defined it.
 
 == Sensors in the pipeline
 
 This section covers where sensors are placed in a workflow.
 
-Sensors regulate agent output at multiple levels, including code quality (maintainability, style, complexity); architectural fitness (performance, scalability, observability); and behavioral correctness (whether the system meets its requirements).
+Sensors regulate agent output at multiple levels, including code quality
+(maintainability, style, complexity); architectural fitness (performance,
+scalability, observability); and behavioral correctness (whether the system
+meets its requirements).
 
-Of these levels, behavioral correctness ranks highest, and executable acceptance tests are the sensor that measures it. A linter or a type checker confirms only that a change is well-formed. An acceptance test confirms that it does what was required. A passing acceptance test is therefore the most decisive evidence an agent has that it is on the right track, which makes acceptance criteria expressed in executable form the highest-ranking sensor in an agentic workflow — the primary quality gate, and the deterministic check to invest in first.
+Of these levels, behavioral correctness ranks highest, and executable acceptance
+tests are the sensor that measures it. A linter or a type checker confirms only
+that a change is well-formed. An acceptance test confirms that it does what was
+required. A passing acceptance test is therefore the most decisive evidence an
+agent has that it is on the right track, which makes acceptance criteria
+expressed in executable form the highest-ranking sensor in an agentic workflow —
+the primary quality gate, and the deterministic check to invest in first.
 
-Sensors work best distributed across every step of the pipeline, rather than concentrated in a single gate at the end. The sooner a defect is caught, the cheaper it is to fix, and the less work an agent has to unwind.
+Sensors work best distributed across every step of the pipeline, rather than
+concentrated in a single gate at the end. The sooner a defect is caught, the
+cheaper it is to fix, and the less work an agent has to unwind.
 
-For work whose correctness lives in user-facing behavior — a UI flow, an end-to-end user journey — a deterministic sensor can drive the interface itself, eg. a browser-automation tool exercising the application as a user would, rather than only inspecting code or calling an API directly. This catches defects a unit test suite misses, because it exercises the same integrated path a user does. It is not complete coverage, though: some categories of interaction — native browser dialogs and modals are a known example — are difficult or impossible for automation to observe. Treat a passing end-to-end run as strong evidence, not as proof that every interaction path was exercised.
+For work whose correctness lives in user-facing behavior — a UI flow, an
+end-to-end user journey — a deterministic sensor can drive the interface itself,
+eg. a browser-automation tool exercising the application as a user would, rather
+than only inspecting code or calling an API directly. This catches defects a
+unit test suite misses, because it exercises the same integrated path a user
+does. It is not complete coverage, though: some categories of interaction —
+native browser dialogs and modals are a known example — are difficult or
+impossible for automation to observe. Treat a passing end-to-end run as strong
+evidence, not as proof that every interaction path was exercised.
 
-An inferential sensor, a second agent that judges the output of the first, adds value by bringing a fresh perspective, because its context is not polluted by the reasoning of the implementation model. Its judgment is itself probabilistic, however. The agent reviewing the output MUST NOT be the same agent, in the same session, that produced it. Models exhibit sycophancy. An agent asked to critique its own recent work is biased toward judging it favorably, whereas a fresh agent with no visibility into the reasoning that produced the work is far more likely to surface real defects.
+An inferential sensor, a second agent that judges the output of the first, adds
+value by bringing a fresh perspective, because its context is not polluted by
+the reasoning of the implementation model. Its judgment is itself probabilistic,
+however. The agent reviewing the output MUST NOT be the same agent, in the same
+session, that produced it. Models exhibit sycophancy. An agent asked to critique
+its own recent work is biased toward judging it favorably, whereas a fresh agent
+with no visibility into the reasoning that produced the work is far more likely
+to surface real defects.
 
-Invoke inferential sensors as distinct agent sessions, and frame the evaluating agent adversarially. Instruct it to assume the work is broken and to actively verify that claim, rather than to assume it is correct and check for obvious problems. The latter framing tends to produce agreement with whatever it reads.
+Invoke inferential sensors as distinct agent sessions, and frame the evaluating
+agent adversarially. Instruct it to assume the work is broken and to actively
+verify that claim, rather than to assume it is correct and check for obvious
+problems. The latter framing tends to produce agreement with whatever it reads.
 
 == Guarding against runaway loops
 
-A recurring failure mode in agentic systems is the xref:garden::runaway-loop.adoc[*runaway loop*], where an agent gets stuck repeating the same action without making progress. A search agent might repeatedly re-issue the same web search, for example, because it cannot handle an unexpected response such as a redirect. Left unchecked, a looping agent burns tokens and time until it exhausts its context window, without producing a useful result.
+A recurring failure mode in agentic systems is the
+xref:garden::runaway-loop.adoc[*runaway loop*], where an agent gets stuck
+repeating the same action without making progress. A search agent might
+repeatedly re-issue the same web search, for example, because it cannot handle
+an unexpected response such as a redirect. Left unchecked, a looping agent burns
+tokens and time until it exhausts its context window, without producing a useful
+result.
 
 Guarding against this requires a hard guide and a soft guide, working together.
 
-* *Tool quotas.* An enforced hard cap, configured in the agent harness, on how many times a given tool may be called within an agent run. The harness counts each invocation and blocks any call that would exceed the limit, returning an error instead. Because this is enforced by the runtime rather than the model, it is a reliable backstop against runaway loops regardless of what the model does. This is a permission constraint, applied to call frequency rather than to which tools are accessible. The quota holds only if it is enforced at the orchestrator, not left to each agent's own budget, because an agent can otherwise get around a quota on itself by spawning sub-agents, each with its own fresh budget.
+* *Tool quotas.* An enforced hard cap, configured in the agent harness, on how
+  many times a given tool may be called within an agent run. The harness counts
+  each invocation and blocks any call that would exceed the limit, returning an
+  error instead. Because this is enforced by the runtime rather than the model,
+  it is a reliable backstop against runaway loops regardless of what the model
+  does. This is a permission constraint, applied to call frequency rather than
+  to which tools are accessible. The quota holds only if it is enforced at the
+  orchestrator, not left to each agent's own budget, because an agent can
+  otherwise get around a quota on itself by spawning sub-agents, each with its
+  own fresh budget.
 
-* *Budget awareness.* An advisory behavioral instruction, stated in the system prompt, that tells the agent what quotas apply to it, eg. "you have 15 web searches available for this task". An agent that knows its budget can ration its tool use, working more conservatively as it approaches the limit. An agent with no visibility into its quotas has no reason to conserve, and will treat the hard cap as a wall it hits unexpectedly rather than a constraint it plans around.
+* *Budget awareness.* An advisory behavioral instruction, stated in the system
+  prompt, that tells the agent what quotas apply to it, eg. "you have 15 web
+  searches available for this task". An agent that knows its budget can ration
+  its tool use, working more conservatively as it approaches the limit. An agent
+  with no visibility into its quotas has no reason to conserve, and will treat
+  the hard cap as a wall it hits unexpectedly rather than a constraint it plans
+  around.
 
-Hard quotas alone are not enough, because an agent that does not know its budget cannot plan around it and will exhaust it unproductively. Soft budgets alone are not enough either, because advisory limits stated only in the prompt can be ignored or miscounted by the model. The two layers address different failure modes and SHOULD be used together.
+Hard quotas alone are not enough, because an agent that does not know its budget
+cannot plan around it and will exhaust it unproductively. Soft budgets alone are
+not enough either, because advisory limits stated only in the prompt can be
+ignored or miscounted by the model. The two layers address different failure
+modes and SHOULD be used together.
 
-There is a trade-off in how tightly quotas are set. Tighter hard quotas keep agent runs fast and bounded in cost, but risk the agent hitting the limit before the task is complete. Looser quotas give the agent more freedom to be thorough, exploring more search results before concluding, for example. That may produce better outcomes, at the cost of slower and more expensive runs.
+There is a trade-off in how tightly quotas are set. Tighter hard quotas keep
+agent runs fast and bounded in cost, but risk the agent hitting the limit before
+the task is complete. Looser quotas give the agent more freedom to be thorough,
+exploring more search results before concluding, for example. That may produce
+better outcomes, at the cost of slower and more expensive runs.
 
 == Composable pipelines
 
-An effective agentic workflow is a pipeline of agentic steps plus automated (scripted) steps, each narrowly scoped, where the output of one step is the input to the next.
+An effective agentic workflow is a pipeline of agentic steps plus automated
+(scripted) steps, each narrowly scoped, where the output of one step is the
+input to the next.
 
-Agentic steps do the reasoning-heavy work, while scripted steps — the deterministic sensors — catch failure modes and either feed back to an earlier step or escalate to a human.
+Agentic steps do the reasoning-heavy work, while scripted steps — the
+deterministic sensors — catch failure modes and either feed back to an earlier
+step or escalate to a human.
 
 .A pipeline of agentic and scripted steps
 [mermaid]
@@ -175,102 +348,234 @@ flowchart LR
   classDef tertiary fill:#fff3cd,stroke:#856404,color:#856404,stroke-width:1px,stroke-dasharray:2 3
 ....
 
-An agentic workflow is not necessarily a single linear pipeline with one entry point. Work can enter at different points depending on what triggered it. Three kinds of entry point are typical.
+An agentic workflow is not necessarily a single linear pipeline with one entry
+point. Work can enter at different points depending on what triggered it. Three
+kinds of entry point are typical.
 
-* *Proactive* paths, triggered by new product requirements, eg. a "specify" step that turns a request into acceptance criteria.
+* *Proactive* paths, triggered by new product requirements, eg. a "specify" step
+  that turns a request into acceptance criteria.
 
-* *Reactive* paths, triggered by bugs or incidents, eg. a "triage" step that classifies an incoming issue.
+* *Reactive* paths, triggered by bugs or incidents, eg. a "triage" step that
+  classifies an incoming issue.
 
-* *Scheduled* paths, triggered on a recurring interval, eg. an "audit" step that periodically checks the codebase for structural drift.
+* *Scheduled* paths, triggered on a recurring interval, eg. an "audit" step that
+  periodically checks the codebase for structural drift.
 
-For this reason, individual steps — both agentic and scripted — SHOULD be composable, so they can be sequenced into all sorts of workflows.
+For this reason, individual steps — both agentic and scripted — SHOULD be
+composable, so they can be sequenced into all sorts of workflows.
 
-To achieve this, each step needs to be a small, sharp tool with well-defined input and output. Steps that explicitly hand off to other steps are tightly coupled, and the workflows built from them are inflexible. Instead, the input and output become the contract between steps.
+To achieve this, each step needs to be a small, sharp tool with well-defined
+input and output. Steps that explicitly hand off to other steps are tightly
+coupled, and the workflows built from them are inflexible. Instead, the input
+and output become the contract between steps.
 
-The orchestrator of a workflow — whether a human, a script, or an agent — is then responsible for determining the order in which steps run.
+The orchestrator of a workflow — whether a human, a script, or an agent — is
+then responsible for determining the order in which steps run.
 
-Different steps in a pipeline SHOULD be assigned to different models, rather than running the same model end-to-end. Each model has its own blind spots and failure modes, and a pipeline that uses one model throughout lets those weaknesses compound across every step. Assigning steps to models from different providers breaks that chain: a gap one model misses is likely to be caught by a model trained on a different data mix with different biases. For example, use one model to perform gap analysis on a specification, and a different model to implement the findings.
+Different steps in a pipeline SHOULD be assigned to different models, rather
+than running the same model end-to-end. Each model has its own blind spots and
+failure modes, and a pipeline that uses one model throughout lets those
+weaknesses compound across every step. Assigning steps to models from different
+providers breaks that chain: a gap one model misses is likely to be caught by a
+model trained on a different data mix with different biases. For example, use
+one model to perform gap analysis on a specification, and a different model to
+implement the findings.
 
-For high-stakes analytical steps, an even stronger pattern is to run two models independently on the same step and only act on the findings they both agree on. Discarding the disagreements filters out the idiosyncratic errors each model makes on its own, at the cost of some coverage. This consensus approach is worth the extra tokens where a false positive would send the pipeline down the wrong branch — gap analysis and triage are good candidates. Where a missed finding costs more than a false one, as in exploratory review and security testing, take the union of the findings instead.
+For high-stakes analytical steps, an even stronger pattern is to run two models
+independently on the same step and only act on the findings they both agree on.
+Discarding the disagreements filters out the idiosyncratic errors each model
+makes on its own, at the cost of some coverage. This consensus approach is worth
+the extra tokens where a false positive would send the pipeline down the wrong
+branch — gap analysis and triage are good candidates. Where a missed finding
+costs more than a false one, as in exploratory review and security testing, take
+the union of the findings instead.
 
 == Persistence
 
-The input/output contract only decouples steps in the abstract. In practice, that decoupling holds only if a step's output outlives the session that produced it.
+The input/output contract only decouples steps in the abstract. In practice,
+that decoupling holds only if a step's output outlives the session that produced
+it.
 
-For one step in a pipeline to hand off to the next — whether that is a different agent, a different session, or a deterministic script — the step's output MUST be persisted to a durable store, not merely held in the conversation. An agent that finishes a planning step and writes its decisions to a plan document has produced something the next agent, in a fresh session with an empty context window, can read and act on.
+For one step in a pipeline to hand off to the next — whether that is a different
+agent, a different session, or a deterministic script — the step's output MUST
+be persisted to a durable store, not merely held in the conversation. An agent
+that finishes a planning step and writes its decisions to a plan document has
+produced something the next agent, in a fresh session with an empty context
+window, can read and act on.
 
-Persisting output to disk also keeps the context window clean. Agentic workflows accumulate noise — exploratory dead ends, intermediate reasoning, tool output that mattered briefly and then stopped mattering. The persistence layer between steps need only capture a step's distilled output, such as a technical decision or an implementation plan. That becomes the minimal input to the next step.
+Persisting output to disk also keeps the context window clean. Agentic workflows
+accumulate noise — exploratory dead ends, intermediate reasoning, tool output
+that mattered briefly and then stopped mattering. The persistence layer between
+steps need only capture a step's distilled output, such as a technical decision
+or an implementation plan. That becomes the minimal input to the next step.
 
-A version control system like Git is the preferred substrate for this persistence layer. Artifacts like requirements, decisions, designs, and plans that an agentic workflow produces can be persisted in the same way as the code it produces. This brings several benefits.
+A version control system like Git is the preferred substrate for this
+persistence layer. Artifacts like requirements, decisions, designs, and plans
+that an agentic workflow produces can be persisted in the same way as the code
+it produces. This brings several benefits.
 
-* Code, requirements, decisions, designs, and plans are all branched, committed, reviewed, and merged using the same workflow — there's no separate tooling for "the spec" and "the code".
+* Code, requirements, decisions, designs, and plans are all branched, committed,
+  reviewed, and merged using the same workflow — there's no separate tooling for
+  "the spec" and "the code".
 
-* Everything stays together, rather than being scattered across wikis, trackers, and shared filesystems.
+* Everything stays together, rather than being scattered across wikis, trackers,
+  and shared filesystems.
 
-* Every artifact gets durability, diff-ability, and an audit trail, plus a stable path other steps can address it by. Rollback is built-in.
+* Every artifact gets durability, diff-ability, and an audit trail, plus a
+  stable path other steps can address it by. Rollback is built-in.
 
-* Existing automation integrates easily — for example, a CI system can apply deterministic verification directly to agent output.
+* Existing automation integrates easily — for example, a CI system can apply
+  deterministic verification directly to agent output.
 
-Give each kind of artifact its own store with a defined lifecycle, whether as a directory in a monorepo or as a repository of its own. The stores sit at the seams between the phases of the delivery lifecycle, and the artifacts persisted to them become the outputs from one discrete agentic step and the inputs to the next.
+Give each kind of artifact its own store with a defined lifecycle, whether as a
+directory in a monorepo or as a repository of its own. The stores sit at the
+seams between the phases of the delivery lifecycle, and the artifacts persisted
+to them become the outputs from one discrete agentic step and the inputs to the
+next.
 
 == Isolated environments
 
-Persisting state to a shared repository solves handoff between steps that run one after another. But it creates a new problem the moment more than one agent or script operates on that repository at the same time — parallel sub-agents working on independent increments, say, or a human still working in a checkout while an agent runs against it.
+Persisting state to a shared repository solves handoff between steps that run
+one after another. But it creates a new problem the moment more than one agent
+or script operates on that repository at the same time — parallel sub-agents
+working on independent increments, say, or a human still working in a checkout
+while an agent runs against it.
 
-Two processes writing to the same working tree concurrently may corrupt each other's work. Build artifacts and lockfiles collide.
+Two processes writing to the same working tree concurrently may corrupt each
+other's work. Build artifacts and lockfiles collide.
 
-Wherever a workflow runs multiple agents or scripts against a single repository at once, each MUST be given its own isolated working copy, rather than sharing one.
+Wherever a workflow runs multiple agents or scripts against a single repository
+at once, each MUST be given its own isolated working copy, rather than sharing
+one.
 
-A Git worktree — a second working directory checked out from the same repository, on its own branch, without the overhead of a full clone — is the appropriate mechanism here. It lets an orchestrator give each parallel agent its own isolated copy of the codebase, reconciling the resulting branches only at integration time.
+A Git worktree — a second working directory checked out from the same
+repository, on its own branch, without the overhead of a full clone — is the
+appropriate mechanism here. It lets an orchestrator give each parallel agent its
+own isolated copy of the codebase, reconciling the resulting branches only at
+integration time.
 
-This is not always necessary. CI systems typically provide isolation already, by cloning the repository fresh into an ephemeral environment for every job, so there is no shared working tree to corrupt.
+This is not always necessary. CI systems typically provide isolation already, by
+cloning the repository fresh into an ephemeral environment for every job, so
+there is no shared working tree to corrupt.
 
-Whether isolation is needed at all, and which mechanism provides it — a worktree, a fresh clone, a container — is a decision for whoever is orchestrating the workflow, not for the individual steps.
+Whether isolation is needed at all, and which mechanism provides it — a
+worktree, a fresh clone, a container — is a decision for whoever is
+orchestrating the workflow, not for the individual steps.
 
-Persistence, version control, and isolation are not incidental tooling choices. Together they compose the infrastructure an agentic workflow runs on.
+Persistence, version control, and isolation are not incidental tooling choices.
+Together they compose the infrastructure an agentic workflow runs on.
 
-This exposes a deliberate asymmetry in how agentic steps are coupled. The steps are loosely coupled _to one another_, connected only through their input/output contracts, so they compose freely. But each step is necessarily tightly coupled _to this shared infrastructure_. It assumes a durable store, version control, and isolation are already in place around it.
+This exposes a deliberate asymmetry in how agentic steps are coupled. The steps
+are loosely coupled _to one another_, connected only through their input/output
+contracts, so they compose freely. But each step is necessarily tightly coupled
+_to this shared infrastructure_. It assumes a durable store, version control,
+and isolation are already in place around it.
 
-A well-designed agentic workflow therefore cannot be dropped, unmodified, into any development environment. It presupposes a structured development environment built around it.
+A well-designed agentic workflow therefore cannot be dropped, unmodified, into
+any development environment. It presupposes a structured development environment
+built around it.
 
 == Success criteria
 
 Setting clear success criteria is the key to effective agentic workflows.
 
-Well-defined criteria ensure that generated code meets your quality standards and project requirements, and models perform best when outcomes are easy to verify. Concrete, executable criteria — acceptance tests, schemas, linters — matter more for predictable outcomes than the size or capability of the underlying model.
+Well-defined criteria ensure that generated code meets your quality standards
+and project requirements, and models perform best when outcomes are easy to
+verify. Concrete, executable criteria — acceptance tests, schemas, linters —
+matter more for predictable outcomes than the size or capability of the
+underlying model.
 
-Vague guidance leaves output quality to the model's own judgment. Precise, verifiable criteria narrow the gap between a frontier model and a cheaper one, because both are steered by the same external check rather than by their own unaided interpretation of the task.
+Vague guidance leaves output quality to the model's own judgment. Precise,
+verifiable criteria narrow the gap between a frontier model and a cheaper one,
+because both are steered by the same external check rather than by their own
+unaided interpretation of the task.
 
-Verification of AI-generated output MUST NOT rely solely on the AI session that produced it. Wherever a rule or standard can be checked by a machine, it SHOULD be enforced by an independent, deterministic process — a linter, a type-checker, a test suite — run outside the agent's own context.
+Verification of AI-generated output MUST NOT rely solely on the AI session that
+produced it. Wherever a rule or standard can be checked by a machine, it SHOULD
+be enforced by an independent, deterministic process — a linter, a type-checker,
+a test suite — run outside the agent's own context.
 
-Agents are not reliable judges of their own work. Treat agent-reported success ("tests pass", "this meets the requirement") as a claim to be verified, not a fact.
+Agents are not reliable judges of their own work. Treat agent-reported success
+("tests pass", "this meets the requirement") as a claim to be verified, not a
+fact.
 
-Concrete success criteria require imposing an opinion. You can only verify something against a definitive standard, so where a task admits several acceptable approaches, pick one, make it the standard, and encode that opinion in the criteria. The alternative leaves the choice open and the outcome unverifiable. This is the same discipline as providing a default rather than a menu of equal options.
+Concrete success criteria require imposing an opinion. You can only verify
+something against a definitive standard, so where a task admits several
+acceptable approaches, pick one, make it the standard, and encode that opinion
+in the criteria. The alternative leaves the choice open and the outcome
+unverifiable. This is the same discipline as providing a default rather than a
+menu of equal options.
 
-Where success criteria are recorded as a backlog the agent itself works through — a list of items each carrying a pass/fail status — that backlog MUST be treated as data the agent is graded against, not data it is trusted to maintain. An agent that can edit its own success criteria can satisfy them two ways: by finishing the work, or by narrowing, deleting, or marking-complete the item that describes it, and the two look identical from outside the session. Gate the write path to that backlog the same way any other output is gated — through review, a diff check, or a hook that blocks changes to the criteria file from the same session that is trying to satisfy it — so that "done" cannot be established by a change to the yardstick as well as by a change to the work.
+Where success criteria are recorded as a backlog the agent itself works through
+— a list of items each carrying a pass/fail status — that backlog MUST be
+treated as data the agent is graded against, not data it is trusted to maintain.
+An agent that can edit its own success criteria can satisfy them two ways: by
+finishing the work, or by narrowing, deleting, or marking-complete the item that
+describes it, and the two look identical from outside the session. Gate the
+write path to that backlog the same way any other output is gated — through
+review, a diff check, or a hook that blocks changes to the criteria file from
+the same session that is trying to satisfy it — so that "done" cannot be
+established by a change to the yardstick as well as by a change to the work.
 
-An agentic workflow, including a loop, MAY commit its output to a working branch with no human in the path. Merging that output into the trunk, or releasing it, MUST require approval from a human, except where the workflow has earned autonomy for that class of change. Autonomy is earned when executable acceptance criteria cover the change, an error is bounded and reversible, and a record exists of repeated changes of that class that passed review without rework. The owner of the workflow decides whether it has been earned, and SHOULD record the decision.
+An agentic workflow, including a loop, MAY commit its output to a working branch
+with no human in the path. Merging that output into the trunk, or releasing it,
+MUST require approval from a human, except where the workflow has earned
+autonomy for that class of change. Autonomy is earned when executable acceptance
+criteria cover the change, an error is bounded and reversible, and a record
+exists of repeated changes of that class that passed review without rework. The
+owner of the workflow decides whether it has been earned, and SHOULD record the
+decision.
 
 == Specification-driven development
 
-xref:garden::spec-driven-development.adoc[*Specification-driven development*], also called _specs-to-code_, makes a written specification the primary artifact that humans author and review, and has agents generate the code from it. It is where success criteria lead once they are complete enough to stand in for line-by-line review of code.
+xref:garden::spec-driven-development.adoc[*Specification-driven development*],
+also called _specs-to-code_, makes a written specification the primary artifact
+that humans author and review, and has agents generate the code from it. It is
+where success criteria lead once they are complete enough to stand in for
+line-by-line review of code.
 
-The practice moves human effort upstream. Interactive work is concentrated in requirements and specification, and delivery downstream runs non-interactively against the result.
+The practice moves human effort upstream. Interactive work is concentrated in
+requirements and specification, and delivery downstream runs non-interactively
+against the result.
 
-Practiced naively, specification-driven development is a waterfall run by agents — a large specification written up front, and all of the code generated from it in one pass. Re-tuning the specification until the output looks right, without ever debugging the code, is vibe coding by another name. AI-assisted software engineering requires that both the software specification and its delivery be kept incremental and iterative.
+Practiced naively, specification-driven development is a waterfall run by agents
+— a large specification written up front, and all of the code generated from it
+in one pass. Re-tuning the specification until the output looks right, without
+ever debugging the code, is vibe coding by another name. AI-assisted software
+engineering requires that both the software specification and its delivery be
+kept incremental and iterative.
 
 A workflow is ready to run from specifications when the following hold.
 
-* *The specification is executable.* Each requirement carries acceptance criteria that a machine can check, eg. acceptance tests, schemas, or contract tests. A requirement that only a human can judge remains a human checkpoint.
+* *The specification is executable.* Each requirement carries acceptance
+  criteria that a machine can check, eg. acceptance tests, schemas, or contract
+  tests. A requirement that only a human can judge remains a human checkpoint.
 
-* *The specification is the source of truth.* A change in behavior starts with a change to the specification, which is reviewed and versioned like code. Code is not edited to diverge from it.
+* *The specification is the source of truth.* A change in behavior starts with a
+  change to the specification, which is reviewed and versioned like code. Code
+  is not edited to diverge from it.
 
-* *The agent cannot change the criteria it is graded against.* The acceptance tests derived from the specification are protected from the session that implements them. Where an agent derives those tests from the specification, a human MUST review them before they gate anything. A test that an agent wrote from its own reading of a requirement verifies that reading, not the requirement.
+* *The agent cannot change the criteria it is graded against.* The acceptance
+  tests derived from the specification are protected from the session that
+  implements them. Where an agent derives those tests from the specification, a
+  human MUST review them before they gate anything. A test that an agent wrote
+  from its own reading of a requirement verifies that reading, not the
+  requirement.
 
-* *Drift is detected.* A scheduled check compares the implementation with the specification and reports any divergence.
+* *Drift is detected.* A scheduled check compares the implementation with the
+  specification and reports any divergence.
 
-* *A human reviews the specification and the evidence.* Review moves from reading every line of code to reading the specification and the results of its checks. It does not go away.
+* *A human reviews the specification and the evidence.* Review moves from
+  reading every line of code to reading the specification and the results of its
+  checks. It does not go away.
 
-Review of the code narrows, but does not stop. Acceptance tests demonstrate behavior, but say little about structure. Whether a change introduces concurrency and uses it safely, whether it crosses an architectural boundary, or whether it adds a dependency — these are questions that tests rarely answer, and they are expensive to get wrong. Keep reviewing for them.
+Review of the code narrows, but does not stop. Acceptance tests demonstrate
+behavior, but say little about structure. Whether a change introduces
+concurrency and uses it safely, whether it crosses an architectural boundary, or
+whether it adds a dependency — these are questions that tests rarely answer, and
+they are expensive to get wrong. Keep reviewing for them.
 
-Specification-driven development has succeeded for a given workflow when a change to the specification alone, with no further human instruction, repeatedly produces a change that passes its acceptance criteria and survives review without rework. Until that record exists, keep the human checkpoints.
+Specification-driven development has succeeded for a given workflow when a
+change to the specification alone, with no further human instruction, repeatedly
+produces a change that passes its acceptance criteria and survives review
+without rework. Until that record exists, keep the human checkpoints.
