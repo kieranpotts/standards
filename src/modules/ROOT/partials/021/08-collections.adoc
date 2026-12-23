@@ -171,6 +171,7 @@ The response SHOULD echo back one result per input item, in the same order, so t
 
 Where an error needs to reference a specific field within a specific item of the request, the error's `field` JSON Pointer SHOULD include the item's index, eg. `/items/1/currency_code`. Where the request items do not have a stable index — for example, where a client-supplied identifying attribute is more meaningful to the client than positional order — an attribute-filter form MAY be used instead, eg. `/items/@account_number=='2097094104180012047'/address_id`. An API MUST document which of the two forms it uses, and MUST use that form consistently across all of its bulk operations.
 
+// TODO: Reconcile the partial bulk example, which returns per-item errors with 200 OK, with the Payloads rule prohibiting errors in any 2xx response body.
 A bulk operation MUST document whether it is *atomic* (all items succeed, or none are applied) or *partial* (each item succeeds or fails independently). An atomic bulk operation SHOULD use the normal single-resource status codes, since the whole operation either succeeds or fails as one. A partial bulk operation SHOULD normally respond with `200 OK` for the operation as a whole, with the per-item outcomes conveyed in the response body (see the partial-response example), since no single top-level status code can represent a mix of per-item successes and failures. Where a bulk operation is processed asynchronously, `202 Accepted` SHOULD be used instead.
 
 Bulk operations SHOULD be atomic wherever this is practical for the underlying system to implement. Where an operation is not atomic, this MUST be documented, so that clients know to check the per-item results rather than assuming a `2xx` response means every item succeeded.
@@ -204,4 +205,5 @@ As with bulk create, every effort SHOULD be made to make a bulk update or replac
 
 If a collection is empty (ie. it has zero items), returning `404 Not Found` is not appropriate. It was the collection that was requested, not a specific item in the collection. And the collection exists — it is just empty. So logically it makes sense to return a `200 OK` response with an empty `items` array.
 
+// TODO: Check the status for invalid query parameters. Pagination recommends 400 Bad Request, while this paragraph pairs 404 with Bad Request.
 Invalid query parameters SHOULD be signalled with a `404 Bad Request` response.
