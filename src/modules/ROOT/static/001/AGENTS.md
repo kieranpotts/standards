@@ -1,36 +1,52 @@
 # TS-1: Software Requirements Specification
 
-<!-- This is a compact version of TS-1 for AI agents to ingect. -->
+<!--
+Compact version of TS-1 for AI agents.
+
+Apply when writing, reviewing, or maintaining software requirements
+specifications. Consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
+
+Do not invent business rules, acceptance criteria, or quality thresholds.
+Flag missing or ambiguous requirements for clarification.
+
+Source: https://kieranpotts.com/standards/001
+Reference implementation: https://github.com/kieranpotts/specs
+-->
 
 A software requirements specification (SRS) defines the acceptance criteria
 that guide a system's design, implementation, and verification.
 
 ## Scope
 
-Maintain one living SRS describing what the system does in production and
-why users need it. Include implementation details only when essential to
-state a requirement.
+Product requirements documents describe proposed initiatives. One living
+SRS SHOULD describe what the system does in production and why users need
+it. Keep design and technical decisions separate. The SRS MAY include
+implementation details essential to stating an acceptance criterion.
 
 ## Persistence
 
-Keep the SRS under version control close to the code. Merge specification
-updates in the same changeset as the corresponding code and configuration.
+The SRS SHOULD live under version control close to the code. Specification
+updates MUST merge in the same changeset as the corresponding code and
+configuration.
 
 ## Responsibility
 
-The technical team owns the SRS and maintains it jointly with the customer
-or their representative.
+The technical team owns the SRS and MUST write and maintain it jointly with
+the customer or their representative.
 
 ## Acceptance criteria
 
-Express requirements in business language from the user's perspective.
-Each criterion must describe an objectively verifiable outcome with a clear
-pass or fail.
+Acceptance criteria MUST use business language, be objectively verifiable,
+and cover both behaviors and qualities. Each SHOULD describe an outcome
+from the user's perspective with a clear pass or fail. Avoid vague or
+subjective terms such as "reasonably fast", and avoid prescribing solutions.
 
 ## Structure
 
-Separate descriptive context from binding requirements. Give each requirement
-a single home under behaviors (functional) or qualities (non-functional).
+Separate descriptive context from binding requirements. The SRS MUST
+distinguish functional requirements (behaviors) from non-functional
+requirements (qualities). Each requirement SHOULD have a single home.
 
 ## Context
 
@@ -41,37 +57,46 @@ business rules govern transitions between them.
 ## Behaviors
 
 Organize behaviors into features, business rules, access permissions,
-external interfaces, and user journeys. State shared rules once and reference
-them from scenarios.
+external interfaces, and user journeys. State shared rules once and
+reference them from scenarios.
 
 ## Qualities
 
-Quality requirements shape the architecture, so specify them comprehensively
-before major design work begins on a new system. Set concrete thresholds for
-measurable qualities and explain their business value.
+Quality requirements shape the architecture. Teams MUST specify them
+comprehensively before major design or construction begins on a new system.
+Measurable qualities MUST have concrete thresholds. Teams SHOULD justify
+thresholds in business terms and prioritize competing qualities to guide
+trade-offs.
 
 ## Executable specifications
 
-Prefer executable Gherkin scenarios (Given, When, Then), each illustrating
-one behavior, including separate scenarios for failures and edge cases.
-Link criteria that cannot run as tests to their means of verification.
+Where practical, use executable Gherkin scenarios (Given, When, Then).
+Cover one behavior per scenario and include failure and edge cases. Steps
+SHOULD use business terms and assert observable outcomes without relying
+on implementation details. Link criteria that cannot run as tests to their
+means of verification.
 
 ## Identifiers
 
-Except in small systems, every requirement needs a unique, permanent ID
-that must never be reused. Prefer separate IDs for independently testable
-scenarios and thresholds (e.g. `F3.2` and `Q1.4`) and link them to tests.
+Except in small systems, each requirement MUST have a unique, permanent ID.
+IDs MUST NOT be reused. Recommended prefixes are `F` (features), `R` (rules),
+`A` (access), `I` (interfaces), `J` (journeys), and `Q` (qualities).
+Give independently testable scenarios and thresholds separate IDs (eg.
+`F3.2` and `Q1.4`) and link them to tests.
 
 ## Deprecation
 
-Once withdrawal is agreed, mark the requirement as deprecated until the
-behavior is fully removed from production.
+Once withdrawal is agreed, the requirement MUST be marked as deprecated.
+Keep it in the SRS until the behavior is fully removed from production.
 
 ## Proposals
 
-Keep future plans and decision history in proposals, outside the SRS.
-Review changes with product, engineering, and QA, then archive released
-and rejected proposals with the rationale for each decision.
+Keep plans and decision history in proposals, outside the living specification.
+Submit draft proposals for review by product, engineering, and QA. A
+Definition of Ready SHOULD check that the work is small enough to implement
+and its acceptance criteria are unambiguous and testable.
 
-Merged proposals are immutable. To replace a decision, write a new proposal
-that explicitly supersedes the original and links to it by ID.
+Archive rejected proposals with the reasons for rejection. Archive accepted
+proposals with their rationale at release. Merged proposals MUST NOT be
+edited or deleted. To revisit a decision, write a new proposal that
+supersedes the original and references it by ID.
