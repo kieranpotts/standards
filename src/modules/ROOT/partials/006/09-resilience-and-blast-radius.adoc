@@ -3,62 +3,156 @@
 
 // 📝 DRAFT
 
-xref:020.adoc[TS-20] covers the call-level resilience patterns — timeouts, retries, circuit breakers, rate limiting — that protect one service from one failing dependency. This section covers the system-level counterparts: patterns that limit how far a failure spreads once it occurs, and how a system detects that a component needs to be taken out of rotation in the first place.
+xref:020.adoc[TS-20] covers the call-level resilience patterns — timeouts,
+retries, circuit breakers, rate limiting — that protect one service from one
+failing dependency. This section covers the system-level counterparts: patterns
+that limit how far a failure spreads once it occurs, and how a system detects
+that a component needs to be taken out of rotation in the first place.
 
 == Bulkheads
 
-A bulkhead partitions a shared resource — a connection pool, a thread pool, a compute cluster — so that exhaustion in one partition cannot exhaust the resource for every partition. Named for a ship's watertight compartments: a hull breach floods one compartment, not the whole ship. The most common application is per-dependency resource isolation: a service that calls three downstream dependencies from a single shared connection pool can have that entire pool consumed by one slow dependency, starving calls to the other two that are perfectly healthy. Giving each dependency its own pool, sized to that dependency's expected load, MUST be considered wherever one slow dependency SHOULD NOT be allowed to degrade calls to unrelated dependencies.
+A bulkhead partitions a shared resource — a connection pool, a thread pool, a
+compute cluster — so that exhaustion in one partition cannot exhaust the
+resource for every partition. Named for a ship's watertight compartments: a hull
+breach floods one compartment, not the whole ship. The most common application
+is per-dependency resource isolation: a service that calls three downstream
+dependencies from a single shared connection pool can have that entire pool
+consumed by one slow dependency, starving calls to the other two that are
+perfectly healthy. Giving each dependency its own pool, sized to that
+dependency's expected load, MUST be considered wherever one slow dependency
+SHOULD NOT be allowed to degrade calls to unrelated dependencies.
 
 == Backpressure
 
-Backpressure is a signal from a consumer to its producer that it cannot keep up with the current rate of work, so the producer SHOULD slow down rather than keep sending at full rate and forcing the consumer to buffer unboundedly, drop work silently, or fall over. A queue with no bound on its depth is not a safety mechanism — it converts an overload problem into a memory-exhaustion problem and delays the point at which anyone notices.
+Backpressure is a signal from a consumer to its producer that it cannot keep up
+with the current rate of work, so the producer SHOULD slow down rather than keep
+sending at full rate and forcing the consumer to buffer unboundedly, drop work
+silently, or fall over. A queue with no bound on its depth is not a safety
+mechanism — it converts an overload problem into a memory-exhaustion problem and
+delays the point at which anyone notices.
 
-Systems SHOULD apply backpressure explicitly: bounded queues that reject or shed load once full, rather than growing without limit; consumers that pull work at their own sustainable rate rather than having it pushed at them irrespective of their current load; and rate limits on producers, informed by the consumer's actual observed capacity rather than a value chosen once and never revisited.
+Systems SHOULD apply backpressure explicitly: bounded queues that reject or shed
+load once full, rather than growing without limit; consumers that pull work at
+their own sustainable rate rather than having it pushed at them irrespective of
+their current load; and rate limits on producers, informed by the consumer's
+actual observed capacity rather than a value chosen once and never revisited.
 
 [#cascading-failures]
 == Cascading failures and retry amplification
 
-Large outages are rarely caused by one broken component. They are more often a chain: one capacity limit is reached, the resulting errors trigger retries, the retries push the next component past its own limit, and a localized fault becomes a system-wide incident. Each link in the chain is usually a sensible mechanism that was never tested in combination with the others.
+Large outages are rarely caused by one broken component. They are more often a
+chain: one capacity limit is reached, the resulting errors trigger retries, the
+retries push the next component past its own limit, and a localized fault
+becomes a system-wide incident. Each link in the chain is usually a sensible
+mechanism that was never tested in combination with the others.
 
-Retries are the most common amplifier. When a dependency slows down, every caller retries, so the load on the dependency rises at the moment it has the least capacity to absorb it. In a deep call chain with retries at each layer, a modest increase in failures can produce an order-of-magnitude increase in traffic. Retries MUST therefore be bounded, backed off with jitter, limited by a retry budget, and applied at one layer only, as described in xref:020.adoc[TS-20].
+Retries are the most common amplifier. When a dependency slows down, every
+caller retries, so the load on the dependency rises at the moment it has the
+least capacity to absorb it. In a deep call chain with retries at each layer, a
+modest increase in failures can produce an order-of-magnitude increase in
+traffic. Retries MUST therefore be bounded, backed off with jitter, limited by a
+retry budget, and applied at one layer only, as described in
+xref:020.adoc[TS-20].
 
 Systems SHOULD also be designed to fail fast and shed load.
 
-- *Load shedding.* A service that is at capacity SHOULD reject excess requests immediately, prioritizing the most important traffic, rather than queueing everything until all requests time out. Serving some requests well is better than serving every request badly.
+- *Load shedding.* A service that is at capacity SHOULD reject excess requests
+  immediately, prioritizing the most important traffic, rather than queueing
+  everything until all requests time out. Serving some requests well is better
+  than serving every request badly.
 
-- *Deadlines.* Propagate the caller's remaining deadline down the call chain, so that downstream services stop working on requests whose callers have already given up.
+- *Deadlines.* Propagate the caller's remaining deadline down the call chain, so
+  that downstream services stop working on requests whose callers have already
+  given up.
 
-- *Circuit breakers.* Stop sending traffic to a dependency that is clearly failing, so it has room to recover. A half-open breaker SHOULD admit only a small probe volume, not the full backlog.
+- *Circuit breakers.* Stop sending traffic to a dependency that is clearly
+  failing, so it has room to recover. A half-open breaker SHOULD admit only a
+  small probe volume, not the full backlog.
 
-- *Gradual recovery.* After an outage, restore traffic in stages. A recovering service that is hit by all of its callers at once, plus their retries and queued backlogs, can fail again.
+- *Gradual recovery.* After an outage, restore traffic in stages. A recovering
+  service that is hit by all of its callers at once, plus their retries and
+  queued backlogs, can fail again.
 
 == Capacity limits across the whole request path
 
-Capacity planning MUST account for every component on the request path, not only the application instances. Proxies, sidecars, load balancers, connection pools, API gateways, and token or authentication services all have limits on concurrent connections, flows, or requests per second. The effective capacity of a service is set by the lowest limit on the path.
+Capacity planning MUST account for every component on the request path, not only
+the application instances. Proxies, sidecars, load balancers, connection pools,
+API gateways, and token or authentication services all have limits on concurrent
+connections, flows, or requests per second. The effective capacity of a service
+is set by the lowest limit on the path.
 
-Autoscaling policies MUST be designed against these limits. A policy that scales on CPU or memory alone will not respond when the bottleneck is a sidecar's concurrency limit or a load balancer's flow limit, because the metrics it watches never move. Scale on the signals that reflect the real constraint, such as concurrency, queue depth, or latency, and set maximum replica counts with the capacity of downstream components in mind. Adding replicas does not help if it simply moves the saturation point to the next component.
+Autoscaling policies MUST be designed against these limits. A policy that scales
+on CPU or memory alone will not respond when the bottleneck is a sidecar's
+concurrency limit or a load balancer's flow limit, because the metrics it
+watches never move. Scale on the signals that reflect the real constraint, such
+as concurrency, queue depth, or latency, and set maximum replica counts with the
+capacity of downstream components in mind. Adding replicas does not help if it
+simply moves the saturation point to the next component.
 
-Failover plans MUST be sized for the failure. When traffic shifts from a failed zone or region to the remaining ones, the survivors absorb the extra load, plus any retries. Failover capacity SHOULD be tested, with the same chaos-engineering discipline described <<exercising-resilience-under-real-conditions,below>>, rather than assumed.
+Failover plans MUST be sized for the failure. When traffic shifts from a failed
+zone or region to the remaining ones, the survivors absorb the extra load, plus
+any retries. Failover capacity SHOULD be tested, with the same chaos-engineering
+discipline described <<exercising-resilience-under-real-conditions,below>>,
+rather than assumed.
 
 == Health checks and readiness
 
-A component's continued participation in a system depends on other components being able to detect, quickly and reliably, that it has become unhealthy. Two distinct checks are RECOMMENDED, because they answer different questions and drive different actions.
+A component's continued participation in a system depends on other components
+being able to detect, quickly and reliably, that it has become unhealthy. Two
+distinct checks are RECOMMENDED, because they answer different questions and
+drive different actions.
 
-- *Liveness.* Is the process still running and able to make progress at all? A failed liveness check SHOULD trigger a restart of the instance — the process is assumed to be in a state it cannot recover from on its own.
+- *Liveness.* Is the process still running and able to make progress at all? A
+  failed liveness check SHOULD trigger a restart of the instance — the process
+  is assumed to be in a state it cannot recover from on its own.
 
-- *Readiness.* Is the instance currently able to serve traffic correctly? An instance can be alive but not ready — still starting up, warming a cache, or temporarily overloaded. A failed readiness check SHOULD remove the instance from load-balancing rotation without restarting it, since the underlying process may recover on its own once the transient condition passes.
+- *Readiness.* Is the instance currently able to serve traffic correctly? An
+  instance can be alive but not ready — still starting up, warming a cache, or
+  temporarily overloaded. A failed readiness check SHOULD remove the instance
+  from load-balancing rotation without restarting it, since the underlying
+  process may recover on its own once the transient condition passes.
 
-Conflating the two — for example, restarting an instance because it is temporarily overloaded — turns a transient, self-recovering condition into an unnecessary restart, which discards any in-flight work and adds cold-start latency exactly when the system can least afford it.
+Conflating the two — for example, restarting an instance because it is
+temporarily overloaded — turns a transient, self-recovering condition into an
+unnecessary restart, which discards any in-flight work and adds cold-start
+latency exactly when the system can least afford it.
 
 == Blast radius and failure domains
 
-A *failure domain* is the scope within which a single failure is contained — a process, a service, an availability zone, a region. System design SHOULD deliberately choose failure-domain boundaries so that the failure of one component degrades the smallest reasonable portion of the system, rather than cascading across it.
+A *failure domain* is the scope within which a single failure is contained — a
+process, a service, an availability zone, a region. System design SHOULD
+deliberately choose failure-domain boundaries so that the failure of one
+component degrades the smallest reasonable portion of the system, rather than
+cascading across it.
 
-Service boundaries, chosen for the domain-modeling reasons described in xref:005.adoc[TS-5], have a second, independent benefit as failure-domain boundaries: because a microservice is independently deployable and runs in its own process, it can also be given its own runtime stack without that choice affecting any other service. This makes service boundaries a practical place to trial a new language, framework, or runtime under real production traffic — the blast radius of that experiment is contained to the one service, rather than the whole system, so a bad outcome is a contained, reversible decision rather than a system-wide one.
+Service boundaries, chosen for the domain-modeling reasons described in
+xref:005.adoc[TS-5], have a second, independent benefit as failure-domain
+boundaries: because a microservice is independently deployable and runs in its
+own process, it can also be given its own runtime stack without that choice
+affecting any other service. This makes service boundaries a practical place to
+trial a new language, framework, or runtime under real production traffic — the
+blast radius of that experiment is contained to the one service, rather than the
+whole system, so a bad outcome is a contained, reversible decision rather than a
+system-wide one.
 
-Multi-region and multi-availability-zone deployment extends the same principle to infrastructure failure: distributing instances of a service across independent physical failure domains means the loss of one zone or region degrades capacity rather than causing a total outage. The trade-off is the same latency-versus-consistency cost described in <<consistency-and-availability,Consistency and availability>> — keeping state consistent across regions adds cross-region coordination latency to every write that needs it.
+Multi-region and multi-availability-zone deployment extends the same principle
+to infrastructure failure: distributing instances of a service across
+independent physical failure domains means the loss of one zone or region
+degrades capacity rather than causing a total outage. The trade-off is the same
+latency-versus-consistency cost described in
+<<consistency-and-availability,Consistency and availability>> — keeping state
+consistent across regions adds cross-region coordination latency to every write
+that needs it.
 
 [#exercising-resilience-under-real-conditions]
 == Exercising resilience under real conditions
 
-Resilience mechanisms that have never been triggered outside a design document are unproven. Chaos engineering — deliberately injecting failure into a system (killing an instance, adding latency, partitioning a network link) to verify it degrades the way it is designed to — turns an assumption into a tested fact. It SHOULD be practiced regularly, not only after an incident reveals a gap, and it pairs directly with the game-day practice described in xref:057.adoc[TS-57]: a game day exercises whether operators can *diagnose* an injected failure using the available dashboards. Chaos engineering exercises whether the *system* recovers from it without operator intervention at all.
+Resilience mechanisms that have never been triggered outside a design document
+are unproven. Chaos engineering — deliberately injecting failure into a system
+(killing an instance, adding latency, partitioning a network link) to verify it
+degrades the way it is designed to — turns an assumption into a tested fact. It
+SHOULD be practiced regularly, not only after an incident reveals a gap, and it
+pairs directly with the game-day practice described in xref:057.adoc[TS-57]: a
+game day exercises whether operators can *diagnose* an injected failure using
+the available dashboards. Chaos engineering exercises whether the *system*
+recovers from it without operator intervention at all.
