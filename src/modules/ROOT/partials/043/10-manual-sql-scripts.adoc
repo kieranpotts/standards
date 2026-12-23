@@ -2,13 +2,20 @@
 
 // 📝 DRAFT
 
-Some SQL is written by hand and executed by hand against a live database — for example, a one-off data fix, or a script run by an operator during an incident. Because a person writes the inputs and runs the script, there is no application code or test suite between the author and production. A "belt and braces" approach is REQUIRED, to reduce the scope for human error.
+Some SQL is written by hand and executed by hand against a live database — for
+example, a one-off data fix, or a script run by an operator during an incident.
+Because a person writes the inputs and runs the script, there is no application
+code or test suite between the author and production. A "belt and braces"
+approach is REQUIRED, to reduce the scope for human error.
 
 == Rollback scripts
 
-Every script that changes data MUST be accompanied by a rollback script that reverses it. A rollback script is REQUIRED for migrations, and SHOULD be provided for all other scripts.
+Every script that changes data MUST be accompanied by a rollback script that
+reverses it. A rollback script is REQUIRED for migrations, and SHOULD be
+provided for all other scripts.
 
-Where there are multiple script files, their names MUST make the order of execution obvious, eg. by using a numeric prefix.
+Where there are multiple script files, their names MUST make the order of
+execution obvious, eg. by using a numeric prefix.
 
 [source,sql]
 ----
@@ -36,11 +43,17 @@ LIMIT 1;
 
 == Limiting the blast radius
 
-Every `UPDATE` and `DELETE` statement MUST include a `LIMIT` clause, even when selecting by primary key. The limit asserts the author's expectation of how many rows will change, so that a mistake affects a bounded number of rows. Where an update by primary key is intended to modify a single record, append `LIMIT 1`.
+Every `UPDATE` and `DELETE` statement MUST include a `LIMIT` clause, even when
+selecting by primary key. The limit asserts the author's expectation of how many
+rows will change, so that a mistake affects a bounded number of rows. Where an
+update by primary key is intended to modify a single record, append `LIMIT 1`.
 
-Every `UPDATE` and `DELETE` statement MUST filter on at least two conditions — for example, a primary key and a name or owner identifier — so that an incorrect identifier does not silently modify the wrong row.
+Every `UPDATE` and `DELETE` statement MUST filter on at least two conditions —
+for example, a primary key and a name or owner identifier — so that an incorrect
+identifier does not silently modify the wrong row.
 
-Where the number of affected rows is not known in advance, run a `SELECT` first and use its result to set the limit.
+Where the number of affected rows is not known in advance, run a `SELECT` first
+and use its result to set the limit.
 
 [source,sql]
 ----
@@ -54,12 +67,20 @@ SET @expected_rows = (
 
 == Validating inputs and results
 
-Inputs MUST be validated with a `SELECT` before they are used in a statement that changes data. For example, if a script takes a `job_id`, it SHOULD also require the `company_id`, and verify that the pair matches exactly the one row that is to be changed before it continues.
+Inputs MUST be validated with a `SELECT` before they are used in a statement
+that changes data. For example, if a script takes a `job_id`, it SHOULD also
+require the `company_id`, and verify that the pair matches exactly the one row
+that is to be changed before it continues.
 
-Look up primary and foreign keys through human-readable fields where possible, as it is much clearer what is being targeted.
+Look up primary and foreign keys through human-readable fields where possible,
+as it is much clearer what is being targeted.
 
-Primary and foreign key values MUST NOT be assumed to be the same across environments. A record that the application depends on may have a different identifier in QA than it has in production. Scripts MUST NOT hard-code identifiers that are specific to one environment.
+Primary and foreign key values MUST NOT be assumed to be the same across
+environments. A record that the application depends on may have a different
+identifier in QA than it has in production. Scripts MUST NOT hard-code
+identifiers that are specific to one environment.
 
-After a script has run, a `SELECT` SHOULD be used to confirm that the intended records, and only those records, were changed.
+After a script has run, a `SELECT` SHOULD be used to confirm that the intended
+records, and only those records, were changed.
 
 Queries SHOULD filter on indexed columns.
