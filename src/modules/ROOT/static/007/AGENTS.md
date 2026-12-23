@@ -1,133 +1,269 @@
 # TS-7: Code Design
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-7 for AI agents.
 
 Apply when designing, refactoring or reviewing code, dependencies and
-concurrency. Consult the full standard for details, examples, and exceptions.
-The full standard takes precedence over this summary.
+concurrency. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not invent caller guarantees, performance bottlenecks or thread-safety
-assumptions. Flag unclear contracts for clarification.
+You MUST NOT invent caller guarantees, performance bottlenecks or thread-safety
+assumptions. You SHOULD flag unclear contracts for clarification.
 
 Source: https://kieranpotts.com/standards/007
 -->
 
-Use code design to make software understandable and cheap to change. Give
-higher-level design decisions proportionate attention.
+Code design makes software understandable and cheap to change.
+
+Higher-level design decisions SHOULD receive proportionate attention.
 
 ## Beware the bike-shed effect
 
-Agree conventions, codify them in style guides and linters and move on. Leave
-touched code a little better through small, related changes. Prepare the code
-first, keeping behavior-preserving refactoring separately reviewable and
-reversible from behavior changes. Avoid sunk-cost reasoning.
+The bike-shed effect is the tendency to spend disproportionate time on trivial
+design details.
 
-Teams MUST own technical decisions and planning and maintain quality for
-sustained speed. Include enabling refactoring, testing, design and prototypes in
-feature work. Frame larger technical investments in business value or risk.
+Teams SHOULD agree conventions, codify them in style guides and linters, and
+move on.
+
+Developers SHOULD leave touched code a little better, through small, related
+changes.
+
+Developers SHOULD prepare the code first, keeping behavior-preserving
+refactoring separately reviewable and reversible from behavior changes.
+
+Teams SHOULD NOT let sunk-cost reasoning drive decisions.
+
+Teams MUST own technical decisions and planning.
+
+Teams MUST maintain quality for sustained speed.
+
+Feature work SHOULD include enabling refactoring, testing, design, and
+prototypes.
+
+Larger technical investments SHOULD be framed in terms of business value or
+risk.
 
 ## Abstraction
 
-Favor deep modules that hide substantial complexity behind small, precise
-interfaces. Avoid leaks and premature abstraction. Extract common knowledge once
-the interface looks stable. Evolve compatibly or introduce a new version
-alongside the old for gradual migration. Maintain a consistent abstraction level
-within each architectural layer.
+Designers SHOULD favor deep modules, which hide substantial complexity behind
+small, precise interfaces.
+
+Interfaces SHOULD NOT leak implementation details.
+
+Abstractions SHOULD NOT be introduced prematurely.
+
+Common knowledge SHOULD be extracted once the interface looks stable.
+
+Interfaces SHOULD evolve compatibly.
+
+Where that is impossible, a new version SHOULD be introduced alongside the old
+for gradual migration.
+
+Each architectural layer SHOULD maintain a consistent abstraction level.
 
 ## Decomposition
 
-Keep related logic together. Extract where doing so removes complexity, judging
-function length by comprehensibility and cohesion. Allow standalone modules for
-otherwise homeless behavior. Duplicate superficially similar code until shared
-knowledge is clear. A third occurrence is a useful consolidation signal. Measure
-before optimizing. Use a small, consistent vocabulary of patterns.
+Related logic SHOULD be kept together.
+
+Code SHOULD be extracted where doing so removes complexity.
+
+Function length SHOULD be judged by comprehensibility and cohesion.
+
+Standalone modules MAY hold behavior that otherwise has no home.
+
+Superficially similar code SHOULD be duplicated until the shared knowledge is
+clear. A third occurrence is a useful signal to consolidate.
+
+Developers SHOULD measure before optimizing.
+
+Developers SHOULD use a small, consistent vocabulary of patterns.
 
 ## The rule of representation
 
-Look for opportunities to move complexity from algorithms into data structures.
+Developers SHOULD look for opportunities to move complexity from algorithms
+into data structures.
+
 A better representation can eliminate branches and make the remaining logic
 obvious.
 
 ## Expressiveness
 
-Write a clear narrative. Name abstractions by caller intent, using familiar
-domain vocabulary consistently. Names SHOULD stand alone. Avoid type and scope
-prefixes. Include units where types cannot. Choose straightforward idioms,
-positive conditions and direct returns. Prefer explicit behavior over hidden
-framework conventions and select paradigms for clarity.
+Code SHOULD read as a clear narrative.
+
+Abstractions SHOULD be named by caller intent, using familiar domain
+vocabulary consistently.
+
+Names SHOULD stand alone.
+
+Names SHOULD NOT carry type or scope prefixes.
+
+Names SHOULD include units where the type does not convey them.
+
+Code SHOULD use straightforward idioms, positive conditions, and direct
+returns.
+
+Explicit behavior SHOULD be preferred over hidden framework conventions.
+
+Paradigms SHOULD be selected for clarity.
 
 ## Dependency management
 
-Weigh maintenance, security, build overhead and control against reuse. Inspect
-dependency source. Avoid both reflexive adoption and unnecessary reinvention.
-Inject dependencies through abstractions owned by high-level policy. Supply
-configuration such as thresholds, timeouts and feature flags from high in the
-call stack.
+Teams SHOULD weigh maintenance, security, build overhead, and control against
+the benefits of reuse.
 
-Apply minor and patch upgrades promptly when touching components, avoiding
-customer-visible changes and delivery delays. Raise majors immediately for team
-discussion. Upgrade before support expires. Exceptions MUST be raised if that
-proves impossible. Use separate tickets and branches for independently
-reversible updates and automate detection and application.
+Teams SHOULD inspect a dependency's source.
+
+Teams SHOULD NOT adopt dependencies reflexively, nor reinvent them
+unnecessarily.
+
+Dependencies SHOULD be injected through abstractions owned by high-level
+policy.
+
+Configuration, such as thresholds, timeouts.
+
+Feature flags, SHOULD be supplied from high in the call stack.
+
+Minor and patch upgrades SHOULD be applied promptly when touching components,
+without causing customer-visible changes or delivery delays.
+
+Major upgrades SHOULD be raised immediately for team discussion.
+
+Teams SHOULD upgrade before support expires.
+
+If upgrading before support expires proves impossible, an exception MUST be
+raised.
+
+Independently reversible updates SHOULD use separate tickets and branches.
+
+Teams SHOULD automate detection and application of updates.
 
 ## Comments
 
-Preserve non-obvious intent, constraints, trade-offs and reasons for awkward
-designs. Use comments to think through designs. Keep them adjacent, unique and
-current. Remove redundancy. Review stale comments as defects in the change that
-invalidates them.
+Comments SHOULD preserve non-obvious intent, constraints, trade-offs, and the
+reasons for awkward designs.
 
-Keep operational instructions out of line. Use native API documentation for
-contracts, caller obligations and guarantees. Mark incomplete work and debt
-consistently using language comment syntax. The recommended TODO format requires
-a brief description such as `TODO: Handle empty exports` with an optional issue
-URL on the next line.
+Developers MAY use comments to think through designs.
+
+Comments SHOULD be adjacent to the code they describe, unique, and current.
+
+Redundant comments SHOULD be removed.
+
+A stale comment SHOULD be reviewed as a defect in the change that invalidates
+it.
+
+Operational instructions SHOULD NOT be kept inline in code.
+
+Contracts, caller obligations.
+
+Guarantees SHOULD use the language's native API documentation.
+
+Incomplete work and technical debt SHOULD be marked consistently, using the
+language's comment syntax.
+
+The recommended TODO format is a brief description, such as `TODO: Handle empty
+exports`, with an optional issue URL on the next line.
 
 ## Error handling
 
-Design away special cases. Handle expected failures explicitly. Normalize
-reasonable variations at external boundaries, validate internal assumptions
-strictly and produce predictable responses. User-facing layers SHOULD catch and
-translate failures without throwing exceptions or revealing internals. Preserve
-usable functionality. Minimize exception types and centralize handlers where
-recovery is identical.
+Designs SHOULD eliminate special cases.
+
+Expected failures SHOULD be handled explicitly.
+
+Reasonable variations SHOULD be normalized at external boundaries.
+
+Internal assumptions SHOULD be validated strictly.
+
+Responses SHOULD be predictable.
+
+User-facing layers SHOULD catch and translate failures.
+
+User-facing layers SHOULD NOT throw exceptions or reveal internals to users.
+
+Usable functionality SHOULD be preserved after a failure.
+
+Exception types SHOULD be minimized, and handlers centralized where recovery is
+identical.
 
 ## Code structure
 
-Place public entry points first and private helpers below. Group related
-functions and fields. Aim at 80–120 characters per line, indent continuations
-consistently and avoid aligning columns by hand. Automate consistent formatting.
-Treat size guidelines as heuristics.
+Public entry points SHOULD come first in a file, with private helpers below.
+
+Related functions and fields SHOULD be grouped.
+
+Lines SHOULD be 80–120 characters long.
+
+Continuation lines SHOULD be indented consistently.
+
+Developers SHOULD NOT align columns by hand.
+
+Formatting SHOULD be automated.
+
+Size guidelines are heuristics.
 
 ## Object-oriented design
 
-Keep one reason to change per class or method. Support extension, depend on
-abstractions and give each client only the interface it uses. Subtypes and
-wrappers MUST accept all valid base inputs and meet all base guarantees. Prefer
-composition, shallow hierarchies where justified and polymorphism for varying
-behavior.
+Each class or method SHOULD have one reason to change.
 
-Limit method interactions to self, fields, arguments and directly created
-objects. Keep decisions with the object owning the state. Distinguish
-behavior-rich objects from plain data structures. Prefer immutable value
-objects, dedicated collection classes and named boundary checks. Default to
-instance methods and reserve static utilities for context-free operations.
+Designs SHOULD support extension, depend on abstractions, and give each client
+only the interface that it uses.
+
+Subtypes and wrappers MUST accept all valid base inputs and meet all base
+guarantees.
+
+Composition SHOULD be preferred over inheritance.
+
+Hierarchies SHOULD be shallow, and used where justified.
+
+Polymorphism SHOULD handle varying behavior.
+
+A method's interactions SHOULD be limited to itself, its fields, its
+arguments, and objects that it creates directly.
+
+Decisions SHOULD stay with the object that owns the state.
+
+Behavior-rich objects SHOULD be distinguished from plain data structures.
+
+Teams SHOULD prefer immutable value objects, dedicated collection classes, and
+named boundary checks.
+
+Instance methods SHOULD be the default.
+
+Static utilities SHOULD be reserved for context-free operations.
 
 ## Concurrency
 
-Separate concurrency from single-threaded business logic. Prefer immutable or
-isolated data. Shared mutable state MUST be synchronized. Keep fields private
-and lock only the minimal atomic section. Classes exposed to concurrent writers
-or simultaneous reads and writes MUST be thread-safe. For unknown library use,
-offer both variants, using synchronized wrappers where helpful.
+Concurrency code SHOULD be separated from single-threaded business logic.
 
-Test business logic deterministically. Repeat concurrent tests under stress with
-thread sanitizers or analysis tools where available.
+Teams SHOULD prefer immutable or isolated data.
+
+Shared mutable state MUST be synchronized.
+
+Fields SHOULD be private.
+
+Locks SHOULD cover only the minimal atomic section.
+
+Classes exposed to concurrent writers, or to simultaneous reads and writes,
+MUST be thread-safe.
+
+For library use that is unknown, a library SHOULD offer both thread-safe and
+unsynchronized variants, using synchronized wrappers where helpful.
+
+Business logic SHOULD be tested deterministically.
+
+Concurrent tests SHOULD be repeated under stress, with thread sanitizers or
+analysis tools where available.
 
 ## Mental models
 
-For tools used daily, understand one layer below the usual interface. Study
-source, primitives, composition rules, invariants and limitations. Predict
-behavior from this model and investigate discrepancies as potential defects or
-gaps in understanding.
+For tools used daily, developers SHOULD understand one layer below the usual
+interface.
+
+That means studying the source, primitives, composition rules, invariants, and
+limitations.
+
+Developers SHOULD predict behavior from this model.
+
+Developers SHOULD investigate discrepancies as potential defects or gaps in
+understanding.

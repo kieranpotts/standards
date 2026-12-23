@@ -1,91 +1,134 @@
 # TS-29: JSON Schema
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-29 for AI agents.
 
 Apply when defining, composing, validating, publishing, or versioning JSON data
-contracts. Consult the full standard for details, examples, and exceptions. The
-full standard takes precedence over this summary.
+contracts. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not invent accepted values, schema identifiers, or validator behavior. Flag
-uncertain compatibility and enforcement requirements for clarification.
+You MUST NOT invent accepted values, schema identifiers, or validator behavior.
+You SHOULD flag uncertain compatibility and enforcement requirements for
+clarification.
 
 Source: https://kieranpotts.com/standards/029
 -->
 
-JSON Schema describes and constrains JSON instances. Distinguish the language
-draft from the version of the data model.
+JSON Schema is a vocabulary for describing and constraining JSON instances.
+
+Teams SHOULD distinguish the language draft from the version of the data model.
 
 ## Content type
 
-Prefer `application/schema+json` over HTTP.
+Schemas SHOULD be served as `application/schema+json` over HTTP.
 
 ## Versions
 
-Prefer Draft 2020-12 for new projects.
+Draft 2020-12 is RECOMMENDED for new projects.
 
 ## Validation keywords
 
-Prefer dedicated keywords over patterns. Declare types, fixed values with
-`const`, and choices with `enum`. Bound string lengths, numeric ranges and
-multiples, property counts, and array sizes. Specify required properties and
-uniqueness explicitly.
+Dedicated keywords SHOULD be preferred over patterns.
+
+Schemas SHOULD declare types, fixed values with `const`, and choices with
+`enum`.
+
+Schemas SHOULD bound string lengths, numeric ranges and multiples, property
+counts, and array sizes.
+
+Schemas SHOULD specify required properties and uniqueness explicitly.
 
 ## Applicator keywords
 
-Compose subschemas with `allOf`, `anyOf`, `oneOf` for exclusive alternatives,
-and `not`. Apply schemas to named, pattern-matched, or additional properties.
-Use `prefixItems` for positional arrays, `items` for remaining elements, and
-`contains` to require matches.
+Subschemas SHOULD be composed with `allOf`, `anyOf`, `oneOf` for exclusive
+alternatives, and `not`.
+
+Schemas SHOULD apply to named, pattern-matched, or additional properties.
+
+`prefixItems` SHOULD be used for positional arrays, `items` for the remaining
+elements, and `contains` to require matches.
 
 ## Schema identification
 
-Every document root MUST declare `$schema`. Externally referenced schemas also
-require a root `$id`. Omit IDs on inline-only schemas. Use `$comment` for
-author notes, `$defs` for local reuse, and `$anchor` for stable named
-references. Avoid dynamic references for ordinary reuse. Custom metaschemas are
-discouraged and MUST declare root `$vocabulary` with required or optional
-flags.
+Every document root MUST declare `$schema`.
+
+Externally referenced schemas MUST also declare a root `$id`.
+
+Inline-only schemas SHOULD omit IDs.
+
+`$comment` SHOULD be used for author notes, `$defs` for local reuse, and
+`$anchor` for stable named references.
+
+Dynamic references SHOULD NOT be used for ordinary reuse.
+
+Custom metaschemas are NOT RECOMMENDED.
+
+A custom metaschema MUST declare a root `$vocabulary`, with required or
+optional flags.
 
 ## Unevaluated keywords
 
-For composed schemas, prefer closing objects with
-`unevaluatedProperties: false` to account for properties evaluated through
-other subschemas. Use `unevaluatedItems` similarly for arrays.
+For composed schemas, closing objects with `unevaluatedProperties: false` is
+RECOMMENDED, because it accounts for properties evaluated through other
+subschemas.
+
+`unevaluatedItems` SHOULD be used similarly for arrays.
 
 ## Conditional validation
 
-Use `if` to select `then` or `else`. Either branch MAY be omitted. Prefer
-`dependentRequired` for accompanying properties and `dependentSchemas` for
-whole-object rules triggered by presence.
+`if` SHOULD select `then` or `else`.
+
+Either branch MAY be omitted.
+
+`dependentRequired` is RECOMMENDED for accompanying properties.
+
+`dependentSchemas` is RECOMMENDED for whole-object rules triggered by
+presence.
 
 ## Annotations
 
-Publish titles, descriptions, examples, and applicable defaults. Defaults do
-not insert data. Signal retirement with `deprecated` and directional use with
+Schemas SHOULD publish titles, descriptions, examples, and applicable defaults.
+
+Defaults do not insert data.
+
+Schemas SHOULD signal retirement with `deprecated`, and directional use with
 `readOnly` or `writeOnly`.
 
 ## Format
 
-Document whether formats are enforced. Draft 2020-12 treats them as annotations
-by default. For portable enforcement, declare Format Assertion in a custom
-metaschema or validate independently.
+Schemas SHOULD document whether formats are enforced.
+
+Draft 2020-12 treats formats as annotations by default.
+
+For portable enforcement, teams SHOULD declare Format Assertion in a custom
+metaschema, or validate independently.
 
 ## Content keywords
 
-Describe encoded strings with `contentEncoding`, `contentMediaType`, and
-`contentSchema`. Treat them as annotations.
+Encoded strings SHOULD be described with `contentEncoding`, `contentMediaType`,
+and `contentSchema`.
+
+These keywords are annotations.
 
 ## Cross-references
 
-Prefer one snake_case file per entity with suffix .schema.json. Use `$ref` to
-share structures and resolve external references at build time for consumers.
+One snake_case file per entity, with the suffix `.schema.json`, is
+RECOMMENDED.
+
+`$ref` SHOULD be used to share structures.
+
+External references SHOULD be resolved at build time for consumers.
 
 ## JSON Hyper-Schema
 
-Use a small consistent set of registered link relations, including self where
-relevant. Provide enough links for navigation, simple URI templates, required
-variables, template pointers, target schemas and hints, and readable titles.
+Hyper-Schema SHOULD use a small, consistent set of registered link relations,
+including `self` where relevant.
+
+Schemas SHOULD provide enough links for navigation, simple URI templates,
+required variables, template pointers, target schemas and hints, and readable
+titles.
 
 ## OpenAPI
 
@@ -93,46 +136,81 @@ OpenAPI adds HTTP-specific concepts for describing resource APIs.
 
 ## JSON-LD (JSON for Linked Data)
 
-Use `@context` and `@type` to link entities to shared vocabulary. Reuse
-Schema.org where suitable.
+`@context` and `@type` SHOULD be used to link entities to shared vocabulary.
+
+Schema.org SHOULD be reused where suitable.
 
 ## JSON Pointer
 
-Prefer slash-separated paths with zero-based array indexes. Empty string
-identifies the document. Escape tilde as `~0` and slash as `~1`. Avoid special
-characters in names. Prefer JSON Patch for partial updates using add, remove,
-replace, move, copy, and test.
+Slash-separated paths with zero-based array indexes are RECOMMENDED.
+
+The empty string identifies the whole document.
+
+A tilde MUST be escaped as `~0` and a slash as `~1`.
+
+Names SHOULD NOT contain special characters.
+
+JSON Patch is RECOMMENDED for partial updates, using add, remove, replace,
+move, copy, and test operations.
 
 ## JSON Type Definition (JTD)
 
-Prefer JSON Schema generally. Migrate only when constraints fit JTD without
-loss. Choose exactly one form per schema from empty, type, enum, elements,
-properties/optionalProperties, values, discriminator, or ref. Objects default
-closed. Allow nullable and metadata. References MUST target root definitions in
-the same document.
+JSON Schema is RECOMMENDED in general.
+
+Teams SHOULD migrate to JTD only when their constraints fit JTD without loss.
+
+Each JTD schema MUST use exactly one form, from empty, type, enum, elements,
+properties and optionalProperties, values, discriminator, or ref.
+
+JTD objects default to closed.
+
+Schemas MAY allow nullable and metadata.
+
+References MUST target root definitions in the same document.
 
 ## Schema versioning
 
-Version durable models explicitly. Change in place only when every previously
-valid instance remains valid. Publish breaking changes under new IDs and carry
-the version in data.
+Durable models SHOULD be versioned explicitly.
+
+A schema SHOULD change in place only when every previously valid instance
+remains valid.
+
+Breaking changes SHOULD be published under new IDs.
+
+The version SHOULD be carried in the data.
 
 ## Best practices
 
-Centralize shared types. Validate schemas against metaschemas and test
-representative instances in CI. Use consistent names, plural homogeneous
-arrays, singular names otherwise, shallow linked models, and companion
-documentation.
+Shared types SHOULD be centralized.
+
+CI SHOULD validate schemas against their metaschemas, and test representative
+instances.
+
+Names SHOULD be consistent.
+
+Homogeneous arrays SHOULD have plural names, and other properties singular
+names.
+
+Models SHOULD be shallow and linked, with companion documentation.
 
 ## Modeling patterns
 
-Use strings for money, structured phone numbers unless display-only, and
-vendor-prefixed custom formats. Share error and envelope schemas with stable
-error codes, messages, and appropriate details.
+Money SHOULD use strings.
+
+Phone numbers SHOULD be structured, unless they are display-only.
+
+Custom formats SHOULD be vendor-prefixed.
+
+Error and envelope schemas SHOULD be shared, with stable error codes,
+messages, and appropriate details.
 
 ## Useful links
 
-Consider Hyperjump for validation and SchemaStore for configuration schemas.
-Prefer established validators such as Ajv, Python jsonschema, and Go's
-santhosh-tekuri/jsonschema. Avoid substituting Joi or Zod where portability
-matters.
+Hyperjump MAY be considered for validation, and SchemaStore for configuration
+schemas.
+
+Established validators, such as Ajv, Python jsonschema.
+
+Go's santhosh-tekuri/jsonschema, are RECOMMENDED.
+
+Joi or Zod SHOULD NOT be substituted where portability matters.

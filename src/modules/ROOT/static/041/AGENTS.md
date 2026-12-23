@@ -1,171 +1,342 @@
 # TS-41: React
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-41 for AI agents.
 
 Apply when building, reviewing, optimizing, or testing React interfaces across
-web and native targets. Consult the full standard for details, examples, and
-exceptions. The full standard takes precedence over this summary.
+web and native targets. You SHOULD consult the full standard for details,
+examples, and exceptions. The full standard takes precedence over this summary.
 
-Do not invent React versions, rendering boundaries, or state ownership. Flag
-missing or ambiguous framework and platform requirements for clarification.
+You MUST NOT invent React versions, rendering boundaries, or state ownership.
+You SHOULD flag missing or ambiguous framework and platform requirements for
+clarification.
 
 Source: https://kieranpotts.com/standards/041
 -->
 
-TS-41 assumes React 19 or later with TypeScript function components and hooks.
-Component, state and filesystem conventions extend beyond web rendering.
+TS-41 assumes React 19 or later, with TypeScript function components and hooks.
+
+The component, state, and filesystem conventions extend beyond web rendering.
 
 ## Importing React
 
-Prefer `import * as React from "react"` and qualify API calls.
+`import * as React from "react"` is RECOMMENDED, with qualified API calls.
 
 ## Rules of React
 
-Render MUST be pure and idempotent. Treat props, state, hook arguments and
-results, and values passed to JSX as immutable. Only mutate fresh, unshared
-local values. Render components as JSX. Never pass or swap hooks dynamically.
+Rendering MUST be pure and idempotent.
 
-Call hooks by name only at the unconditional top level of function components or
-custom hooks, before early returns and outside loops and exception handlers.
-React 19 `use` MAY run conditionally.
+Props, state, hook arguments and results.
 
-Enable recommended `eslint-plugin-react-hooks` rules as CI errors without inline
-suppression (REQUIRED). Prefer JSX accessibility linting. Wrap the root in
-`React.StrictMode` and fix double-invocation defects.
+Values passed to JSX MUST be treated as immutable.
+
+Code MAY mutate only fresh, unshared local values.
+
+Components SHOULD be rendered as JSX.
+
+Code MUST NOT pass hooks around or swap them dynamically.
+
+Hooks MUST be called by name, only at the unconditional top level of function
+components or custom hooks.
+
+Hooks MUST be called before early returns, and outside loops and exception
+handlers.
+
+The React 19 `use` API MAY run conditionally.
+
+The recommended `eslint-plugin-react-hooks` rules MUST be enabled as CI errors,
+without inline suppression.
+
+JSX accessibility linting is RECOMMENDED.
+
+The root SHOULD be wrapped in `React.StrictMode`.
+
+Defects that appear from double invocation SHOULD be fixed.
 
 ## Components
 
-Define named PascalCase function components at module scope (REQUIRED). Prefer
-one named public export per matching file. Supply defaults where required by
-frameworks or APIs.
+Components MUST be named PascalCase function components, defined at module
+scope.
 
-Type every prop. Prefer destructured defaults, `on<Event>` callbacks,
-`handle<Event>` handlers, descriptive booleans, unions for exclusive
-alternatives and `children` or named regions. Favor compound components, shared
-hooks and maintained headless primitives for complex accessible interactions.
+One named public export per matching file is RECOMMENDED.
 
-Make controlled versus uncontrolled ownership explicit and never switch midlife.
-Use stable sibling-unique keys, never generated during render and indexes only
-for static lists. JSX `&&` requires a boolean left operand. Return `null` for
-nothing and prefer fragments for siblings.
+Components SHOULD supply defaults where frameworks or APIs require them.
+
+Every prop SHOULD be typed.
+
+Destructured defaults, `on<Event>` callback props, `handle<Event>` handlers,
+descriptive boolean names, unions for exclusive alternatives.
+
+`children` or named regions are RECOMMENDED.
+
+Compound components, shared hooks.
+
+Maintained headless primitives are RECOMMENDED for complex accessible
+interactions.
+
+Controlled versus uncontrolled ownership SHOULD be explicit.
+
+Controlled versus uncontrolled ownership MUST NOT switch during a component's
+life.
+
+Keys SHOULD be stable and unique among siblings.
+
+Keys MUST NOT be generated during render.
+
+Indexes SHOULD be used as keys only for static lists.
+
+In JSX, the left operand of `&&` MUST be a boolean.
+
+Components SHOULD return `null` for nothing, and use fragments for siblings.
 
 ## Wrapping native elements
 
-Single-element wrappers SHOULD accept native props and forward unused ones
-including `ref`. Prefer `type="button"` and avoid new `forwardRef`. Composite
-wrappers MUST NOT spread props onto one child.
+Single-element wrappers SHOULD accept native props, and forward the unused ones,
+including `ref`.
+
+`type="button"` is RECOMMENDED.
+
+New `forwardRef` SHOULD be avoided.
+
+Composite wrappers MUST NOT spread props onto one child.
 
 ## State
 
-Derive during render, never duplicate computed state. Avoid mirrored props.
-Prefer IDs, flat structures, status unions, lazy expensive initialization and
-pure updater functions at the nearest common owner. Updaters MUST be pure. Reset
-with `key`.
+Components SHOULD derive values during render.
+
+Components MUST NOT duplicate computed state.
+
+Components SHOULD NOT mirror props into state.
+
+IDs, flat structures, status unions, lazy initialization for expensive values.
+
+Pure updater functions at the nearest common owner are RECOMMENDED.
+
+Updaters MUST be pure.
+
+State SHOULD be reset with `key`.
 
 ## Effects
 
-Use effects for external synchronization. Replace derived state and effect
-chains with calculations or event handlers. Notify parents during actions. Never
-rely on empty-dependency effects for once-only initialization.
+Effects SHOULD be used for external synchronization.
 
-Include every reactive dependency without suppressions. For latest non-reactive
-reads in 19.2+, prefer `useEffectEvent` exclusively inside effects. Never pass
-events around or hide dependencies. Effect callbacks MUST NOT be async. Return
-cleanup for started work, including hidden activity, and guard fetch races.
-Reserve `useLayoutEffect` exclusively for prepaint layout measurement and
-correction. Prefer few purpose-specific hooks.
+Derived state and effect chains SHOULD be replaced with calculations or event
+handlers.
+
+Parents SHOULD be notified during actions.
+
+Code MUST NOT rely on effects with empty dependency arrays for once-only
+initialization.
+
+Effects MUST include every reactive dependency, without suppressions.
+
+For reading the latest non-reactive values in React 19.2 and later,
+`useEffectEvent` is RECOMMENDED, used exclusively inside effects.
+
+Events MUST NOT be passed around.
+
+Dependencies MUST NOT be hidden.
+
+Effect callbacks MUST NOT be async.
+
+Effects SHOULD return cleanup for started work, including for hidden activity.
+
+Effects SHOULD guard fetch races.
+
+`useLayoutEffect` SHOULD be reserved exclusively for prepaint layout
+measurement and correction.
+
+Few, purpose-specific hooks are RECOMMENDED.
 
 ## Custom hooks and refs
 
-Use `use` prefixes only and always for custom hooks calling hooks. Prefer
-objects unless returning up to two renameable values. Keep displayed data in
-state. Never access `ref.current` during render except lazy initialization.
-Prefer props wherever possible over imperative methods.
+The `use` prefix SHOULD be used only for custom hooks, and always for custom
+hooks that call hooks.
+
+Hooks SHOULD return objects, unless they return up to two renameable values.
+
+Displayed data SHOULD be kept in state.
+
+Code MUST NOT access `ref.current` during render, except for lazy
+initialization.
+
+Props are RECOMMENDED over imperative methods wherever possible.
 
 ## State management
 
-Use local state or reducers for related changes, URL for navigation, forms for
-fields and framework loaders or TanStack Query for server data. Never cache
-server data manually in client stores. Centralize feature query keys. Persist
-and replay through library support offline.
+Local state or reducers SHOULD manage related changes.
 
-Split infrequently changing context, stabilize providers and check presence in
-custom hooks. Prefer Zustand beyond context. Select narrowly without allocating
-fresh arrays or objects per call. Custom stores require `useSyncExternalStore`
-and snapshots stable until change.
+The URL SHOULD manage navigation.
+
+Forms SHOULD manage fields.
+
+Framework loaders or TanStack Query SHOULD manage server data.
+
+Server data MUST NOT be cached manually in client stores.
+
+Feature query keys SHOULD be centralized.
+
+Offline persistence and replay SHOULD use library support.
+
+Infrequently changing context SHOULD be split.
+
+Providers SHOULD be stabilized.
+
+Custom hooks SHOULD check that a provider is present.
+
+Zustand is RECOMMENDED beyond context.
+
+Selectors SHOULD be narrow.
+
+Selectors SHOULD NOT allocate fresh arrays or objects per call.
+
+Custom stores MUST use `useSyncExternalStore`, with snapshots that stay stable
+until a change.
 
 ## TypeScript
 
-Follow TS-36. Prefer adjacent named props types over `React.FC`,
-`React.ReactNode` for content, `React.ComponentProps` for wrappers and
-discriminated unions for related props and reducer actions. Validate external
-data at runtime.
+Code SHOULD follow TS-36 (ECMAScript).
+
+Adjacent named props types are RECOMMENDED over `React.FC`.
+
+`React.ReactNode` SHOULD be used for content, `React.ComponentProps` for
+wrappers, and discriminated unions for related props and reducer actions.
+
+External data MUST be validated at runtime.
 
 ## Forms
 
-Prefer native forms and server actions with `useActionState` and
-`useFormStatus`. Never submit via outside click handlers. Prefer uncontrolled
-`FormData` unless live values matter. Consider React Hook Form for complex
-validation. Always validate server-side and label every input using `useId` for
-associations.
+Native forms and server actions with `useActionState` and `useFormStatus` are
+RECOMMENDED.
+
+Forms MUST NOT be submitted via click handlers outside the form.
+
+Uncontrolled `FormData` is RECOMMENDED, unless live values matter.
+
+React Hook Form MAY be considered for complex validation.
+
+Servers MUST always validate.
+
+Every input MUST be labeled, using `useId` for associations.
 
 ## Rendering and frameworks
 
-Prefer Next.js or React Router framework mode. Vite suits client-only
-applications. Never start with Create React App. Define routers at module scope
-and favor links.
+Next.js or React Router framework mode is RECOMMENDED.
 
-Prefer Server Components. State, effects, browser APIs and handlers require
-`"use client"` boundaries. Keep them narrow and crossing props serializable.
-Protect server modules with `server-only`. Every Server Function MUST
-authenticate, authorize and validate inputs.
+Vite suits client-only applications.
 
-Hydration requires identical valid initial markup, `useId` and no
-environment-dependent reads during render. Only suppress understood differences.
-Prefer one title and framework metadata for nested overrides.
+Projects MUST NOT start with Create React App.
+
+Routers SHOULD be defined at module scope, and links favored.
+
+Server Components are RECOMMENDED.
+
+State, effects, browser APIs, and handlers require `"use client"` boundaries.
+
+Client boundaries SHOULD be kept narrow.
+
+Props that cross them MUST be serializable.
+
+Server modules SHOULD be protected with `server-only`.
+
+Every Server Function MUST authenticate, authorize, and validate inputs.
+
+Hydration requires identical, valid initial markup, `useId`, and no
+environment-dependent reads during render.
+
+Code SHOULD suppress only differences that are understood.
+
+One title, with framework metadata for nested overrides, is RECOMMENDED.
 
 ## Performance
 
-Measure before optimizing (REQUIRED). Profile production renders. Prefer an
-exactly pinned React Compiler, staged adoption and tested memoization changes.
-Never leave temporary compiler opt-outs permanently.
+Teams MUST measure before optimizing.
 
-Defer expensive views, debounce requests, virtualize slow lists and parallelize
-independent loads. Never transition controlled text values. Rewrap transition
-updates after `await`. Split routes, declare lazy components at module scope and
-inspect bundles after adding dependencies.
+Teams SHOULD profile production renders.
+
+An exactly pinned React Compiler, staged adoption.
+
+Tested memoization changes are RECOMMENDED.
+
+Temporary compiler opt-outs MUST NOT be left permanently.
+
+Code SHOULD defer expensive views, debounce requests, virtualize slow lists,
+and parallelize independent loads.
+
+Controlled text values MUST NOT be transitioned.
+
+Transition updates SHOULD be rewrapped after `await`.
+
+Code SHOULD split routes, declare lazy components at module scope, and inspect
+bundles after adding dependencies.
 
 ## Error handling and loading states
 
-Require a reporting root error boundary with fallback. Prefer regional recovery
-and retry. Handle event and external async errors locally. Use meaningful
-Suspense regions with size-matched placeholders. Never create promises consumed
-by `use` during render.
+Applications MUST have a root error boundary with a fallback, which reports
+errors.
+
+Regional recovery and retry are RECOMMENDED.
+
+Code SHOULD handle event and external async errors locally.
+
+Suspense regions SHOULD be meaningful, with size-matched placeholders.
+
+Promises consumed by `use` MUST NOT be created during render.
 
 ## Security
 
-Immediately sanitize unavoidable raw HTML, review third-party sinks and validate
-URL schemes. Never spread untrusted props or expose secrets. Escape `<` in
-embedded state. Keep React and framework patches current. Prefer strict CSP.
+Unavoidable raw HTML MUST be sanitized immediately.
+
+Teams SHOULD review third-party sinks and validate URL schemes.
+
+Untrusted props MUST NOT be spread.
+
+Secrets MUST NOT be exposed.
+
+`<` MUST be escaped in embedded state.
+
+Teams SHOULD keep React and framework patches current.
+
+A strict Content Security Policy (CSP) is RECOMMENDED.
 
 ## Testing
 
-Prefer React Testing Library with Vitest or Jest, accessible queries,
-user-event, asynchronous assertions, shared providers and MSW. Never
-shallow-render or assert internal props or state. Exercise hooks through users
-of them and browser flows with Playwright.
+React Testing Library with Vitest or Jest, accessible queries, user-event,
+asynchronous assertions, shared providers.
+
+MSW (Mock Service Worker) are RECOMMENDED.
+
+Tests MUST NOT shallow-render components, or assert internal props or state.
+
+Hooks SHOULD be exercised through the components that use them, and browser
+flows with Playwright.
 
 ## Filesystem
 
-Use `.tsx` or `.jsx` for JSX and `.ts` or `.js` otherwise. Group by feature.
-Elements MUST remain independent of features and views. Prefer feature
-`index.ts` APIs, thin views and separate end-to-end tests. Use PascalCase
-components, `View` and `Context` suffixes, camelCase hooks and operations,
-kebab-case directories and utilities.
+`.tsx` or `.jsx` SHOULD be used for files with JSX, and `.ts` or `.js`
+otherwise.
+
+Code SHOULD be grouped by feature.
+
+Elements MUST remain independent of features and views.
+
+Feature `index.ts` APIs, thin views.
+
+Separate end-to-end tests are RECOMMENDED.
+
+Components SHOULD use PascalCase, with `View` and `Context` suffixes.
+
+Hooks and operations SHOULD use camelCase.
+
+Directories and utilities SHOULD use kebab-case.
 
 ## Cross-platform React
 
-Prefer shared Expo and React Native code for web and native products. Isolate
-differences behind platform modules exporting identical APIs. Never adopt React
-Native speculatively for web alone.
+Shared Expo and React Native code is RECOMMENDED for web and native products.
+
+Differences SHOULD be isolated behind platform modules that export identical
+APIs.
+
+Teams MUST NOT adopt React Native speculatively for web alone.

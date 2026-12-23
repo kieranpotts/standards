@@ -1,130 +1,243 @@
 # TS-66: Mobile Applications
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-66 for AI agents.
 
 Apply when building, reviewing, or releasing native and cross-platform mobile
-apps. Consult the full standard for details, examples, and exceptions. The full
-standard takes precedence over this summary.
+apps. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not assume device integrity, permission grants, or approved local storage.
-Flag missing data ownership and release controls for clarification.
+You MUST NOT assume device integrity, permission grants, or approved local
+storage. You SHOULD flag missing data ownership and release controls for
+clarification.
 
 Source: https://kieranpotts.com/standards/066
 -->
 
-Assume hostile devices. Apply TS-52, TS-53, and TS-55. Mobile security MUST at
-least match equivalent web functionality. TS-66 draws on OWASP MASVS and uses
-MASTG for verification.
+Teams SHOULD assume that devices are hostile.
+
+TS-52 (Security and Secrets Management), TS-53 (Privacy and Data Protection),
+and TS-55 (Authentication and Authorization) apply.
+
+Mobile security MUST at least match equivalent web functionality.
+
+TS-66 draws on OWASP MASVS (Mobile Application Security Verification Standard)
+and uses MASTG (Mobile Application Security Testing Guide) for verification.
 
 ## Platform and privilege
 
-Apps MUST use platform sandboxing and least privilege. Storing confidential or
-proprietary data on devices outside organizational ownership requires approval
-from the accountable person even with encryption. Request only used
-permissions, explain at point of need, and continue with reduced functionality
-on refusal.
+Apps MUST use platform sandboxing and least privilege.
 
-Never change Bluetooth settings or enable discovery. Pair through OS settings.
-SMS and MMS MAY carry nonconfidential transactions but MUST NOT carry
-confidential data or serve as authentication factors.
+Storing confidential or proprietary data on devices outside organizational
+ownership requires approval from the accountable person, even with encryption.
+
+Apps SHOULD request only the permissions they use, explain each at the point of
+need, and continue with reduced functionality on refusal.
+
+Apps MUST NOT change Bluetooth settings or enable discovery.
+
+Apps SHOULD pair through OS settings.
+
+SMS and MMS MAY carry nonconfidential transactions.
+
+SMS and MMS MUST NOT carry confidential data or serve as authentication factors.
 
 ## Authentication and sessions
 
-Servers MUST authenticate and authorize each post-login request. Never store
-user-entered server credentials. Prefer short-lived access tokens plus refresh
-tokens. Tokens MUST use iOS Keychain or Android encryption with a Keystore-held
-key.
+Servers MUST authenticate and authorize each post-login request.
 
-Possession factors MUST avoid the running device, SMS, and email. Prefer
-hardware keys or separate-device authenticators or passkeys. Account lockout
-reset MUST be independent of the mobile device. Platform biometrics MAY unlock
-local credentials. Never collect biometric data. Bind protected keys and tokens
-to enrollment and invalidate on changes. High-risk apps SHOULD avoid passcode
-fallback.
+Apps MUST NOT store user-entered server credentials.
 
-Enforce at most ten idle minutes. Hide background snapshots. On return after
-timeout clear displayed data and require fresh login. Logout MUST clear local
-tokens and session data and revoke refresh server-side. Organizations MUST be
-able to revoke lost-device sessions remotely and SHOULD be able to make
-confidential local data unreadable remotely.
+Short-lived access tokens plus refresh tokens are RECOMMENDED.
+
+Tokens MUST use the iOS Keychain, or Android encryption with a key held in the
+Keystore.
+
+Possession factors MUST NOT be the running device, SMS, or email.
+
+Hardware keys, separate-device authenticators, or passkeys are RECOMMENDED.
+
+Account lockout reset MUST be independent of the mobile device.
+
+Platform biometrics MAY unlock local credentials.
+
+Apps MUST NOT collect biometric data.
+
+Protected keys and tokens SHOULD be bound to enrollment, and invalidated on
+changes.
+
+High-risk apps SHOULD NOT offer passcode fallback.
+
+Apps MUST enforce at most ten idle minutes.
+
+Apps SHOULD hide background snapshots.
+
+On return after a timeout, apps SHOULD clear displayed data, and require a
+fresh login.
+
+Logout MUST clear local tokens and session data, and revoke the refresh token
+server-side.
+
+Organizations MUST be able to revoke lost-device sessions remotely.
+
+Organizations SHOULD be able to make confidential local data unreadable
+remotely.
 
 ## Local data
 
-Minimize local data. Authenticate access and encrypt confidential or
-proprietary storage using securely held keys. Verify local PINs or passwords in
-secure hardware or with slow salted hashing such as Argon2id. Never store
-plaintext secrets, compile secrets into apps, or rely on obfuscation.
+Apps SHOULD minimize local data.
 
-Prevent permanent recoverable copies in caches, preferences, cookies, WebViews,
-and backups. Clear caches after use. Apps SHOULD exclude confidential files
-from backups. Keep confidential data out of logs, clipboard, and notifications.
-Disable autocorrect, predictions, and keyboard learning for sensitive fields
-where supported. Apps SHOULD block screen capture and mirroring where possible.
+Apps MUST authenticate access, and encrypt confidential or proprietary storage
+using securely held keys.
 
-Display confidential customer data only as necessary. Show at most the last
-four card digits and never display government identifiers.
+Local PINs or passwords SHOULD be verified in secure hardware, or with slow
+salted hashing such as Argon2id.
+
+Apps MUST NOT store plaintext secrets, compile secrets into apps, or rely on
+obfuscation.
+
+Apps MUST prevent permanent, recoverable copies in caches, preferences,
+cookies, WebViews, and backups.
+
+Apps SHOULD clear caches after use.
+
+Apps SHOULD exclude confidential files from backups.
+
+Apps MUST keep confidential data out of logs, the clipboard, and notifications.
+
+Apps SHOULD disable autocorrect, predictions, and keyboard learning for
+sensitive fields, where supported.
+
+Apps SHOULD block screen capture and mirroring where possible.
+
+Apps SHOULD display confidential customer data only as necessary.
+
+Apps MUST show at most the last four card digits.
+
+Apps MUST NOT display government identifiers.
 
 ## Cryptography
 
-Apps MUST use platform APIs or widely reviewed maintained libraries. Prohibit
-custom or deprecated cryptography. Apps MUST use platform cryptographic
-randomness and generate keys on-device in secure hardware where available.
-Never derive from predictable inputs, hard-code IVs or nonces, or reuse them
-with a key where prohibited.
+Apps MUST use platform APIs, or widely reviewed, maintained libraries.
+
+Custom or deprecated cryptography MUST NOT be used.
+
+Apps MUST use platform cryptographic randomness.
+
+Apps MUST generate keys on-device, in secure hardware where available.
+
+Apps MUST NOT derive keys from predictable inputs, or hard-code IVs
+(initialization vectors) or nonces.
+
+Apps MUST NOT reuse an IV or nonce with a key, for algorithms that require
+uniqueness.
 
 ## Privacy
 
-Explain collection and purpose beforehand and collect only what the requested
-function needs. Analytics and advertising SDKs MUST have consent before
-receiving personal data including advertising IDs. Use only resettable
-app-scoped identifiers for identification.
+Apps SHOULD explain collection and purpose beforehand.
+
+Apps SHOULD collect only what the requested function needs.
+
+Analytics and advertising SDKs MUST have consent before receiving personal
+data, including advertising IDs.
+
+Apps SHOULD use only resettable, app-scoped identifiers for identification.
 
 ## WebViews
 
-Disable JavaScript and local file access unless needed. Allow only HTTPS
-origins on an allow-list. Refuse other navigation or open externally. Limit
-native bridges to trusted listed origins, needed functions, and validated
-inputs. Prefer system browser components for third parties. Sign-in MUST use
-the system browser. Disable release debugging.
+Apps SHOULD disable JavaScript and local file access in WebViews, unless
+needed.
+
+Apps SHOULD allow only HTTPS origins on an allow-list.
+
+Apps SHOULD refuse other navigation, or open it externally.
+
+Native bridges SHOULD be limited to trusted, listed origins, needed functions,
+and validated inputs.
+
+System browser components are RECOMMENDED for third parties.
+
+Sign-in MUST use the system browser.
+
+Apps MUST disable debugging in releases.
 
 ## Communications
 
-Enforce TLS 1.2 or later, prefer 1.3, preserve platform protections, and reject
-invalid chains before login. Apps connecting only to organizational servers
-SHOULD pin certificates or public keys with backup and rotation. Protect
-integrity, exclude confidential data from URLs, minimize server responses, and
-validate all app submissions.
+Apps MUST enforce TLS 1.2 or later.
 
-Prefer verified deep links. Require confirmation and authentication for
-sensitive link actions. Expose only necessary components and verify callers for
-sensitive operations.
+TLS 1.3 is RECOMMENDED.
+
+Apps SHOULD preserve platform protections, and reject invalid chains before
+login.
+
+Apps that connect only to organizational servers SHOULD pin certificates or
+public keys, with backup and rotation.
+
+Apps SHOULD protect integrity, keep confidential data out of URLs, minimize
+server responses, and validate all app submissions.
+
+Verified deep links are RECOMMENDED.
+
+Sensitive link actions MUST require confirmation and authentication.
+
+Apps SHOULD expose only necessary components, and verify callers for sensitive
+operations.
 
 ## Hostile environments
 
-Assume access to the binary, device, and debugger. Never depend solely on local
-business checks. Validate format and content from every source. Apps SHOULD
-detect compromise, emulators, and debugging, restrict sensitive apps
-accordingly, and use platform attestation. Detection alone is insufficient.
+Teams SHOULD assume that attackers have access to the binary, device, and
+debugger.
+
+Apps MUST NOT depend solely on local business checks.
+
+Apps MUST validate format and content from every source.
+
+Apps SHOULD detect compromise, emulators, and debugging, restrict sensitive
+apps accordingly, and use platform attestation.
+
+Detection alone is insufficient.
 
 ## Release and maintenance
 
-Before production and after major changes, teams MUST assess the built app
-on-device against TS-66 using MASTG and cover back-end APIs. Include changes to
-authentication, confidential data, communications, permissions, or SDKs
-affecting them. Fix high and critical findings before release.
+Before production.
 
-At startup the server MUST check the submitted version against a
-server-configurable minimum. Block older versions and force upgrades. Accepted
-versions MAY receive update notices. Remove debug code, test credentials, and
-verbose logging. Prefer minification and obfuscation.
+After major changes, teams MUST assess the built app on-device against TS-66,
+using MASTG, and cover back-end APIs.
 
-Before production or store upload, verify intended pipeline output, scan with
-approved malware tooling, and sign with a valid organizational identity using
-organization-controlled keys in a secrets manager or HSM. Prefer automated
-signing and restricted publishers. Distribute only through official stores or
-managed enterprise channels. Store publishing accounts MUST use MFA.
+The assessment SHOULD include changes to authentication, confidential data,
+communications, permissions, or SDKs that affect them.
 
-Track, review for privacy and security, and update libraries and SDKs. High or
-critical dependency fixes MUST land before the next release and within 30 days
-of publication.
+Teams MUST fix high and critical findings before release.
+
+At startup, the server MUST check the submitted version against a
+server-configurable minimum.
+
+Servers SHOULD block older versions and force upgrades.
+
+Accepted versions MAY receive update notices.
+
+Teams MUST remove debug code, test credentials, and verbose logging.
+
+Minification and obfuscation are RECOMMENDED.
+
+Before production or store upload, teams SHOULD verify the intended pipeline
+output, scan with approved malware tooling, and sign with a valid
+organizational identity.
+
+Signing keys SHOULD be organization-controlled, in a secrets manager or HSM
+(hardware security module).
+
+Automated signing and restricted publishers are RECOMMENDED.
+
+Apps MUST be distributed only through official stores or managed enterprise
+channels.
+
+Store publishing accounts MUST use MFA.
+
+Teams SHOULD track, review for privacy and security, and update libraries and
+SDKs.
+
+High or critical dependency fixes MUST land before the next release, and
+within 30 days of publication.

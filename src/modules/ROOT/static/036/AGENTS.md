@@ -1,173 +1,360 @@
 # TS-36: ECMAScript (JavaScript/TypeScript)
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-36 for AI agents.
 
 Apply when writing, reviewing, testing, or distributing JavaScript and
-TypeScript for browsers and other runtimes. Consult the full standard for
-details, examples, and exceptions. The full standard takes precedence over this
-summary.
+TypeScript for browsers and other runtimes. You SHOULD consult the full standard
+for details, examples, and exceptions. The full standard takes precedence over
+this summary.
 
-Do not invent runtime support, package consumers, or type guarantees. Flag
-missing or ambiguous compatibility and data contracts for clarification.
+You MUST NOT invent runtime support, package consumers, or type guarantees. You
+SHOULD flag missing or ambiguous compatibility and data contracts for
+clarification.
 
 Source: https://kieranpotts.com/standards/036
 -->
 
-Distinguish ECMAScript features from host APIs supplied by browsers or Node
-when designing and packaging applications.
+Teams SHOULD distinguish ECMAScript language features from host APIs supplied
+by browsers or Node.js, when designing and packaging applications.
 
 ## Language fundamentals
 
-JavaScript files MUST be UTF-8 with lowercase `.js` names, hyphens permitted and
-no other punctuation in the stem. Use spaces and line terminators only. Escape
-other whitespace with standard escapes where available. Never use octal escapes.
-Comment nonprintables and explain printable Unicode escapes with literal
-characters.
+JavaScript files MUST be UTF-8, with lowercase `.js` names.
 
-Prefer primitives and literals. Scale decimal amounts to integers or use decimal
-libraries. BigInt requires native support. Use strict equality, explicit checks
-where falsy values differ, `??` for nullish defaults and `?.` for optional
-access. Prefer `includes`, `some`, `every`, `filter` and `map`. Iterate values
-with `for...of`, object properties with `for...in`.
+File names MAY contain hyphens.
 
-Terminate statements with semicolons except `for`, function declarations, `if`,
-`switch`, `try` and `while`. Keep returned expressions and opening braces on
-their initiating lines. Favor braced controls and new-line `else`. Never
-intentionally fall through cases. Explain complex regular expressions.
+File names MUST NOT contain other punctuation in the stem.
+
+Source SHOULD use spaces and line terminators only as whitespace.
+
+Other whitespace SHOULD be escaped with standard escapes where available.
+
+Octal escapes MUST NOT be used.
+
+Nonprintable characters SHOULD be commented.
+
+Printable Unicode escapes SHOULD be explained with the literal characters.
+
+Primitives and literals are RECOMMENDED.
+
+Decimal amounts SHOULD be scaled to integers, or use decimal libraries.
+
+BigInt requires native support.
+
+Code SHOULD use strict equality, and explicit checks where falsy values
+differ.
+
+Code SHOULD use `??` for nullish defaults and `?.` for optional access.
+
+`includes`, `some`, `every`, `filter`.
+
+`map` are RECOMMENDED.
+
+Values SHOULD be iterated with `for...of`, and object properties with
+`for...in`.
+
+Statements SHOULD end with semicolons, except those ending in `for`, function
+declarations, `if`, `switch`, `try`, and `while`.
+
+Returned expressions and opening braces SHOULD stay on their initiating lines.
+
+Braced control statements and a new-line `else` are RECOMMENDED.
+
+Code MUST NOT intentionally fall through `case` clauses.
+
+Complex regular expressions SHOULD be explained.
 
 ## Syntax and style
 
-Prefer two spaces, single quotes, under 80 columns and automated CI formatting
-and linting. Use UpperCamelCase classes, lowerCamelCase functions and
-`lower_case` variables and properties. Prefer nouns for pure operations, verbs
-for side effects, `make` factories and assertion-like booleans. Prefer `const`,
-then `let` for reassignment, avoiding `var` and globals. Pass or locally declare
-function inputs.
+Two spaces, single quotes.
 
-Use American English sentences and `//` for ordinary comments, preferably on
-separate lines. Start every JS/TS file with one multiline file docblock. Other
-docblocks require one preceding blank line and immediate adjacency to
-declarations. Separate descriptions from tags. Never use aligned tag columns,
-HTML, contact details, `@since` or `@version`. Keep copyright and license tags
-last. Examples MUST run independently. In TypeScript, omit types already
-declared in the code.
+Lines under 80 columns are RECOMMENDED.
 
-Declare exported JavaScript variables with `@type`, include full unions, avoid
-`any` and justify disabled checks. Document constructor parameters on
-constructors. Function docblocks require one described `@returns` covering every
-outcome including promises and undefined. Leave thrown types unbraced. Prefer
-repository `checkJs` plus per-file check directives.
+Formatting and linting SHOULD be automated in CI.
+
+Classes SHOULD use UpperCamelCase.
+
+Functions SHOULD use lowerCamelCase.
+
+Variables and properties SHOULD use `lower_case`.
+
+Nouns are RECOMMENDED for pure operations, verbs for side effects, `make` for
+factories, and assertion-like names for booleans.
+
+`const` is RECOMMENDED, then `let` for reassignment.
+
+Code SHOULD NOT use `var` or globals.
+
+Function inputs SHOULD be passed in or declared locally.
+
+Comments SHOULD use American English sentences, and `//` for ordinary
+comments, preferably on separate lines.
+
+Every JS and TS file SHOULD start with one multiline file docblock.
+
+Other docblocks MUST be preceded by one blank line and be immediately adjacent
+to the declarations they describe.
+
+Docblocks SHOULD separate descriptions from tags.
+
+Docblocks SHOULD NOT use aligned tag columns, HTML, contact details, `@since`,
+or `@version`.
+
+Copyright and license tags SHOULD come last.
+
+Examples MUST run independently.
+
+In TypeScript, docblocks SHOULD omit types that are already declared in the
+code.
+
+Exported JavaScript variables SHOULD be declared with `@type`, including full
+unions.
+
+Docblocks SHOULD NOT use `any`.
+
+Docblocks SHOULD justify disabled checks.
+
+Constructor parameters SHOULD be documented on the constructors.
+
+Function docblocks MUST have one described `@returns` covering every outcome,
+including promises and `undefined`.
+
+Thrown types SHOULD be left unbraced.
+
+Repository-wide `checkJs`, plus per-file check directives, is RECOMMENDED.
 
 ## Functions
 
-Use expressions assigned to `const`, preferably arrows with lexical `this`.
-Reserve declarations for constructors or rebindable receivers. Prefer default
-and rest parameters, defaults last, and objects for non-obvious returns. Watch
-closure retention. Modules usually remove the need for immediately invoked
-expressions.
+Functions SHOULD be expressions assigned to `const`, preferably arrow functions
+with lexical `this`.
+
+Function declarations SHOULD be reserved for constructors or rebindable
+receivers.
+
+Default and rest parameters are RECOMMENDED, with defaults last.
+
+Objects are RECOMMENDED for non-obvious returns.
+
+Developers SHOULD watch closure retention.
+
+Modules usually remove the need for immediately invoked function expressions.
 
 ## Objects and classes
 
-Never modify unowned objects including native and host APIs. Prefer dot access,
-computed brackets when needed, assignment for updates and definition for
-explicit attributes. Compare object identity deliberately. Provide meaningful
-`toString()`.
+Code MUST NOT modify objects it does not own, including native and host APIs.
 
-Declare classes before use. Use native `#` privacy, never TypeScript `private`.
-Favor immutable single-purpose classes, constructor injection, composition and
-substitutable subclasses.
+Dot access is RECOMMENDED, with computed brackets when needed, assignment for
+updates, and definition for explicit attributes.
+
+Code SHOULD compare object identity deliberately.
+
+Objects SHOULD provide a meaningful `toString()`.
+
+Classes SHOULD be declared before use.
+
+Classes SHOULD use native `#` privacy.
+
+Classes MUST NOT use TypeScript `private`.
+
+Immutable, single-purpose classes, constructor injection, composition.
+
+Substitutable subclasses are RECOMMENDED.
 
 ## Modules
 
-Write ESM in `.js` or `.ts`. Necessary CommonJS exceptions require `.cjs`.
-Migrate dependencies first. Prefer named exports and canonical imports, aliasing
-only for conflicts. Specify relative filenames. Public libraries require
-relative internal paths. Reserve the tilde source alias for in-house
-applications.
+Code SHOULD be written as ESM (ECMAScript modules) in `.js` or `.ts` files.
 
-Prefer ESM dependencies. Import CommonJS as a whole. Use JSON import attributes
-or parse files directly. Split lazy code with `import()`. Web scripts MUST load
-externally as modules or bundles. Never inline handlers. Supply server data via
-component `data-*` or shared head metadata.
+Where CommonJS is necessary, files MUST use `.cjs`.
+
+Dependencies SHOULD be migrated first.
+
+Named exports and canonical imports are RECOMMENDED, aliasing only for
+conflicts.
+
+Imports SHOULD specify relative filenames.
+
+Public libraries MUST use relative internal paths.
+
+The tilde source alias SHOULD be reserved for in-house applications.
+
+ESM dependencies are RECOMMENDED.
+
+CommonJS modules SHOULD be imported as a whole.
+
+Code SHOULD use JSON import attributes, or parse files directly.
+
+Lazy code SHOULD be split with `import()`.
+
+Web scripts MUST load externally, as modules or bundles.
+
+Handlers MUST NOT be inlined.
+
+Server data SHOULD be supplied via component `data-*` attributes or shared head
+metadata.
 
 ## Packages and tooling
 
-Require `package.json` with explicit `type`, Markdown README, plain-text license
-and API `lib/` or CLI `bin/` or both. Public packages require unique names and
-registry versions. Prefer scopes, `"type": "module"`, published file allowlists
-and explicit exports preserving prior entry points for compatibility. Libraries
-targeting CommonJS require stateless hybrid distributions with conditional
-exports.
+Packages MUST have a `package.json` with an explicit `type`, a Markdown README,
+a plain-text license, and an API `lib/` directory, a CLI `bin/` directory, or
+both.
 
-Prefer separate package and repository manifests for production and peer
-dependencies versus development tools and scripts. Repository manifests MUST set
-`private` true. Prefer narrower development engines, one package manager (Yarn),
-workspaces, local installs and minimal transpilation. Keep packages cohesive and
-dependencies acyclic. Test installation and consumption before publishing.
+Public packages MUST have unique names and registry versions.
+
+Scopes, `"type": "module"`, published file allowlists.
+
+Explicit exports that preserve prior entry points for compatibility are
+RECOMMENDED.
+
+Libraries targeting CommonJS MUST ship stateless hybrid distributions with
+conditional exports.
+
+Separate manifests are RECOMMENDED for the package and the repository.
+
+The package manifest holds production and peer dependencies, and the repository
+manifest holds development tools and scripts.
+
+Repository manifests MUST set `private` to true.
+
+Narrower development engines, one package manager (Yarn), workspaces, local
+installs.
+
+Minimal transpilation are RECOMMENDED.
+
+Packages SHOULD be cohesive, and dependencies acyclic.
+
+Teams SHOULD test installation and consumption before publishing.
 
 ## Dependency management
 
-Minimize dependencies, prefer maintained LTS versions and inject dependencies.
-Audit before adoption and every upgrade. Require regression coverage and manual
-end-to-end testing even for patches and regenerated locks. Track major releases
-and upgrade SLA dependencies before end of life. Schedule maintenance early in
-release cycles.
+Teams SHOULD minimize dependencies, prefer maintained LTS (long-term support)
+versions, and inject dependencies.
 
-Prefer patch ranges in production, manually adopting needed minor and major
-versions. Carets MAY suit development. Prefer committing application runtime
-dependencies where practical for reproducibility.
+Teams SHOULD audit dependencies before adoption and at every upgrade.
+
+Upgrades MUST have regression coverage and manual end-to-end testing, even for
+patches and regenerated lock files.
+
+Teams SHOULD track major releases.
+
+Teams SHOULD upgrade dependencies that are bound by SLAs (service-level
+agreements) before end of life.
+
+Maintenance SHOULD be scheduled early in release cycles.
+
+Patch ranges are RECOMMENDED in production, with needed minor and major
+versions adopted manually.
+
+Carets MAY suit development.
+
+Committing application runtime dependencies is RECOMMENDED where practical, for
+reproducibility.
 
 ## TypeScript
 
-Use TypeScript to check all JavaScript, including JSDoc where appropriate.
-Standalone JavaScript packages MUST export `.d.ts` declarations. Favor a
-supported ECMAScript-like subset for applications benefiting from conversion.
-Guard uncertain values and use non-null assertions sparingly. Prefer definite
-assignment when guaranteed for all instances.
+TypeScript SHOULD be used to check all JavaScript, including JSDoc where
+appropriate.
+
+Standalone JavaScript packages MUST export `.d.ts` declarations.
+
+Applications that benefit from conversion SHOULD favor a supported
+ECMAScript-like subset.
+
+Code SHOULD guard uncertain values, and use non-null assertions sparingly.
+
+Definite assignment is RECOMMENDED when it is guaranteed for all instances.
 
 ## Asynchronous programming
 
-Prefer promises and `async` functions. Never use async callbacks in `forEach` or
-similar APIs that ignore returned promises. Use sequential loops, async
-iterators or concurrent promises. Choose `all` for collective success,
-`allSettled` for every outcome, `race` for first settlement or `any` for first
-fulfillment. Avoid redundant promise constructors. Hide asynchronous
-initialization behind consuming methods.
+Promises and `async` functions are RECOMMENDED.
+
+Code MUST NOT use async callbacks in `forEach` or similar APIs that ignore
+returned promises.
+
+Code SHOULD use sequential loops, async iterators, or concurrent promises
+instead.
+
+`all` SHOULD be chosen for collective success, `allSettled` for every outcome,
+`race` for the first settlement, and `any` for the first fulfillment.
+
+Redundant promise constructors SHOULD be avoided.
+
+Asynchronous initialization SHOULD be hidden behind consuming methods.
 
 ## Functional programming
 
-Compose pure, predictable transformations where practical. Isolate effects,
-favor immutable updates and consider copying costs. For currying prefer fixed
-arity, iterators first and data last. Too few arguments require throwing an
-Error or returning a function accepting the rest. Exit recursion at its base
-case.
+Pure, predictable transformations SHOULD be composed where practical.
+
+Effects SHOULD be isolated.
+
+Immutable updates are RECOMMENDED, with attention to copying costs.
+
+For currying, fixed arity is RECOMMENDED, with iterators first and data last.
+
+Too few arguments MUST either throw an Error or return a function that accepts
+the rest.
+
+Recursion MUST exit at its base case.
 
 ## Runtimes
 
-Prefer supported Node LTS baselines. Short-lived targets require business
-justification. Dropping major Node support requires a package major release.
-Declare engines, use `node:` imports and prefer promise APIs. Detect required
-host features directly. Prefer portable utilities and validate dates by
-timestamp.
+Supported Node.js LTS baselines are RECOMMENDED.
+
+Short-lived targets require business justification.
+
+Dropping support for a major Node.js version requires a package major release.
+
+Packages SHOULD declare engines, use `node:` imports, and prefer promise APIs.
+
+Code SHOULD detect required host features directly.
+
+Portable utilities are RECOMMENDED.
+
+Dates SHOULD be validated by timestamp.
 
 ## Architecture and design
 
-Favor TypeScript across suitable tiers while accounting for common dependency
-and runtime failures. Share only host-independent logic and contracts in
-versioned packages. Keep changes additive while older clients remain. Validate
-all external inputs at runtime. Avoid confusing overloads. Separate interfaces,
-application coordination, domain language and replaceable infrastructure.
+TypeScript SHOULD be used across suitable tiers, while accounting for common
+dependency and runtime failures.
+
+Only host-independent logic and contracts SHOULD be shared, in versioned
+packages.
+
+Changes SHOULD be additive while older clients remain.
+
+All external inputs MUST be validated at runtime.
+
+Confusing overloads SHOULD be avoided.
+
+Designs SHOULD separate interfaces, application coordination, domain language,
+and replaceable infrastructure.
 
 ## Quality assurance
 
-Prefer isolated ESM tests with Mocha, Chai and Sinon. Limit ESLint exceptions.
-Throw Error subclasses for misuse. Wrap potentially throwing code in `try` with
-`catch`, `finally` or both. Never use `eval` or `with`. Measure before
-optimizing. Reserve polyfills for justified essential gaps. Prefer structured
-production logging.
+Isolated ESM tests with Mocha, Chai.
+
+Sinon are RECOMMENDED.
+
+ESLint exceptions SHOULD be limited.
+
+Misuse SHOULD throw Error subclasses.
+
+Potentially throwing code SHOULD be wrapped in `try` with `catch`, `finally`,
+or both.
+
+Code MUST NOT use `eval` or `with`.
+
+Teams SHOULD measure before optimizing.
+
+Polyfills SHOULD be reserved for justified, essential gaps.
+
+Structured production logging is RECOMMENDED.
 
 ## Barrel files
 
-A barrel such as `index.ts` re-exports a directory's symbols for centralized
-consumption. Keep explicit ESM resolution requirements in mind.
+A barrel, such as `index.ts`, re-exports a directory's symbols for centralized
+consumption.
+
+Authors SHOULD keep explicit ESM resolution requirements in mind.

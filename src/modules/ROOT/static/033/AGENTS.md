@@ -1,179 +1,412 @@
 # TS-33: Java
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-33 for AI agents.
 
 Apply when writing, reviewing, testing, or documenting Java code and its use of
-platform APIs. Consult the full standard for details, examples, and exceptions.
-The full standard takes precedence over this summary.
+platform APIs. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not invent supported JDK versions, framework constraints, or API contracts.
-Flag missing or ambiguous compatibility and lifecycle requirements for
-clarification.
+You MUST NOT invent supported JDK versions, framework constraints, or API
+contracts. You SHOULD flag missing or ambiguous compatibility and lifecycle
+requirements for clarification.
 
 Source: https://kieranpotts.com/standards/033
 -->
 
-TS-33 adapts Google's Java style guide alongside TS-7, TS-13 and TS-57. Prefer
-established consistent local style. Alternative designs MAY suit the problem or
-framework. Pitfall markers do not change requirement levels.
+TS-33 adapts Google's Java style guide, alongside TS-7 (Code Design), TS-13
+(Functional Testing), and TS-57 (Logging, Monitoring, Observability).
+
+Established, consistent local style is RECOMMENDED.
+
+Alternative designs MAY suit the problem or framework.
+
+Pitfall markers in the standard do not change requirement levels.
 
 ## Terminology
 
-Class-like constructs include classes, interfaces, records, enums and annotation
-types. Members include fields, methods, constructors and nested classes.
-Block-like constructs include bodies and initializers. Comments explain
-implementation. Javadoc specifies APIs.
+Class-like constructs include classes, interfaces, records, enums, and
+annotation types.
+
+Members include fields, methods, constructors, and nested classes.
+
+Block-like constructs include bodies and initializers.
+
+Comments explain implementation, whereas Javadoc specifies APIs.
 
 ## Source files
 
-A `.java` filename MUST match its main type exactly. Prefer one type per file
-and stay within roughly 2,000 lines. Require UTF-8, LF and spaces. Escape other
-whitespace with standard then Unicode escapes. Prefer printable Unicode and
-explain unfamiliar escapes.
+A `.java` filename MUST match its main type exactly.
 
-Order required notices, package, imports, main type and any tightly coupled
-unshared helpers. Public type first. Separate sections and top-level constructs
-with one blank line. Require packages except in `module-info.java`, whose
-directives follow `requires` (`transitive static`), `exports`, `opens`, `uses`,
-`provides`. Keep types out of `package-info.java`. TS-33 also permits JDK 25
-compact files without packages for teaching and small programs despite its
-general package requirement.
+One type per file is RECOMMENDED, within roughly 2,000 lines.
+
+Files MUST use UTF-8, LF line endings, and spaces.
+
+Other whitespace SHOULD be escaped with standard escapes, then Unicode
+escapes.
+
+Printable Unicode is RECOMMENDED.
+
+Unfamiliar escapes SHOULD be explained.
+
+File contents SHOULD be ordered as: required notices, package, imports, the
+main type, and any tightly coupled helpers that are not shared.
+
+The public type SHOULD come first.
+
+Sections and top-level constructs SHOULD be separated by one blank line.
+
+Packages are REQUIRED, except in `module-info.java`.
+
+Directives in `module-info.java` SHOULD follow the order `requires`
+(`transitive static`), `exports`, `opens`, `uses`, `provides`.
+
+`package-info.java` MUST NOT contain types.
+
+TS-33 also permits JDK 25 compact source files without packages, for teaching
+and small programs, despite its general package requirement.
 
 ## Naming conventions
 
-Use English, preferably American. Restrict identifiers to ASCII letters, digits
-and limited underscores. Use lowercase alphanumeric package segments and favor
-reversed domains for distributed code. Use UpperCamelCase for types and
-lowerCamelCase for methods, fields, variables and parameters. Prefer singular
-nouns for entities, verbs for methods and `T` or `RequestT` for type variables.
+Identifiers SHOULD use English, preferably American.
 
-Reserve `UPPER_SNAKE_CASE` for deeply immutable, side-effect-free static final
-constants. Tests MUST match build discovery, usually `*Test`. JUnit methods MAY
-separate phrases with underscores.
+Identifiers SHOULD be restricted to ASCII letters, digits, and limited
+underscores.
+
+Package segments SHOULD be lowercase alphanumeric.
+
+Reversed domains are RECOMMENDED for distributed code.
+
+Types SHOULD use UpperCamelCase.
+
+Methods, fields, variables.
+
+Parameters SHOULD use lowerCamelCase.
+
+Singular nouns are RECOMMENDED for entities, and verbs for methods.
+
+Type variables SHOULD be `T` or `RequestT`.
+
+`UPPER_SNAKE_CASE` SHOULD be reserved for deeply immutable, side-effect-free
+`static final` constants.
+
+Test names MUST match the build's test discovery, usually `*Test`.
+
+JUnit methods MAY separate phrases with underscores.
 
 ## Code style
 
-Use consistent spaces, preferably two per level (four permitted), plus four for
-continuations. One statement per line. Target 80 columns and wrap beyond 120
-where practical. Never wrap packages or imports. Break before chained dots and
-ternary operators. Keep commas attached.
+Indentation SHOULD use consistent spaces, preferably two per level.
 
-Use K&R braces with readability exceptions. Always brace control bodies.
-Separate members with one blank line except grouped fields. Align comments,
-avoid trailing whitespace and retain clarifying parentheses.
+Four spaces per level MAY be used instead.
+
+Continuation lines SHOULD be indented by four additional spaces.
+
+Each line SHOULD contain one statement.
+
+Lines SHOULD target 80 columns.
+
+Lines SHOULD wrap beyond 120 where practical.
+
+Package and import statements MUST NOT be wrapped.
+
+Line breaks SHOULD come before chained dots and ternary operators.
+
+Commas SHOULD stay attached to the preceding token.
+
+Braces SHOULD follow the K&R style, with exceptions for readability.
+
+Control statement bodies MUST always use braces.
+
+Members SHOULD be separated by one blank line, except for grouped fields.
+
+Comments SHOULD be aligned.
+
+Code SHOULD NOT have trailing whitespace.
+
+Clarifying parentheses SHOULD be retained.
 
 ## Programming constructs
 
-Prefer explicit static then ordinary imports in separate ASCII-sorted groups.
-Declare one variable per line except loop headers. Initialize near use. Avoid
-shadowing and nested assignments. Use `var` only for obvious short-lived types.
-Diamond or generic calls with `var` require arguments supplying the type.
+Explicit imports are RECOMMENDED, with static imports before ordinary imports
+in separate ASCII-sorted groups.
 
-Group overloads, minimize visibility and prefer explicit API constructors, final
-classes and immutable fields. Never invoke overridable methods during
-initialization, override `finalize` or mutate hash keys. Override `hashCode`
-with `equals`, using only equality fields.
+Each variable SHOULD be declared on its own line, except in loop headers.
 
-Prefer validated records with defensive copies and sealed closed hierarchies.
-Never seal extension APIs. Enums require final immutable state and no setters.
-Never persist or depend on ordinals.
+Variables SHOULD be initialized near their use.
 
-Place declaration annotations before modifiers and type annotations immediately
-before types. Use separate class annotation lines. Require legal `@Override`
-except deprecated parents. Fix warnings or narrowly suppress with justification.
-Class-qualify static access.
+Code SHOULD avoid shadowing and nested assignments.
 
-Close resources deterministically, preferably with separate try-with-resources
-declarations, mandatory for resource streams. Immediately protect other releases
-with `finally`. Never return or transfer control out of it.
+`var` SHOULD be used only for obvious, short-lived types.
 
-Prefer bounded executors for CPU work and virtual threads per blocking task with
-separate resource limits. Arrange shutdown, inspect submitted futures and never
-wait within the same fixed pool. Repeating tasks needing continuity MUST log and
-catch failures. Blocking future stages require async methods with explicit
-executors. Handle detached chain errors.
+Diamond or generic calls combined with `var` require arguments that supply the
+type.
 
-Make compound updates atomic. Never modify a map within its atomic callbacks.
-Guard all accesses with the same lock when locking. Never lock on strings, boxed
-primitives or value-based objects. Loop around `wait` and remove thread-local
-values in `finally`.
+Overloads SHOULD be grouped.
 
-Prefer narrow handling, unchecked failures at boundaries and explicit public
-preconditions. Never rely on assertions for production checks. Explain empty
-catches, preserve interruption and document and record unavoidable outer broad
-catches.
+Visibility SHOULD be minimized.
 
-Switch expressions require arrows. Ensure exhaustiveness and include default
-unless covering all enum or sealed cases with missing-case checks. Mark
-fall-through. New lambda interfaces require `@FunctionalInterface`. Prefer
-simple sequential pipelines. Parallel streams MUST avoid blocking and shared
-mutable state and use associative reduction.
+Explicit API constructors, final classes.
+
+Immutable fields are RECOMMENDED.
+
+Constructors MUST NOT invoke overridable methods during initialization.
+
+Code MUST NOT override `finalize`.
+
+Code MUST NOT mutate hash keys.
+
+A class that overrides `equals` MUST override `hashCode`, using only the
+equality fields.
+
+Validated records with defensive copies.
+
+Sealed closed hierarchies, are RECOMMENDED.
+
+Extension APIs MUST NOT be sealed.
+
+Enums MUST have final, immutable state and no setters.
+
+Code MUST NOT persist enum ordinals or depend on them.
+
+Declaration annotations SHOULD be placed before modifiers, and type annotations
+immediately before types.
+
+Class annotations SHOULD each be on a separate line.
+
+`@Override` is REQUIRED wherever legal, except for deprecated parents.
+
+Warnings SHOULD be fixed, or narrowly suppressed with justification.
+
+Static members SHOULD be accessed through their class.
+
+Resources MUST be closed deterministically.
+
+Separate try-with-resources declarations are RECOMMENDED, and they are
+mandatory for resource streams.
+
+Other releases SHOULD be protected immediately with `finally`.
+
+A `finally` block MUST NOT return or transfer control out of itself.
+
+Bounded executors are RECOMMENDED for CPU work.
+
+Virtual threads, one per blocking task, with separate resource limits, are
+RECOMMENDED for blocking work.
+
+Code SHOULD arrange shutdown and inspect submitted futures.
+
+Tasks MUST NOT wait within the same fixed pool.
+
+Repeating tasks that need continuity MUST log and catch failures.
+
+Blocking future stages SHOULD use async methods with explicit executors.
+
+Errors in detached chains SHOULD be handled.
+
+Compound updates SHOULD be atomic.
+
+Code MUST NOT modify a map within its atomic callbacks.
+
+When locking, all accesses SHOULD be guarded by the same lock.
+
+Code MUST NOT lock on strings, boxed primitives, or value-based objects.
+
+Code SHOULD loop around `wait`, and remove thread-local values in `finally`.
+
+Narrow exception handling is RECOMMENDED.
+
+Unchecked failures SHOULD be used at boundaries.
+
+Public preconditions SHOULD be explicit.
+
+Production checks MUST NOT rely on assertions.
+
+Empty catch blocks SHOULD be explained.
+
+Code SHOULD preserve interruption.
+
+Unavoidable outer broad catches SHOULD be documented and recorded.
+
+Switch expressions MUST use arrows.
+
+Switches SHOULD be exhaustive.
+
+Switches SHOULD include `default`, unless they cover all enum or sealed cases
+with missing-case checks.
+
+Fall-through SHOULD be marked.
+
+New lambda interfaces MUST have `@FunctionalInterface`.
+
+Simple sequential pipelines are RECOMMENDED.
+
+Parallel streams MUST avoid blocking and shared mutable state.
+
+Parallel streams MUST use associative reduction.
 
 ## Types
 
-Use uppercase `L`, prefer multiline text blocks and place array brackets on
-types. Never use raw generic types. Prefer general interfaces, producer
-`extends` and consumer `super`. Only mark safe varargs if the array is neither
-written nor exposed. Protect internal collections and avoid structural edits
-during enhanced iteration unless supported.
+Literals SHOULD use an uppercase `L` suffix.
 
-Compare values by equality methods, permitting enum identity. Never subtract
-integers in comparators. Break sorted-key ties. Use `Locale.ROOT` for machine
-text and localized collation for humans. Widen before overflow. Prefer
-`BigDecimal` from strings or `valueOf` for exact decimals, specifying scale and
-rounding or context unless division terminates exactly.
+Multiline text blocks are RECOMMENDED.
 
-Prefer JSpecify `@NullMarked` and build checks. Annotate nullable fields,
-parameters and returns even privately. Without annotations document null
-returns. Check before unboxing. Never return null Optional. Prefer empty
-collections and reserve Optional for returns.
+Array brackets SHOULD be placed on the type.
+
+Raw generic types MUST NOT be used.
+
+General interfaces are RECOMMENDED, with producer `extends` and consumer
+`super`.
+
+Safe varargs SHOULD be marked only if the array is neither written nor exposed.
+
+Internal collections SHOULD be protected.
+
+Code SHOULD avoid structural edits during enhanced iteration, unless supported.
+
+Values SHOULD be compared by equality methods, with enum identity permitted.
+
+Comparators MUST NOT subtract integers.
+
+Comparators SHOULD break ties between sorted keys.
+
+`Locale.ROOT` SHOULD be used for machine text, and localized collation for
+human text.
+
+Code SHOULD widen types before overflow.
+
+`BigDecimal`, built from strings or with `valueOf`, is RECOMMENDED for exact
+decimals.
+
+Code SHOULD specify scale and rounding, or a context, unless division
+terminates exactly.
+
+JSpecify `@NullMarked` and build checks are RECOMMENDED.
+
+Nullable fields, parameters.
+
+Returns SHOULD be annotated, even private ones.
+
+Without annotations, code SHOULD document null returns.
+
+Code SHOULD check before unboxing.
+
+Methods MUST NOT return a null `Optional`.
+
+Empty collections are RECOMMENDED over null.
+
+`Optional` SHOULD be reserved for returns.
 
 ## Implementation comments
 
-Explain rationale in aligned `/* ... */` sentences. Use single interior spaces
-or separate multiline delimiters. Reserve `//` plus one space for temporary
-code, trailing explanations and fall-through. Never box comments.
+Comments SHOULD explain rationale, in aligned `/* ... */` sentences.
+
+Comments SHOULD use single interior spaces, or separate multiline delimiters.
+
+`//` plus one space SHOULD be reserved for temporary code, trailing
+explanations, and fall-through.
+
+Comments MUST NOT be boxed.
 
 ## Javadoc
 
-Document visible contracts and complex helpers. Obvious or inherited
-descriptions MAY be omitted. Leave one blank line before Javadoc except at file
-start. Place immediately before declarations and annotations. Distinguish
-overloads, specify concurrency guarantees and separate usage from contracts.
+Javadoc SHOULD document visible contracts and complex helpers.
 
-Prefer Markdown `///` with one space from JDK 23. Earlier targets require
-classic HTML with aligned stars, paragraph tags and `{@code}`. Use backticks in
-Markdown. Start with a concise summary. Never use curly quotes.
+Obvious or inherited descriptions MAY be omitted.
 
-Place nonempty block tags separately after prose in author, version, parameter,
-return, throws, see, since, serialization and deprecated order. Follow
-declaration order for parameters and project coverage rules. Cover checked and
-actionable unchecked failures. Pair `@deprecated` with `@Deprecated` and explain
-replacements. Store package images under `doc-files/<class>-<n>.<ext>`.
+Javadoc SHOULD have one blank line before it, except at the start of a file.
+
+Javadoc SHOULD be placed immediately before declarations and annotations.
+
+Javadoc SHOULD distinguish overloads, specify concurrency guarantees, and
+separate usage from contracts.
+
+From JDK 23, Markdown `///` comments with one space are RECOMMENDED.
+
+Earlier targets MUST use classic HTML Javadoc, with aligned stars, paragraph
+tags, and `{@code}`.
+
+Markdown Javadoc SHOULD use backticks.
+
+Javadoc SHOULD start with a concise summary.
+
+Javadoc MUST NOT use curly quotes.
+
+Nonempty block tags SHOULD be placed separately, after the prose, in the order:
+author, version, parameter, return, throws, see, since, serialization, and
+deprecated.
+
+Parameters SHOULD follow declaration order and project coverage rules.
+
+Javadoc SHOULD cover checked and actionable unchecked failures.
+
+`@deprecated` MUST be paired with `@Deprecated`.
+
+`@deprecated` SHOULD explain replacements.
+
+Package images SHOULD be stored under `doc-files/<class>-<n>.<ext>`.
 
 ## Java API specifications
 
-For simple persistence prefer JPA. Entities require no-argument constructors,
-overridable classes and methods and stable enum strings or codes. Prefer lazy
-associations fetched per query and optimistic versioning. Never edit versions,
-hash generated IDs or merge request-built entities. Use proxy-safe equality via
-`instanceof` and getters. Production requires versioned migrations without
-automatic changes.
+For simple persistence, JPA is RECOMMENDED.
 
-Avoid native serialization. Legacy reads require trusted data and restrictive
-`ObjectInputFilter`. Never allow untrusted class selection, format strings or
-regexes. Prevent pathological matching. Bind query values. Use `SecureRandom`
-for unpredictable secrets and `MessageDigest.isEqual` on secret bytes.
+JPA entities MUST have no-argument constructors, and overridable classes and
+methods.
 
-Check paths including archive entries with `Path.startsWith` after resolution,
-preventing link and replacement attacks. Prefer Java APIs or `ProcessBuilder`
-with separate validated arguments. Never let untrusted input choose programs or
-enter shell commands. Block external XML access and stop on unsupported required
+Enums SHOULD be stored as stable strings or codes.
+
+Lazy associations, fetched per query.
+
+Optimistic versioning are RECOMMENDED.
+
+Code MUST NOT edit version fields, hash generated IDs, or merge entities that
+were built from requests.
+
+Equality SHOULD be proxy-safe, using `instanceof` and getters.
+
+Production MUST use versioned migrations, without automatic schema changes.
+
+Native serialization SHOULD NOT be used.
+
+Legacy reads MUST use trusted data and a restrictive `ObjectInputFilter`.
+
+Code MUST NOT allow untrusted selection of classes, format strings, or
+regexes.
+
+Code SHOULD prevent pathological regex matching.
+
+Code SHOULD bind query values.
+
+`SecureRandom` SHOULD be used for unpredictable secrets, and
+`MessageDigest.isEqual` on secret bytes.
+
+Code SHOULD check paths, including archive entries, with `Path.startsWith`
+after resolution, preventing link and replacement attacks.
+
+Java APIs, or `ProcessBuilder` with separate validated arguments, are
+RECOMMENDED for running programs.
+
+Untrusted input MUST NOT choose programs or enter shell commands.
+
+Code SHOULD block external XML access, and stop on unsupported required
 protections.
 
-Set HTTP connect and request timeouts, separately bounding problematic body
-delays through JDK 25 and budgeting body time from 26. Specify encoding through
-JDK 17 and always for non-UTF-8. Specify local timezones. Prefer alternatives to
-reflection. New code MUST NOT use deprecated APIs. Never send production
-diagnostics to the console. Defer log formatting.
+HTTP clients SHOULD set connect and request timeouts.
+
+Through JDK 25, clients SHOULD separately bound problematic body delays.
+
+From JDK 26, clients SHOULD budget body time.
+
+Code SHOULD specify encoding through JDK 17, and always for non-UTF-8.
+
+Code SHOULD specify local timezones.
+
+Alternatives to reflection are RECOMMENDED.
+
+New code MUST NOT use deprecated APIs.
+
+Production diagnostics MUST NOT go to the console.
+
+Code SHOULD defer log formatting.

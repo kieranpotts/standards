@@ -1,130 +1,270 @@
 # TS-35: Python
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-35 for AI agents.
 
-Apply when writing, reviewing, testing, or packaging Python code. Consult the
-full standard for details, examples, and exceptions. The full standard takes
-precedence over this summary.
+Apply when writing, reviewing, testing, or packaging Python code. You SHOULD
+consult the full standard for details, examples, and exceptions. The full
+standard takes precedence over this summary.
 
-Do not invent interpreter targets, type contracts, or packaging requirements.
-Flag missing or ambiguous compatibility constraints for clarification.
+You MUST NOT invent interpreter targets, type contracts, or packaging
+requirements. You SHOULD flag missing or ambiguous compatibility constraints for
+clarification.
 
 Source: https://kieranpotts.com/standards/035
 -->
 
-TS-35 adapts PEP 8, Google's Python guidance and typing conventions for clear,
-maintainable Python.
+TS-35 adapts PEP 8, Google's Python guidance, and typing conventions, for
+clear, maintainable Python.
 
 ## Terminology
 
-A module is one `.py` file. An import package may be regular (`__init__.py`) or
-a namespace package. A distribution package is published for installation.
-Dunders have double underscores at both ends. Callables accept `()`. Type hints
-are annotations.
+A module is one `.py` file.
+
+An import package may be regular, with an `__init__.py`, or a namespace
+package.
+
+A distribution package is published for installation.
+
+Dunders are names with double underscores at both ends.
+
+Callables accept `()`.
+
+Type hints are annotations.
 
 ## Source files
 
-Files MUST use UTF-8 without BOM, LF and four spaces per indent, never tabs.
-Omit encoding declarations. Lines SHOULD wrap at 88 characters and prose at 72.
-Projects MAY choose 79 for interoperability but MUST NOT mix limits.
+Files MUST use UTF-8 without a BOM, LF line endings, and four spaces per indent.
 
-Modules MUST order contents as docstring, future imports, standard library,
-third-party and local imports, module dunders, constants, classes and functions,
-then a main guard for scripts. Separate the three ordinary import groups by one
-blank line. Automate alphabetization within each.
+Files MUST NOT use tabs.
 
-Wildcards MUST NOT appear except for deliberate public re-exports in
-`__init__.py`, preferably listed in `__all__`. Relative imports MUST NOT climb
-more than one level. The section summary requires considering splits by roughly
-1,000 lines. The detailed guidance calls this a soft threshold. Split unrelated
-responsibilities. Cohesion can justify longer modules.
+Files SHOULD omit encoding declarations.
+
+Lines SHOULD wrap at 88 characters, and prose at 72.
+
+Projects MAY choose 79 for interoperability.
+
+Projects MUST NOT mix limits.
+
+Modules MUST order their contents as: docstring, future imports, standard
+library imports, third-party imports, local imports, module dunders, constants,
+classes and functions, and then a main guard for scripts.
+
+The three ordinary import groups MUST be separated by one blank line.
+
+Alphabetization within each group SHOULD be automated.
+
+Wildcard imports MUST NOT appear, except for deliberate public re-exports in
+`__init__.py`, preferably listed in `__all__`.
+
+Relative imports MUST NOT climb more than one level.
+
+The section summary requires considering splitting a module at roughly 1,000
+lines, whereas the detailed guidance calls this a soft threshold.
+
+Unrelated responsibilities SHOULD be split.
+
+Cohesion can justify longer modules.
 
 ## Naming conventions
 
-Files, code and documentation MUST use English, preferably American. Use these
-required conventions. Modules, functions, methods and variables use
-`lower_snake_case`. Modules MUST NOT shadow standard library names. Packages use
-lowercase, preferably without underscores. Classes use UpperCamelCase,
-exceptions end in `Error` and module constants use `UPPER_SNAKE_CASE`.
+Files, code.
 
-Mark internal names with one leading underscore. Outside callers MUST NOT access
-them directly. Reserve name mangling for subclass collisions. Never invent
-dunders. A trailing underscore MAY avoid keyword or built-in conflicts. Prefer
-verbs for functions, nouns for data, short conventional names only in small
-scopes and capital letters for type variables.
+Documentation MUST use English, preferably American.
+
+Modules, functions, methods.
+
+Variables MUST use `lower_snake_case`.
+
+Modules MUST NOT shadow standard library names.
+
+Packages MUST use lowercase names, preferably without underscores.
+
+Classes MUST use UpperCamelCase.
+
+Exception names MUST end in `Error`.
+
+Module constants MUST use `UPPER_SNAKE_CASE`.
+
+Internal names SHOULD be marked with one leading underscore.
+
+Outside callers MUST NOT access internal names directly.
+
+Name mangling SHOULD be reserved for subclass collisions.
+
+Code MUST NOT invent dunder names.
+
+A trailing underscore MAY avoid conflicts with keywords or built-ins.
+
+Functions SHOULD be named with verbs, and data with nouns.
+
+Short, conventional names SHOULD be used only in small scopes.
+
+Type variables SHOULD use capital letters.
 
 ## Code style
 
-Projects MUST apply one formatter consistently in CI and pre-commit. Prefer
-Black or Ruff, never both formatters. Isolate adoption from functional changes.
+Projects MUST apply one formatter consistently in CI and pre-commit.
 
-Require two blank lines between top-level definitions and one between methods.
-Space binary operators and annotated defaults, keep `x=1` tight for keywords and
-unannotated defaults. Leave no padding inside delimiters. Space after commas,
-colons and semicolons within lines. Prefer multiline trailing commas.
-Single-line calls and collections MUST omit them except singleton tuples.
+Black or Ruff is RECOMMENDED.
 
-Follow formatter quotes, switching to avoid escapes. Prefer f-strings. Compare
-singletons with `is` or `is not` (REQUIRED). Prefer `isinstance()` and implicit
-emptiness checks unless distinct falsy cases matter.
+Projects MUST NOT use both formatters.
+
+Adopting a formatter SHOULD be isolated from functional changes.
+
+Code MUST have two blank lines between top-level definitions, and one between
+methods.
+
+Binary operators and annotated defaults SHOULD be spaced.
+
+Keyword arguments and unannotated defaults SHOULD stay tight, as in `x=1`.
+
+Delimiters SHOULD have no padding inside them.
+
+Commas, colons.
+
+Semicolons within lines SHOULD be followed by a space.
+
+Trailing commas are RECOMMENDED on multiline constructs.
+
+Single-line calls and collections MUST omit trailing commas, except for
+singleton tuples.
+
+Code SHOULD follow the formatter's quote style, switching quotes to avoid
+escapes.
+
+f-strings are RECOMMENDED.
+
+Singletons MUST be compared with `is` or `is not`.
+
+`isinstance()` and implicit emptiness checks are RECOMMENDED, unless distinct
+falsy cases matter.
 
 ## Programming constructs
 
-Prefer trying operations and handling routine failures to avoid check/use races.
-Guards MAY suit cheap checks, costly failures or clearer logic. Use
-comprehensions for simple transforms, generators for one pass and loops for
-branching, complex nesting or side effects.
+Code SHOULD try operations and handle routine failures, to avoid check/use
+races.
 
-Use `with` for resources requiring release (REQUIRED). Prefer context manager
-protocols or `contextlib.contextmanager`. Defaults MUST NOT be mutable because
-calls share them. Prefer unpacking, `enumerate()` and `zip()`. Explain loop
-`else` when used.
+Guards MAY suit cheap checks, costly failures, or clearer logic.
 
-Handlers MUST catch the narrowest expected type. Never use bare `except`.
-Reserve broad `Exception` for genuine outer boundaries that must survive every
-failure. Prefer specific custom subclasses and preserve causes with
-`raise ... from err`.
+Comprehensions SHOULD be used for simple transforms, generators for one pass,
+and loops for branching, complex nesting, or side effects.
+
+Resources that require release MUST be managed with `with`.
+
+Context manager protocols or `contextlib.contextmanager` are RECOMMENDED.
+
+Default argument values MUST NOT be mutable, because calls share them.
+
+Unpacking, `enumerate()`.
+
+`zip()` are RECOMMENDED.
+
+A loop `else` clause SHOULD be explained when used.
+
+Handlers MUST catch the narrowest expected exception type.
+
+Code MUST NOT use a bare `except`.
+
+Broad `Exception` handlers SHOULD be reserved for genuine outer boundaries that
+must survive every failure.
+
+Specific custom exception subclasses are RECOMMENDED.
+
+Code SHOULD preserve causes with `raise ... from err`.
 
 ## Types and typing
 
-Annotate public functions and methods (parameters and returns) and module
-variables (REQUIRED), preferably private helpers too. Prefer
-`from __future__ import annotations`. Use built-in generics from 3.9 and
-explicit `X | None` from 3.10. Earlier targets require compatible `typing` forms
-or deferred annotations. Callers MUST handle absence.
+Public functions and methods MUST annotate parameters and returns.
 
-Reserve `Any` for genuine boundaries, never to mask mismatches. Suppressions
-MUST identify the error code and explain why. Run mypy or pyright across the
-codebase and block failures. Incremental strict checking MAY follow a widening
-plan.
+Module variables MUST be annotated.
 
-Prefer frozen dataclasses unless mutation is needed, `NamedTuple` for tuple
-behavior, `TypedDict` for known dictionary shapes and `Protocol` for structural
-interfaces.
+Annotating private helpers too is RECOMMENDED.
+
+`from __future__ import annotations` is RECOMMENDED.
+
+From Python 3.9, code SHOULD use built-in generics, and from 3.10 explicit
+`X | None`.
+
+Earlier targets MUST use compatible `typing` forms or deferred annotations.
+
+Callers MUST handle absence.
+
+`Any` SHOULD be reserved for genuine boundaries.
+
+`Any` MUST NOT be used to mask mismatches.
+
+Type suppressions MUST identify the error code and explain why.
+
+Teams SHOULD run mypy or pyright across the codebase, and block failures.
+
+Incremental strict checking MAY follow a plan to widen coverage.
+
+Frozen dataclasses are RECOMMENDED, unless mutation is needed.
+
+`NamedTuple` SHOULD be used for tuple behavior, `TypedDict` for known
+dictionary shapes, and `Protocol` for structural interfaces.
 
 ## Documentation and comments
 
-Public modules, classes, functions and methods MUST have triple-double-quoted
-docstrings. Document unclear private helpers too. Keep one-line commands on one
-line. Longer entries require a summary, blank line, detail and closing quotes
-alone. Use Google-style `Args:`, `Returns:` and `Raises:`. Summarize module
-contents and class purpose, documenting otherwise undocumented public attributes
-under `Attributes:`.
+Public modules, classes, functions.
 
-Comments MUST explain non-obvious reasons. Keep block sentences current,
-separate sparse inline comments by two spaces and identify unfinished work with
-a named work marker (`# TODO(alex): Handle retries`). Never commit commented-out
-code.
+Methods MUST have triple-double-quoted docstrings.
+
+Unclear private helpers SHOULD be documented too.
+
+One-line docstrings SHOULD stay on one line.
+
+Longer docstrings MUST have a summary, a blank line, details, and closing
+quotes alone on a line.
+
+Docstrings SHOULD use Google-style `Args:`, `Returns:`, and `Raises:`
+sections.
+
+Docstrings SHOULD summarize module contents and class purpose.
+
+Public attributes that are otherwise undocumented SHOULD be documented under
+`Attributes:`.
+
+Comments MUST explain non-obvious reasons.
+
+Block comment sentences SHOULD be kept current.
+
+Sparse inline comments SHOULD be separated by two spaces.
+
+Unfinished work SHOULD be identified with a named work marker, such as
+`# TODO(alex): Handle retries`.
+
+Commented-out code MUST NOT be committed.
 
 ## Project structure and tooling
 
-Projects MUST use `pyproject.toml` for metadata and dependencies and isolated
-virtual environments. Applications MUST commit a lock file. Prefer uv and pin
-the exact interpreter. Distributable libraries SHOULD use `src/` with sibling
-`tests/`. Standalone applications MAY use flat layouts.
+Projects MUST use `pyproject.toml` for metadata and dependencies.
 
-Prefer Ruff linting. Lint, formatting and type checks SHOULD each gate CI and
-run as local hooks. Prefer pytest for new tests. Existing unittest suites MAY
-stay. Consistently name tests `test_<module>.py` or `<module>_test.py`
-(REQUIRED).
+Projects MUST use isolated virtual environments.
+
+Applications MUST commit a lock file.
+
+uv is RECOMMENDED.
+
+The exact interpreter version SHOULD be pinned.
+
+Distributable libraries SHOULD use a `src/` layout with a sibling `tests/`
+directory.
+
+Standalone applications MAY use flat layouts.
+
+Ruff linting is RECOMMENDED.
+
+Lint, formatting.
+
+Type checks SHOULD each gate CI and run as local hooks.
+
+pytest is RECOMMENDED for new tests.
+
+Existing unittest suites MAY stay.
+
+Test files MUST be named consistently, as `test_<module>.py` or
+`<module>_test.py`.

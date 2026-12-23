@@ -1,84 +1,138 @@
 # TS-24: User Manuals
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-24 for AI agents.
 
-Apply when planning, writing, localizing, or maintaining end-user guidance.
-Consult the full standard for details, examples, and exceptions. The full
+Apply when planning, writing, localizing, or maintaining end-user guidance. You
+SHOULD consult the full standard for details, examples, and exceptions. The full
 standard takes precedence over this summary.
 
-Do not invent product behavior, interface labels, or support trends. Flag
-missing version, audience, and workflow details for clarification.
+You MUST NOT invent product behavior, interface labels, or support trends. You
+SHOULD flag missing version, audience, and workflow details for clarification.
 
 Source: https://kieranpotts.com/standards/024
 -->
 
-A user manual helps people accomplish tasks with a finished product. TS-25
-covers technical documentation more broadly.
+A user manual helps people accomplish tasks with a finished product.
+
+TS-25 (Technical Documentation) covers technical documentation more broadly.
 
 ## Scope
 
-Identify the reader regardless of format or delivery channel. This standard
-applies where end users are distinct from developers. A self-explanatory
-product may need no separate manual.
+Authors SHOULD identify the reader, regardless of format or delivery channel.
+
+This standard applies where end users are distinct from developers.
+
+A self-explanatory product may need no separate manual.
 
 ## Audience
 
-Organize around tasks. Assume readers may be new, returning after time away,
+Manuals SHOULD be organized around tasks.
+
+Authors SHOULD assume readers may be new, returning after time away,
 frustrated, reading in another language, on a phone, or using assistive
-technology. Document genuine complexity, learning curves, and serious
-consequences. Avoid restating obvious controls.
+technology.
+
+Manuals SHOULD document genuine complexity, learning curves, and serious
+consequences.
+
+Manuals SHOULD NOT restate obvious controls.
 
 ## Structure
 
-Separate short getting-started paths, task guides, conceptual explanations,
-exhaustive reference, and troubleshooting or FAQs. Keep top-level categories
-few and goal-based. Provide search beyond a handful of pages and cross-link
-prerequisites.
+A manual SHOULD separate short getting-started paths, task guides, conceptual
+explanations, exhaustive reference, and troubleshooting or FAQs.
+
+Top-level categories SHOULD be few and goal-based.
+
+Manuals SHOULD provide search beyond a handful of pages.
+
+Manuals SHOULD cross-link prerequisites.
 
 ## Task-based writing
 
-Title each guide with one desired outcome. Lead with necessary prerequisites
-and get straight to the steps. Start each step with an imperative verb and give
-one concrete action. Explain branches where the paths diverge.
+Each guide SHOULD be titled with one desired outcome.
+
+Each guide SHOULD lead with the necessary prerequisites, and get straight to
+the steps.
+
+Each step SHOULD start with an imperative verb and give one concrete action.
+
+A guide SHOULD explain branches at the points where paths diverge.
 
 ## In-product help versus standalone manuals
 
-Explain immediate choices, fields, and consequences in place. Link out to
-longer procedures or concepts. Mention useful contextual help in standalone
-guides without duplicating procedures.
+In-product help SHOULD explain immediate choices, fields, and consequences in
+place.
+
+In-product help SHOULD link out to longer procedures or concepts.
+
+Standalone guides SHOULD mention useful contextual help, without duplicating
+its procedures.
 
 ## Visuals
 
-Use screenshots for hard-to-locate elements. Crop tightly to stable regions and
-review images with interface changes. Screenshots and diagrams MUST have
-equivalent alternative text. Recordings MUST include equivalent text, with
-captions and a transcript at minimum.
+Screenshots SHOULD be used for hard-to-locate elements.
+
+Screenshots SHOULD be cropped tightly to stable regions.
+
+Images SHOULD be reviewed when the interface changes.
+
+Screenshots and diagrams MUST have equivalent alternative text.
+
+Recordings MUST include equivalent text, with captions and a transcript at
+minimum.
 
 ## Troubleshooting and FAQs
 
-Index problems by visible symptom. End with a fix, retry, or escalation contact
-and information to provide. Use actual frequently asked questions, verified
-against support volume where possible. Promote substantial recurring issues to
-dedicated guides.
+Problems SHOULD be indexed by visible symptom.
+
+Each entry SHOULD end with a fix, a retry, or an escalation contact and the
+information to provide.
+
+FAQs SHOULD use actual frequently asked questions, verified against support
+volume where possible.
+
+Substantial recurring issues SHOULD be promoted to dedicated guides.
 
 ## Versioning and maintenance
 
-Update affected pages in the same change as product behavior or include a
-release checkpoint for documentation owners. When multiple versions coexist,
-pages MUST identify their version. Avoid mixing versions. Remove or mark
-obsolete pages and review stable content periodically.
+Affected pages SHOULD be updated in the same change as the product behavior.
+
+Alternatively, the change SHOULD include a release checkpoint for documentation
+owners.
+
+When multiple versions coexist, pages MUST identify their version.
+
+Pages SHOULD NOT mix versions.
+
+Obsolete pages SHOULD be removed or marked.
+
+Stable content SHOULD be reviewed periodically.
 
 ## Localization
 
-Use short, simple sentences, consistent terminology, and accurate UI labels.
-Avoid idioms and cultural assumptions. Allow for translated text expansion in
-layouts and visuals. Prioritize onboarding and common troubleshooting when
-resources are limited.
+Manuals SHOULD use short, simple sentences, consistent terminology, and
+accurate UI labels.
+
+Manuals SHOULD NOT use idioms or cultural assumptions.
+
+Layouts and visuals SHOULD allow for the expansion of translated text.
+
+When resources are limited, teams SHOULD prioritize onboarding and common
+troubleshooting.
 
 ## Feedback and metrics
 
-Collect page feedback and review usage routinely. Investigate unsuccessful
-searches for missing terms or content and busy pages with high bounce rates for
-unanswered questions. Escalate recurring product problems to engineering and
-use findings to revise the manual.
+Teams SHOULD collect page feedback, and review usage routinely.
+
+Teams SHOULD investigate unsuccessful searches for missing terms or content.
+
+Teams SHOULD investigate busy pages with high bounce rates for unanswered
+questions.
+
+Teams SHOULD escalate recurring product problems to engineering.
+
+Teams SHOULD use findings to revise the manual.

@@ -1,41 +1,50 @@
 # TS-2: Software Design Philosophy
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-2 for AI agents.
 
 Apply when designing or assessing software and weighing competing quality
-attributes. Consult the full standard for details, examples, and exceptions.
-The full standard takes precedence over this summary.
+attributes. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not invent user needs or acceptable failure rates. Flag missing or ambiguous
-quality priorities for clarification.
+You MUST NOT invent user needs or acceptable failure rates. You SHOULD flag
+missing or ambiguous quality priorities for clarification.
 
 Source: https://kieranpotts.com/standards/002
 -->
 
 Software quality combines users' experience of a running system with the team's
-ability to evolve it confidently. Invest in both throughout development.
+ability to evolve it confidently.
+
+Teams SHOULD invest in both throughout development.
 
 ## Introduction
 
-Nine interdependent qualities guide software design. The first five concern
-external quality. The last four govern the internal design that sustains that
-outer quality.
+Nine interdependent qualities guide software design.
+
+The first five concern external quality, which users experience directly.
+
+The last four concern the internal design that sustains that external quality.
 
 ### 1. Functional completeness
 
 Each software release MUST meet its agreed specification.
 
-Start a new software project with a narrow working feature set, keep code and
-requirements in step through continuous integration and delivery, and use
-feedback from real users as the primary driver for further increments of
+A new software project SHOULD start with a narrow working feature set.
+
+Code and requirements SHOULD be kept in step through continuous integration and
+delivery.
+
+Feedback from real users SHOULD be the primary driver for further increments of
 product development.
 
-Measure whether features actually help users accomplish their goals, for example
-through A/B tests.
+Teams SHOULD measure whether features help users accomplish their goals, for
+example through A/B tests.
 
-Invest more in up-front design where changing things later will be costly,
-eg. due to regulatory constraints.
+Teams SHOULD invest more in up-front design where changing things later would
+be costly, for example because of regulatory constraints.
 
 ### 2. Functional correctness
 
@@ -44,155 +53,200 @@ Systems MUST maintain valid state.
 Systems MUST recover to valid state after errors, for example through rollback
 or safe degradation.
 
-Edge cases MUST never leave state invalid.
+Edge cases MUST NOT leave state invalid.
 
-Implementation of eventual consistency MUST NOT result in temporary invalid
+An implementation of eventual consistency MUST NOT result in temporary invalid
 state.
 
-Minimize mutable state. Copies MAY exist but SHOULD NOT accept independent
-writes to the same facts, except to solve specific problems.
+Mutable state SHOULD be minimized.
 
-To guarantee correctness, derived values SHOULD be mostly calculated on demand.
+Copies of data MAY exist.
+
+They SHOULD NOT accept independent writes to the same facts, except to solve
+specific problems.
+
+To guarantee correctness, derived values SHOULD mostly be calculated on demand.
 
 Caching SHOULD be a deliberate optimization of an already correct design.
 
 All component boundaries MUST validate inputs, including internal calls,
-messages, and database results. Public interfaces of internal components MUST
-defend against misuse.
+messages, and database results.
+
+Public interfaces of internal components MUST defend against misuse.
 
 ### 3. Runtime quality
 
-Specify measurable acceptance criteria for non-functional requirements up front.
+Measurable acceptance criteria for non-functional requirements SHOULD be
+specified up front.
 
-Design for expected loads, security, and compliance requirements across layers
-from the outset. Retrofitting these constraints can force extensive redesign.
+Designs SHOULD account for expected loads, security, and compliance
+requirements across all layers from the outset, because retrofitting these
+constraints can force extensive redesign.
 
 ### 4. Reliability
 
-Specify and test reliability targets.
+Reliability targets SHOULD be specified and tested.
 
 Systems MUST anticipate and contain failures, including security breaches.
 
-Discover failure modes actively.
+Teams SHOULD actively discover failure modes.
 
-Check contracts and fail fast at the source.
+Components SHOULD check contracts and fail fast at the source of a fault.
 
-Monitor production.
+Teams SHOULD monitor production.
 
-Provide useful feedback during service degradation. Plan recovery to full
-service.
+Systems SHOULD provide useful feedback to users during service degradation.
 
-Consider also: supervision and restart, redundancy, replication, timeouts,
-retries, asynchronous messaging, and limited rollouts.
+Teams SHOULD plan recovery to full service.
+
+Techniques to consider include supervision and restart, redundancy,
+replication, timeouts, retries, asynchronous messaging, and limited rollouts.
 
 ### 5. Usability
 
-Responsiveness, learnability, error protection, and inclusivity MUST inform the
-architecture.
+Responsiveness, learnability, error protection.
 
-User feedback MUST be prompt and clear. User interfaces MUST be intuitive.
-Correct usage of the software MUST NOT depend on users reading tutorials and
+Inclusivity MUST inform the architecture.
+
+User feedback MUST be prompt and clear.
+
+User interfaces MUST be intuitive.
+
+Correct usage of the software MUST NOT depend on users reading tutorials or
 other out-of-band documentation.
 
-Support different abilities, devices, and contexts with testable accessibility
-criteria.
+Systems SHOULD support different abilities, devices, and contexts, with
+testable accessibility criteria.
 
-Prevent invalid actions, offer undo operations, and reserve user confirmation
-for irreversible actions.
+Systems SHOULD prevent invalid actions and offer undo operations.
 
-Explain errors, consequences, and next steps.
+User confirmation SHOULD be reserved for irreversible actions.
 
-Components, including APIs, MUST behave as users expect.
+Systems SHOULD explain errors, their consequences, and next steps.
+
+Components, including APIs, MUST behave as their users expect.
 
 ### 6. Habitability
 
-Design for human comprehension. Use clear names, cohesive parts, familiar
-patterns, and regular incremental maintenance.
+Habitability is how easily people can live and work in a codebase.
 
-Preserve rationale through documentation, runbooks, issue histories, and tests.
+Designs SHOULD favor human comprehension, through clear names, cohesive parts,
+familiar patterns, and regular incremental maintenance.
+
+Teams SHOULD preserve rationale through documentation, runbooks, issue
+histories, and tests.
 
 Design and documentation MUST account for how many people could leave a project
-before critical knowledge disappears — the "bus factor". Rotate code ownership
-to test whether newcomers can work safely from durable records.
+before critical knowledge disappears. This number is known as the "bus factor".
+
+Teams SHOULD rotate code ownership, to test whether newcomers can work safely
+from durable records.
 
 ### 7. Conceptual integrity
 
-New capabilities MUST fit the shared conceptual framework.
+New capabilities MUST fit the shared conceptual framework of the system.
 
-Carry domain vocabulary and relationships through interfaces, data, code, and
-documentation.
+Domain vocabulary and relationships SHOULD carry through interfaces, data,
+code, and documentation.
 
-Limit technologies and patterns.
+Teams SHOULD limit the technologies and patterns in use.
 
-Reinforce conventions through review and automation.
+Conventions SHOULD be reinforced through review and automation.
 
-Keep independent teams aligned.
+Independent teams SHOULD stay aligned.
 
 ### 8. Modifiability
 
-Minimize time, effort, and risk across extension, maintenance, migration,
-deployment, and rollback.
+Designs SHOULD minimize time, effort, and risk across extension, maintenance,
+migration, deployment, and rollback.
 
-Keep the architecture predictable while allowing it to evolve.
+The architecture SHOULD stay predictable while it evolves.
 
-Plan significant constraints early.
+Significant constraints SHOULD be planned early.
 
 Components delivering current functionality SHOULD stay lightweight.
 
-Meet changing functional requirements by refactoring where possible. Rewrites
-risk losing accumulated knowledge, but may be warranted when no incremental
-path remains.
+Teams SHOULD meet changing functional requirements by refactoring where
+possible.
+
+A rewrite risks losing accumulated knowledge.
+
+A rewrite MAY be warranted when no incremental path remains.
 
 ### 9. Simplicity
 
 Design MUST be continuous.
 
-Watch for scattered edits, high cognitive load, and unpredictable consequences.
+Teams SHOULD watch for scattered edits, high cognitive load, and unpredictable
+consequences, which are signs of growing complexity.
 
-You MUST identify the form of complexity before managing it. Distinguish
-interface from implementation, essential domain complexity from accidental
-design complexity, and global inconsistency from local clutter.
+Teams MUST identify the form of complexity before managing it.
 
-Challenge requirements early and reduce accidental complexity as the domain
-grows.
+The forms to distinguish are interface versus implementation, essential domain
+complexity versus accidental design complexity, and global inconsistency versus
+local clutter.
 
-Align interfaces and implementation through domain modeling.
+Teams SHOULD challenge requirements early.
 
-Build only what today's problem justifies. Prefer small, revisable solutions.
-Avoid speculative optimization.
+Teams SHOULD reduce accidental complexity as the domain grows.
 
-Organizations SHOULD favor a narrow range of mature tools in most domains. New
-tools SHOULD solve persistent unmet needs.
+Interfaces and implementation SHOULD be aligned through domain modeling.
 
-Manage coupling deliberately. Examine runtime dependencies, coordinated changes,
-shared meanings, and overlapping solutions. Remove incidental dependencies.
-Check direction, timing, shared data, and control flow.
+Teams SHOULD build only what today's problem justifies, preferring small,
+revisable solutions.
 
-Widely used dependencies SHOULD have small, stable interfaces. Hide volatile
-details such as database schemas.
+Teams SHOULD NOT optimize speculatively.
 
-You MUST balance abstraction against the indirection it adds. Abstract only when
-the complexity hidden exceeds the cost of the abstraction.
+Organizations SHOULD favor a narrow range of mature tools in most domains.
 
-Long-lived systems MUST continuously measure and reduce complexity. Track a few
-warning signs such as coupling and cyclomatic complexity. DORA metrics SHOULD
-form a baseline covering deployment frequency, change lead time, change failure
-rate, and failed deployment recovery time. Include developer judgment.
+New tools SHOULD solve persistent unmet needs.
+
+Teams SHOULD manage coupling deliberately, by examining runtime dependencies,
+coordinated changes, shared meanings, and overlapping solutions.
+
+Incidental dependencies SHOULD be removed.
+
+Dependencies SHOULD be checked for direction, timing, shared data, and control
+flow.
+
+Widely used dependencies SHOULD have small, stable interfaces.
+
+Volatile details, such as database schemas, SHOULD be hidden.
+
+Teams MUST balance abstraction against the indirection it adds.
+
+An abstraction SHOULD be introduced only when the complexity it hides exceeds
+the cost of the abstraction.
+
+Long-lived systems MUST continuously measure and reduce complexity.
+
+Teams SHOULD track a few warning signs, such as coupling and cyclomatic
+complexity.
+
+DORA metrics SHOULD form a baseline. These are deployment frequency, change
+lead time, change failure rate, and failed deployment recovery time.
+
+Measurements SHOULD be complemented by developers' judgment.
 
 ## Trade-offs
 
-Correctness SHOULD generally be protected above all.
+Correctness SHOULD generally be protected above all other qualities.
 
-Seek designs that improve competing qualities. Otherwise follow priorities
-negotiated with business stakeholders and recorded in requirements.
+Teams SHOULD seek designs that improve competing qualities together.
 
-Unanticipated conflicts or disproportionate costs SHOULD go to all stakeholders.
-Record the compromise and reasoning.
+Otherwise, teams SHOULD follow the priorities that were negotiated with business
+stakeholders and recorded in the requirements.
+
+Unanticipated conflicts, or disproportionate costs, SHOULD be raised with all
+stakeholders.
+
+The resulting compromise and its reasoning SHOULD be recorded.
 
 ## Good enough
 
-A design suffices when the team can change both interface and implementation
-quickly and safely at the required rate.
+A design is good enough when the team can change both its interface and its
+implementation quickly and safely, at the required rate.
 
-Check throughput alongside stability, and stop investing when further gains
-no longer justify the cost.
+Teams SHOULD check throughput alongside stability.
+
+Teams SHOULD stop investing when further gains no longer justify the cost.

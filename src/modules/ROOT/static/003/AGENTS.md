@@ -1,14 +1,16 @@
 # TS-3: Design Docs
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-3 for AI agents.
 
 Apply when documenting architecture, reviewing technical decisions or auditing
-an implementation. Consult the full standard for details, examples, and
-exceptions. The full standard takes precedence over this summary.
+an implementation. You SHOULD consult the full standard for details, examples,
+and exceptions. The full standard takes precedence over this summary.
 
-Do not invent production topology, review outcomes or rejected alternatives.
-Flag missing or ambiguous evidence for clarification.
+You MUST NOT invent production topology, review outcomes or rejected
+alternatives. You SHOULD flag missing or ambiguous evidence for clarification.
 
 Source: https://kieranpotts.com/standards/003
 Reference implementation: https://github.com/kieranpotts/design
@@ -17,123 +19,177 @@ Reference implementation: https://github.com/kieranpotts/audits
 -->
 
 Design artifacts capture architecture, technical reasoning, and structural
-health above the level of code.
+health at a level above the code.
 
-Keep externally observable requirements separately, in the software requirements
+Externally observable requirements belong in the software requirements
 specification (SRS), not in the design docs.
 
 ## Overview
 
-Maintain at least three types of design artifact:
+Teams SHOULD maintain at least three types of design artifact.
 
-* living design docs;
-* a chronological archive of decisions (RFCs and/or ADRs)l and
-* independent architecture audits.
+The first type is living design docs, which describe the system as it is.
 
-Standalone components SHOULD keep these artifacts close to the code. Large
-systems spanning multiple repositories SHOULD keep design artifacts in separate
-repositories.
+The second type is a chronological archive of decisions, in the form of
+requests for comments (RFCs) or architecture decision records (ADRs).
+
+The third type is independent architecture audits.
+
+Standalone components SHOULD keep these artifacts close to the code.
+
+Large systems that span multiple repositories SHOULD keep design artifacts in
+separate repositories.
 
 ## Design docs
 
-Trunk MUST describe current production. Merge changes only once corresponding
-code and configuration are live.
+The trunk branch MUST describe the current production system.
 
-Keep descriptions decision-free.
+Changes to the design docs SHOULD merge only once the corresponding code and
+configuration are live.
 
-Significant decisions MUST be linked to their RFCs/ADRs.
+Design docs SHOULD describe the system without recording decisions.
 
-Organize design docs into views: the landscape (conceptual), responsibilities
-and relationships (logical), code organization (development), runtime
-interactions (process), deployments (physical), and versioned stack (technical).
+Significant decisions MUST be linked to their RFCs or ADRs.
 
-Trace key flows in scenarios and describe shared concepts once.
+Design docs SHOULD be organized into views.
 
-Include a concise technical glossary. (Domain definitions belong in the SRS
-and MAY be summarized with links back, instead.)
+The conceptual view describes the landscape. The logical view describes
+responsibilities and relationships. The development view describes code
+organization. The process view describes runtime interactions. The physical
+view describes deployments. The technical view describes the versioned stack.
+
+Key flows SHOULD be traced in scenarios.
+
+Shared concepts SHOULD be described once.
+
+Design docs SHOULD include a concise technical glossary.
+
+Domain definitions belong in the SRS. The design docs MAY summarize them, with
+links back to the SRS.
 
 ## Requests for comments (RFCs)
 
 Each RFC MUST cover one atomic decision.
 
-An RFC MAY reference or generate narrower architecture decision records (ADRs).
+An RFC MAY reference or generate narrower ADRs.
 
-Use an RFC for uncertainty, contention, senior input, overlooked cross-cutting
-concerns, institutional memory, or effects on multiple technical stakeholders.
+An RFC SHOULD be used when there is uncertainty, contention, a need for senior
+input, an overlooked cross-cutting concern, a need for institutional memory, or
+effects on multiple technical stakeholders.
 
-Skip obvious uncontested designs.
+An RFC SHOULD NOT be written for obvious, uncontested designs.
 
-Start with the business problem and a small group of relevant engineers. Explore
-options together. Time-box any prototypes, use realistic workloads,s and record
-negative as well as positive results.
+An RFC SHOULD start with the business problem and a small group of relevant
+engineers.
 
-Write conversationally. Aim for 1–3 pages for bounded improvements, or 10–20 for
-larger designs. Split much longer proposals.
+The group SHOULD explore options together.
 
-Recommended order, with deliberate omissions or additions allowed, is:
+Prototypes SHOULD be time-boxed.
+
+Prototypes SHOULD use realistic workloads.
+
+Negative results SHOULD be recorded as well as positive ones.
+
+An RFC SHOULD be written conversationally.
+
+An RFC for a bounded improvement SHOULD run to 1–3 pages.
+
+One for a larger design SHOULD run to 10–20 pages.
+
+A much longer proposal SHOULD be split.
+
+The recommended order of an RFC's content is below. An RFC MAY deliberately
+omit or add sections.
 
 1. Establish objective context and scope.
 2. List goals and explicit non-goals.
 3. Explain the design from overview to detail.
-4. Weigh serious alternatives. Rejections MUST have reasons.
-5. Address cross-cutting obligations. (Link companion RFCs if appropriate.)
+4. Weigh serious alternatives. Every rejection MUST have reasons.
+5. Address cross-cutting obligations, linking companion RFCs if appropriate.
 
-Classify each RFC as covering one of: architecture, process, technology, or
-tooling.
+Each RFC SHOULD be classified as covering one of: architecture, process,
+technology, or tooling.
 
-Move an RFC from "draft" state via "proposed" to "accepted" or "rejected", then
-from "accepted" to "implemented". An accepted RFC is authorized for
-implementation. An RFC may also be "superseded" by a later one.
+An RFC moves from "draft" through "proposed" to either "accepted" or
+"rejected".
 
-Preserve rejected proposals permanently.
+An accepted RFC then moves to "implemented". An accepted RFC is authorized for
+implementation.
+
+An RFC MAY later become "superseded" by a newer RFC.
+
+Rejected proposals SHOULD be preserved permanently.
 
 Every RFC SHOULD have a separate discussion thread for all review feedback.
-Reserve pull request comments for document edits. Seek affected stakeholders
-and specialists directly, without blocking on wider review.
 
-Explain rejections with evidence of immaturity, poor wider fit, overriding
-constraints, or failed evaluation.
+Pull request comments SHOULD be reserved for document edits.
 
-Accepted RFCs MUST reflect design changes before shipment.
+Authors SHOULD seek out affected stakeholders and specialists directly,
+without blocking on wider review.
 
-Do not delete RFCs. Implemented and rejected RFCs SHOULD be treated as immutable.
+A rejection SHOULD be explained with evidence of immaturity, poor wider fit,
+overriding constraints, or failed evaluation.
 
-Revisit decisions through new RFCs. Maintain links to amendments.
+Design changes from accepted RFCs MUST be reflected in the design docs before
+shipment.
+
+An RFC MUST NOT be deleted.
+
+Implemented and rejected RFCs SHOULD be treated as immutable.
+
+A decision SHOULD be revisited through a new RFC, with links maintained to the
+amendments.
 
 ## Architecture audits
 
-Assess the as-built system independently of intended architecture.
+An audit SHOULD assess the as-built system independently of the intended
+architecture.
 
-Avoid reporting documentation drift.
+An audit SHOULD NOT report documentation drift.
 
-Prioritize findings, cite files and lines, and describe observed costs.
+An audit SHOULD prioritize findings, cite files and lines, and describe
+observed costs.
 
-A finding MAY suggest a fix but SHOULD NOT develop a replacement design.
+A finding MAY suggest a fix.
 
-Include security and privacy review, or handle threat modeling separately in
-a risk register.
+A finding SHOULD NOT develop a replacement design.
+
+An audit SHOULD include security and privacy review.
+
+Alternatively, that review SHOULD be handled separately through threat modeling
+in a risk register.
 
 ## Format and tooling
 
-Use version control once collaborative drafts stabilize.
+Documents SHOULD move into version control once collaborative drafts
+stabilize.
 
-Record repository links to canonical shared documents.
+Version control SHOULD record links to canonical shared documents.
 
-Prefer lightweight markup, Markdown for shorter documents and AsciiDoc for
-structured ones.
+Lightweight markup SHOULD be preferred: Markdown for shorter documents and
+AsciiDoc for structured ones.
 
-Author diagrams as text where practical and treat exports as secondary.
+Diagrams SHOULD be authored as text where practical, with exports treated as
+secondary.
 
-Give each document a descriptive name and creation date and follow local
-sequencing.
+Each document SHOULD have a descriptive name and creation date.
+
+Each document SHOULD follow the local numbering sequence.
 
 ## Best practices
 
-Keep artifacts discoverable.
+Artifacts SHOULD be kept discoverable.
 
-Link requirements, decisions and prototypes.
+Requirements, decisions.
 
-Engage specialists early, capture durable trade-offs, reconcile production drift
-before the next merge, and avoid duplicating code.
+Prototypes SHOULD be linked.
 
-Revisit old RFCs after a year or two to learn from outcomes.
+Teams SHOULD engage specialists early.
+
+Teams SHOULD capture durable trade-offs.
+
+Teams SHOULD reconcile drift from production before the next merge.
+
+Teams SHOULD NOT duplicate code in design artifacts.
+
+Teams SHOULD revisit old RFCs after a year or two to learn from outcomes.

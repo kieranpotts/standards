@@ -1,257 +1,374 @@
 # TS-26: Technical Writing Style Guide
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-26 for AI agents.
 
 Apply when writing, editing, or reviewing technical prose in any source format.
-Consult the full standard for details, examples, and exceptions. The full
-standard takes precedence over this summary.
+You SHOULD consult the full standard for details, examples, and exceptions. The
+full standard takes precedence over this summary.
 
-Do not invent terminology, citations, or publication dates. Flag unclear
-audience expectations and house conventions for clarification.
+You MUST NOT invent terminology, citations, or publication dates. You SHOULD
+flag unclear audience expectations and house conventions for clarification.
 
 Source: https://kieranpotts.com/standards/026
 -->
 
-Use this alphabetical reference for prose. TS-25 covers documentation structure
-and lifecycle. TS-27 and TS-28 cover source markup.
+This standard is an alphabetical reference for writing prose in technical
+documents.
+
+TS-25 (Technical Documentation) covers documentation structure and lifecycle.
+
+TS-27 (Markdown) and TS-28 (AsciiDoc) cover source markup.
 
 ## "a", "an"
 
-Choose by sound, including before abbreviations.
+Writers SHOULD choose "a" or "an" by sound, including before abbreviations.
 
 ## Abbreviations and acronyms
 
-Expand unfamiliar terms once with the short form in parentheses. Avoid invented
-abbreviations, periods in capitals, and unnecessary articles before standalone
-acronyms.
+Writers SHOULD expand an unfamiliar term once, with the short form in
+parentheses.
+
+Writers SHOULD NOT invent abbreviations.
+
+Writers SHOULD NOT use periods in capitalized abbreviations.
+
+Writers SHOULD NOT use unnecessary articles before standalone acronyms.
 
 ## Active voice
 
-Prefer active voice. Name the actor.
+Writers SHOULD prefer active voice.
+
+Writers SHOULD name the actor.
 
 ## Admonitions
 
-Use sparingly. NOTE adds context, TIP offers shortcuts, IMPORTANT conveys
-essentials, WARNING flags serious harm, and CAUTION flags lesser risks.
+Writers SHOULD use admonitions sparingly.
+
+NOTE adds context. TIP offers shortcuts. IMPORTANT conveys essentials. WARNING
+flags serious harm. CAUTION flags lesser risks.
 
 ## Apostrophes
 
-Write Chris's, servers', APIs, 2020s, and three weeks' notice.
+Writers SHOULD write Chris's, servers', APIs, 2020s, and three weeks' notice.
 
 ## Attributions
 
-Name sources. State claims directly when no citation is needed.
+Writers SHOULD name sources.
+
+Where no citation is needed, writers SHOULD state claims directly.
 
 ## Citations
 
-Prefer superscript numbers with bidirectional note links. Use parenthetical
-author and year for bibliography citations. Give author, known year in
-parentheses, italic title, and publication. List two or three surnames, then
-use the first plus "et al." for larger groups. Identify anthology editors.
+Superscript numbers with bidirectional note links are RECOMMENDED.
 
-Bibliographies MUST sort by surname or organization, ignoring leading articles,
-then title. Generally cite publishers for blogs and news. Add journal issue and
-pages. Link titles online and append full URLs in print.
+Bibliography citations SHOULD use a parenthetical author and year.
+
+A bibliography entry SHOULD give the author, the known year in parentheses, an
+italic title, and the publication.
+
+For two or three authors, the entry SHOULD list the surnames.
+
+For larger groups, it SHOULD use the first surname plus "et al."
+
+Entries SHOULD identify anthology editors.
+
+Bibliographies MUST sort by surname or organization, ignoring leading
+articles, and then by title.
+
+Writers SHOULD generally cite publishers for blogs and news.
+
+Writers SHOULD add journal issue and pages.
+
+Online, titles SHOULD be linked.
+
+In print, full URLs SHOULD be appended.
 
 ## Code blocks
 
-Specify language where possible. Keep lines narrow. Omit shell prompts unless
-showing output too. Copied multiline commands MUST escape newlines with
-trailing backslashes.
+Code blocks SHOULD specify the language where possible.
+
+Lines SHOULD be kept narrow.
+
+Shell prompts SHOULD be omitted, unless the block also shows output.
+
+Copied multiline commands MUST escape newlines with trailing backslashes.
 
 ## Collective nouns
 
-Use singular for groups acting together and for data. Use plural for individual
-members. Stay consistent.
+Writers SHOULD use the singular for groups acting together and for data.
+
+Writers SHOULD use the plural for individual members.
+
+Writers SHOULD stay consistent.
 
 ## Colons
 
-Reserve for short inline lists, single-word example labels, and bold key-value
-labels. End sentences introducing blocks with periods.
+Colons SHOULD be reserved for short inline lists, single-word example labels,
+and bold key-value labels.
+
+Sentences that introduce blocks SHOULD end with periods.
 
 ## Commas
 
-Use serial commas and commas after introductory clauses. Avoid comma splices.
+Writers SHOULD use serial commas, and commas after introductory clauses.
+
+Writers SHOULD NOT write comma splices.
 
 ## Contractions
 
-Use where natural.
+Writers MAY use contractions where natural.
 
 ## Dangling participles
 
-Match the opening phrase's actor to the sentence subject.
+The actor in an opening phrase SHOULD match the sentence subject.
 
 ## Dashes
 
-Use unspaced en dashes for ranges and occasional spaced em dashes for asides.
+Writers SHOULD use unspaced en dashes for ranges, and occasional spaced em
+dashes for asides.
 
 ## Dates and times
 
-Use ISO dates and 24-hour time. Where necessary use forms like 2:30pm and 1am
-consistently.
+Writers SHOULD use ISO dates and 24-hour time.
+
+Where necessary, writers MAY use forms like 2:30pm and 1am, consistently.
 
 ## eg. and ie.
 
-Write "eg." and "ie." without following commas, or spell out.
+Writers SHOULD write "eg." and "ie." without following commas, or spell them
+out.
 
 ## Emphasis (bold and italics)
 
-Bold controls, defined terms, and list lead-ins. Italicize individual words
-sparingly. Avoid stacked emphasis.
+Bold SHOULD mark controls, defined terms, and list lead-ins.
+
+Writers SHOULD italicize individual words sparingly.
+
+Writers SHOULD NOT stack emphasis.
 
 ## Exclamation marks
 
-Avoid entirely.
+Writers SHOULD NOT use exclamation marks.
 
 ## Figures, tables, and examples
 
-Reference numbers or captions instead of positions. Pair examples one per line,
-✅ first and ❌ marking every bad example.
+Text SHOULD reference figure numbers or captions instead of positions.
+
+Examples SHOULD be paired, one per line, with ✅ first, and ❌ marking every bad
+example.
 
 ## Filler words
 
-Cut padding and shorten wordy phrases.
+Writers SHOULD cut padding and shorten wordy phrases.
 
 ## Footnotes and endnotes
 
-Number throughout the document. Provide more than a URL (REQUIRED).
+Notes SHOULD be numbered throughout the document.
+
+A note MUST provide more than a URL.
 
 ## Foreign words
 
-Italicize unassimilated expressions. Check dictionaries for loanwords.
+Writers SHOULD italicize unassimilated foreign expressions.
+
+Writers SHOULD check dictionaries for loanwords.
 
 ## Gerunds
 
-Use possessives before gerunds when emphasizing the action.
+Writers SHOULD use possessives before gerunds when emphasizing the action.
 
 ## Grammatical person
 
-Address readers as "you". Reserve "we" for author or team positions.
+Writers SHOULD address readers as "you".
+
+"We" SHOULD be reserved for the positions of the author or team.
 
 ## Headings
 
-Use descriptive sentence case through level four without skipped levels or
-inline styling. Reserve heading questions for FAQs.
+Headings SHOULD be descriptive and in sentence case.
+
+Headings SHOULD go no deeper than level four.
+
+Headings SHOULD NOT skip levels.
+
+Headings SHOULD NOT have inline styling.
+
+Question headings SHOULD be reserved for FAQs.
 
 ## Hyphenation
 
-Hyphenate ambiguous preceding modifiers. Exempt following modifiers, -ly
-adverbs, and numeral-unit pairs. Close established compounds.
+Writers SHOULD hyphenate ambiguous preceding modifiers.
+
+Following modifiers, -ly adverbs, and numeral-unit pairs are exempt.
+
+Established compounds SHOULD be closed.
 
 ## Inclusive language
 
-Prefer accepted neutral terms, singular "they", and people's own pronouns.
+Writers SHOULD prefer accepted neutral terms, singular "they", and people's own
+pronouns.
 
 ## Instructional steps
 
-Sequence chronologically with device-independent verbs.
+Steps SHOULD be sequenced chronologically, using device-independent verbs.
 
 ## Language
 
-Use plain American English. Respect expertise and avoid cultural idioms.
+Writers SHOULD use plain American English.
+
+Writers SHOULD respect the reader's expertise.
+
+Writers SHOULD NOT use cultural idioms.
 
 ## Line wrapping
 
-Document one approach per markup language. Preserve existing wrapping. Apply
-consistently within files and align tooling (REQUIRED).
+Documentation SHOULD specify one wrapping approach per markup language.
+
+Existing wrapping SHOULD be preserved.
+
+Wrapping SHOULD be applied consistently within files.
+
+Tooling MUST be aligned with the documented approach.
 
 ## Links
 
-Describe stable, canonical destinations.
+Links SHOULD describe stable, canonical destinations.
 
 ## Lists
 
-Number ordered items and bullet others. Keep items parallel and capitalized.
-Use periods for sentences only. Bold lead-ins include their final period or
-key-value colon. Prefer at most two levels.
+Ordered items SHOULD be numbered, and other items bulleted.
+
+Items SHOULD be parallel and capitalized.
+
+Periods SHOULD be used for sentence items only.
+
+Bold lead-ins SHOULD include their final period or key-value colon.
+
+Lists SHOULD have at most two levels.
 
 ## Monospace
 
-Mark literal input and output without additional emphasis.
+Literal input and output SHOULD be marked as monospace, without additional
+emphasis.
 
 ## Numbers
 
-Spell out zero through nine and first through ninth. Use digits for larger
-numbers, measurements, and versions. Group thousands with commas. From a
-million use unambiguous m or bn with at most one decimal, spelling out for
-living beings. Hyphenate modifying fractions. Express absolute percentage
-differences in percentage points.
+Writers SHOULD spell out zero through nine and first through ninth.
+
+Writers SHOULD use digits for larger numbers, measurements, and versions.
+
+Thousands SHOULD be grouped with commas.
+
+From a million upward, writers SHOULD use an unambiguous m or bn, with at most
+one decimal.
+
+From a million upward, writers SHOULD spell the number out for living beings.
+
+Modifying fractions SHOULD be hyphenated.
+
+Absolute percentage differences SHOULD be expressed in percentage points.
 
 ## Placeholders
 
-Enclose replaceable values in angle brackets unless formal syntax differs.
+Replaceable values SHOULD be enclosed in angle brackets, unless a formal syntax
+differs.
 
 ## Question marks
 
-Reserve for direct questions to readers.
+Question marks SHOULD be reserved for direct questions to readers.
 
 ## Quotation marks
 
-Use straight double quotes, singles for nesting. Quote mentioned words. Keep
-external punctuation outside except in dialogue. Backticks MUST NOT appear
-inside quoted prose strings.
+Writers SHOULD use straight double quotes, with singles for nesting.
+
+Writers SHOULD quote mentioned words.
+
+External punctuation SHOULD stay outside the quotes, except in dialogue.
+
+Backticks MUST NOT appear inside quoted prose strings.
 
 ## Requirements levels
 
-Capitalize RFC 2119 keywords for requirements. Documents MUST declare their
-meanings near the start, or collections MAY do so once on the front page.
+Requirements MUST capitalize the RFC 2119 keywords.
+
+A document MUST declare the meanings of the keywords near its start.
+
+A collection of documents MAY declare them once on the front page.
 
 ## Semicolons
 
-Prefer separate sentences. Reserve for short inline list items or closely
-related clauses.
+Writers SHOULD prefer separate sentences.
+
+Semicolons SHOULD be reserved for short inline list items or closely related
+clauses.
 
 ## Sentences and paragraphs
 
-Prefer one idea per sentence. Vary lengths. Use fragments only deliberately.
+Writers SHOULD prefer one idea per sentence.
+
+Writers SHOULD vary sentence lengths.
+
+Writers SHOULD use fragments only deliberately.
 
 ## Significance claims
 
-Show importance through concrete facts.
+Writers SHOULD show importance through concrete facts.
 
 ## Split infinitives
 
-Split to avoid awkward wording.
+Writers MAY split infinitives to avoid awkward wording.
 
 ## Standards
 
-Specify versions.
+Writers SHOULD specify the version of a standard.
 
 ## Subjunctive mood
 
-Use for hypotheticals, counterfactuals, and wishes.
+Writers SHOULD use the subjunctive for hypotheticals, counterfactuals, and
+wishes.
 
 ## Tense
 
-Describe current behavior in present tense and future consequences in future
-tense.
+Writers SHOULD describe current behavior in the present tense, and future
+consequences in the future tense.
 
 ## Terminology
 
-Use one plain term per concept and maintain a glossary. Lowercase internet,
-web, website, and world wide web outside names.
+Writers SHOULD use one plain term per concept, and maintain a glossary.
+
+"internet", "web", "website".
+
+"world wide web" SHOULD be lowercase, outside names.
 
 ## "That" and "which"
 
-Use "that" for restrictive clauses and comma-delimited "which" for incidental
-information.
+Writers SHOULD use "that" for restrictive clauses.
+
+Writers SHOULD use comma-delimited "which" for incidental information.
 
 ## Titles of works
 
-Italicize standalone works in title case. Respect deliberate published
-capitalization.
+Standalone works SHOULD be italicized and in title case.
+
+Writers SHOULD respect deliberate published capitalization.
 
 ## Tone
 
-Stay factual. Avoid marketing and inflated diction.
+Writers SHOULD stay factual.
+
+Writers SHOULD NOT use marketing language or inflated diction.
 
 ## Trailing participial clauses
 
-Cut trailing -ing clauses without new facts.
+Writers SHOULD cut trailing -ing clauses that add no new facts.
 
 ## Units of measure
 
-Use consistent SI units separated from numbers by spaces except percentages and
-degrees. Add customary conversions at first mention where useful, preserving
-precision.
+Writers SHOULD use consistent SI units, separated from numbers by spaces,
+except for percentages and degrees.
+
+Writers MAY add customary conversions at first mention where useful,
+preserving precision.

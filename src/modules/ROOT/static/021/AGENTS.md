@@ -1,215 +1,448 @@
 # TS-21: HTTP APIs
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-21 for AI agents.
 
-Apply when designing, implementing, documenting, or evolving HTTP APIs. Consult
-the full standard for details, examples, and exceptions. The full standard
-takes precedence over this summary.
+Apply when designing, implementing, documenting, or evolving HTTP APIs. You
+SHOULD consult the full standard for details, examples, and exceptions. The full
+standard takes precedence over this summary.
 
-Do not invent resource ownership, authentication policies, or retry guarantees.
-Flag unclear contracts and conflicting response rules for clarification.
+You MUST NOT invent resource ownership, authentication policies, or retry
+guarantees. You SHOULD flag unclear contracts and conflicting response rules for
+clarification.
 
 Source: https://kieranpotts.com/standards/021
 -->
 
-Model resources with REST conventions and add actions where they simplify
-client integration. TS-20 covers network services generally.
+HTTP APIs SHOULD model resources with REST conventions, and add actions where
+they simplify client integration.
+
+TS-20 (Network APIs) covers network services generally.
 
 ## General design principles
 
-Prefer stateless, uniform, cacheable interactions and layered services. Full
-hypermedia navigation is optional. Keep contracts stable, discoverable,
-reusable, and independent of implementation. Services MUST respect domain
-ownership and integrate through other domains' APIs. Emit strictly conforming
-responses and prefer strict request validation.
+Interactions SHOULD be stateless, uniform, and cacheable.
+
+Services SHOULD be layered.
+
+Full hypermedia navigation is OPTIONAL.
+
+Contracts SHOULD be stable, discoverable, reusable, and independent of
+implementation.
+
+Services MUST respect domain ownership.
+
+Services MUST integrate through other domains' APIs.
+
+Services SHOULD emit strictly conforming responses.
+
+Strict request validation is RECOMMENDED.
 
 ## Authentication and authorization
 
-Implement both even internally. Secured endpoints MUST use supported schemes
-over encrypted connections. Prefer OAuth 2.0 for delegated access. Basic MAY
-suit simple internal or machine integrations. Use TLS 1.2+ for both. Prefer
-`X-Api-Key` for keys. Keys MUST expire and be revocable. Never commit outbound
-keys.
+Both authentication and authorization SHOULD be implemented, even internally.
+
+Secured endpoints MUST use supported schemes over encrypted connections.
+
+OAuth 2.0 is RECOMMENDED for delegated access.
+
+Basic authentication MAY suit simple internal or machine integrations.
+
+APIs SHOULD use TLS 1.2 or higher for both.
+
+The `X-Api-Key` header is RECOMMENDED for API keys.
+
+Keys MUST expire.
+
+Keys MUST be revocable.
+
+Outbound keys MUST NOT be committed to version control.
 
 ## Security
 
-Validate and sanitize even trusted inputs. Keep PII out of URLs and internal
-diagnostics out of errors (REQUIRED).
+APIs SHOULD validate and sanitize all inputs, even trusted ones.
+
+Personally identifiable information (PII) MUST NOT appear in URLs.
+
+Internal diagnostics MUST NOT appear in errors.
 
 ## HTTP methods
 
-Limit application methods to GET, HEAD, POST, PUT, PATCH, DELETE, and QUERY.
-Keep GET, HEAD, and QUERY side-effect free. Pair GET with bodyless HEAD. Prefer
-GET for URL-sized queries. For complex reads prefer POST unless QUERY works end
-to end. QUERY cache keys MUST include the body.
+Application methods SHOULD be limited to GET, HEAD, POST, PUT, PATCH, DELETE,
+and QUERY.
+
+GET, HEAD.
+
+QUERY MUST be free of side effects.
+
+GET SHOULD be paired with a bodyless HEAD.
+
+GET is RECOMMENDED for queries that fit in a URL.
+
+For complex reads, POST is RECOMMENDED unless QUERY works end to end.
+
+QUERY cache keys MUST include the request body.
 
 ## HTTP status codes
 
-Return only documented, appropriate statuses. Keep 204 empty. Use 406 for
-unacceptable representations, 415 for unsupported input types, and
-`Retry-After` where appropriate for 429 and 503.
+APIs SHOULD return only documented, appropriate statuses.
+
+A 204 response MUST be empty.
+
+APIs SHOULD use 406 for unacceptable representations and 415 for unsupported
+input types.
+
+APIs SHOULD include `Retry-After` where appropriate for 429 and 503.
 
 ## URLs
 
-Use SemVer (REQUIRED). Prefer `/v1/namespace/resource-types/id`,
-customer-oriented noun namespaces, lowercase hyphenated nouns, plural
-collections, and singular individual types. Document without trailing slashes,
-accepting both forms without redirects. Stay under 2048 characters including
-queries. Reject unparseably long URLs with 414.
+APIs MUST use SemVer (semantic versioning) for versions.
+
+The recommended URL form is `/v1/namespace/resource-types/id`.
+
+Namespaces SHOULD be customer-oriented nouns.
+
+Names SHOULD be lowercase, hyphenated nouns, plural for collections and
+singular for individual types.
+
+URLs SHOULD be documented without trailing slashes.
+
+Both forms SHOULD be accepted without redirects.
+
+URLs SHOULD stay under 2048 characters, including queries.
+
+APIs SHOULD reject unparseably long URLs with 414.
 
 ## Collections
 
-Exclude unauthorized resources. Partial representations are allowed. Paginate
-large sets. Validate `page` and `per_page`, defaulting to page 1 and a
-documented size. Return 200 with empty results beyond range. Preserve
-parameters in navigation links. Omit first/last links with `page_token` and
-previous on page one. Make expensive totals opt-in.
+Collections SHOULD exclude unauthorized resources.
 
-Prefer repeated singular filters. For justified plural lists, separate by
-commas and document escaping. Use `q`, `start_time`/`end_time` or
-field-specific time bounds, and `sort_by`/`sort_order`. Document sort defaults.
-Pagination recommends 400 for invalid values while collection statuses say “404
-Bad Request”.
+Collections MAY return partial representations.
 
-Prefer atomic homogeneous bulk actions with `items` and ordered results.
-Document atomicity and consistent error pointers. Partial batches suggest 200
-with item errors, conflicting with the general ban on errors in 2xx bodies. Use
-202 for asynchronous acceptance.
+Large sets SHOULD be paginated.
+
+APIs SHOULD validate `page` and `per_page`, defaulting to page 1 and a
+documented size.
+
+A page beyond the range SHOULD return 200 with empty results.
+
+Navigation links SHOULD preserve parameters.
+
+Links SHOULD omit first and last when using `page_token`, and omit previous on
+page one.
+
+Expensive totals SHOULD be opt-in.
+
+Repeated singular filters are RECOMMENDED.
+
+Where plural lists are justified, values SHOULD be separated by commas, with
+escaping documented.
+
+APIs SHOULD use `q` for search, `start_time` and `end_time` or field-specific
+time bounds, and `sort_by` and `sort_order` for sorting.
+
+Sort defaults SHOULD be documented.
+
+The standard's pagination guidance recommends 400 for invalid values, while its
+collection statuses say "404 Bad Request". The two conflict, so teams SHOULD
+clarify which applies.
+
+Atomic, homogeneous bulk actions are RECOMMENDED, with `items` and ordered
+results.
+
+APIs SHOULD document atomicity and use consistent error pointers.
+
+For partial batches, the standard suggests 200 with item errors. That
+conflicts with the general rule against errors in 2xx bodies.
+
+APIs SHOULD use 202 for asynchronous acceptance.
 
 ## Resources
 
-Use domain-owned IDs, never database sequences. Prefer globally unique UUIDs.
-Scope child lookups to parents. Return 200 when found and normally 404
-otherwise. Advertise supported byte ranges via `Accept-Ranges: bytes`.
+Resource IDs SHOULD be domain-owned.
 
-POST creation requires server IDs, PUT creation client IDs. Return 201 with the
-representation and body self link. Minimize required inputs. Ignore calculated
-fields on PUT and expect omission on POST and PATCH.
+Resource IDs MUST NOT be database sequences.
 
-PUT replaces. PATCH partially updates. Document partial, Merge Patch, or JSON
-Patch formats. Return 400 for invalid updates. Updates normally return 204,
-despite the general header guidance favoring full representations. DELETE
-requests MUST omit bodies and successful deletions MUST return 204 even on
-repeats.
+Globally unique UUIDs are RECOMMENDED.
 
-Prefer multipart form data for standalone files and return metadata. Combine
-files and related data using multipart mixed or related.
+Child lookups SHOULD be scoped to their parents.
+
+A lookup SHOULD return 200 when the resource is found, and normally 404
+otherwise.
+
+APIs SHOULD advertise supported byte ranges via `Accept-Ranges: bytes`.
+
+Creation by POST requires server-assigned IDs, and creation by PUT requires
+client-assigned IDs.
+
+Creation SHOULD return 201 with the representation and a self link in the
+body.
+
+Required inputs SHOULD be minimized.
+
+Servers SHOULD ignore calculated fields on PUT.
+
+Clients SHOULD expect them to be omitted on POST and PATCH.
+
+PUT replaces a resource, and PATCH updates it partially.
+
+APIs SHOULD document whether partial update, Merge Patch, or JSON Patch formats
+are supported.
+
+Invalid updates SHOULD return 400.
+
+Updates normally return 204. That differs from the general header guidance,
+which favors returning full representations.
+
+DELETE requests MUST omit bodies.
+
+Successful deletions MUST return 204, even on repeats.
+
+Multipart form data is RECOMMENDED for standalone files.
+
+The response SHOULD return metadata.
+
+Files and related data SHOULD be combined using multipart mixed or related.
 
 ## Sub-resources and sub-collections
 
-Prefer top-level resources. Name child types explicitly between IDs. Manage
-unique singleton components through their parent.
+Top-level resources are RECOMMENDED.
+
+Child types SHOULD be named explicitly between IDs.
+
+Unique singleton components SHOULD be managed through their parent.
 
 ## Safeness and idempotency
 
-GET, HEAD, PUT, and DELETE MUST be idempotent. Strongly prefer idempotent
-PATCH. Favor naturally repeatable operations and defer external work where
-possible.
+GET, HEAD, PUT.
 
-Key mutations as needed using unique client IDs, preferably UUIDv4 in
-`X-Request-Id`. Echo keys there. Atomically lock under SERIALIZABLE isolation.
-Return 409 for active attempts, 422 for changed inputs, and replay completed
-responses including failures. Release failed locks where appropriate.
+DELETE MUST be idempotent.
 
-Genuinely non-idempotent work requires durable phases. Commit local changes
-with recovery points between external mutations, including queue writes. Resume
-forward from checkpoints. Record indeterminate unprotected external failures as
-permanent unless explicitly safe to retry. Complete abandoned requests and reap
-old keys, initially around 72 hours.
+Idempotent PATCH is strongly RECOMMENDED.
+
+Teams SHOULD favor naturally repeatable operations, and defer external work
+where possible.
+
+Mutations SHOULD be keyed as needed, using unique client IDs, preferably
+UUIDv4, in `X-Request-Id`.
+
+Servers SHOULD echo keys in `X-Request-Id`.
+
+Servers SHOULD lock atomically under SERIALIZABLE isolation.
+
+Servers SHOULD return 409 for an active attempt with the same key, and 422 when
+inputs changed.
+
+Servers SHOULD replay completed responses, including failures.
+
+Servers SHOULD release failed locks where appropriate.
+
+Genuinely non-idempotent work requires durable phases.
+
+Local changes SHOULD be committed with recovery points between external
+mutations, including queue writes.
+
+Processing SHOULD resume forward from checkpoints.
+
+An indeterminate failure of an unprotected external call SHOULD be recorded as
+permanent, unless it is explicitly safe to retry.
+
+Servers SHOULD complete abandoned requests and reap old keys, initially after
+around 72 hours.
 
 ## Actions
 
-Use POST except GET for read-only retrieval. Prefer terminal verb-first
-lowerCamelCase names under `actions`. Namespace actions MUST stay within their
-domain. Place cross-domain actions at root. Make composite actions atomic and
-link affected resources. Reify useful histories and paginate complex POST
-searches.
+Actions SHOULD use POST, except GET for read-only retrieval.
+
+Action names SHOULD be terminal, verb-first, lowerCamelCase names under
+`actions`.
+
+Namespace actions MUST stay within their domain.
+
+Cross-domain actions SHOULD be placed at the root.
+
+Composite actions SHOULD be atomic, and link affected resources.
+
+Teams SHOULD reify useful histories, and paginate complex POST searches.
 
 ## Asynchronous operations
 
-Prefer synchronous processing. For long tasks return 202 with discoverable
-status links. On completion redirect status checks for creation via 303 and
-`Location`. Consider a shared webhook and paginated `/operations`. Operation
-GET MUST expose `status` (not_started, running, succeeded, failed),
-`create_time`, `update_time`, and progress when estimable. Optional
-cancellation via DELETE MUST be idempotent.
+Synchronous processing is RECOMMENDED.
+
+For long tasks, APIs SHOULD return 202 with discoverable status links.
+
+On completion, status checks for creation SHOULD redirect via 303 and
+`Location`.
+
+APIs MAY offer a shared webhook and a paginated `/operations` collection.
+
+An operation's GET response MUST expose `status`, which is one of
+`not_started`, `running`, `succeeded`, or `failed`, plus `create_time` and
+`update_time`, and progress when it can be estimated.
+
+Cancellation via DELETE is OPTIONAL.
+
+Where offered MUST be idempotent.
 
 ## Concurrency control
 
-Use ETags and `If-Match`, documenting omission behavior. On 412 refetch and
-reconcile with bounded retries. Honor supported `If-None-Match` with 304 for
-unchanged content.
+APIs SHOULD use ETags and `If-Match`, documenting the behavior when the header
+is omitted.
+
+On 412, clients SHOULD refetch and reconcile, with bounded retries.
+
+Servers SHOULD honor supported `If-None-Match` with 304 for unchanged content.
 
 ## Health check endpoints
 
-Prefer an unversioned root health endpoint. Return `application/health+json`
-with `status` of pass or warn for 2xx/3xx and fail for 4xx/5xx. Consider
-one-hour caching.
+An unversioned root health endpoint is RECOMMENDED.
+
+It SHOULD return `application/health+json`, with `status` of `pass` or `warn`
+for 2xx and 3xx responses, and `fail` for 4xx and 5xx responses.
+
+One-hour caching MAY be used.
 
 ## Headers
 
-Handle names case-insensitively. Include GMT Date on all responses,
-Content-Type for bodies, and UTF-8 for text. Negotiate Accept and indicate
-language. Prefer X-prefixed custom names. Forward relevant custom context
-downstream. Provide caching guidance. Keep hypermedia in bodies, never Link
-headers.
+Header names SHOULD be handled case-insensitively.
 
-Browser APIs MUST handle Origin on every applicable response and match OPTIONS
-preflights. Document supported Prefer consistency choices and defaults. Report
-applied preferences. Avoid combining minimal returns with `fields`.
+Responses SHOULD include a GMT `Date` header on all responses, `Content-Type`
+for bodies, and UTF-8 for text.
+
+APIs SHOULD negotiate `Accept` and indicate language.
+
+X-prefixed names are RECOMMENDED for custom headers.
+
+APIs SHOULD forward relevant custom context downstream.
+
+APIs SHOULD provide caching guidance.
+
+Hypermedia SHOULD be kept in bodies, not in Link headers.
+
+Browser APIs MUST handle `Origin` on every applicable response.
+
+Browser APIs MUST match OPTIONS preflights.
+
+APIs SHOULD document the supported `Prefer` consistency choices and defaults,
+and report the preferences applied.
+
+APIs SHOULD NOT combine minimal returns with `fields`.
 
 ## Payloads
 
-Prefer JSON Schema 2020-12, lower_snake_case, plural arrays, unprefixed
-booleans, uppercase underscore enum values, bounded strings and arrays, signed
-32-bit integers, and strings for decimals or larger integers. Omit absent
-fields. Keep business objects extensible. Prefer allOf and readOnly. Clients
-MUST tolerate evolving values and ignore member order.
+JSON Schema 2020-12 is RECOMMENDED.
 
-The suggested nonempty response envelope requires `resources` (possibly empty),
-grouping `items` by namespaced type. Each item needs `id`. Support attributes,
-metadata, related resources in the same container, and links with lowercase
-`rel` and absolute opaque `href`. Document expandable relations.
+Payload conventions are RECOMMENDED as follows: `lower_snake_case` names,
+plural names for arrays, booleans without prefixes, uppercase underscore enum
+values, bounded strings and arrays, signed 32-bit integers, and strings for
+decimals or larger integers.
 
-Reserve 2xx for success. Remap dependency errors. Use 400 for invalid input,
-422 for semantic failures. JSON errors need `name`, `debug_id`, and
-problem-focused `message`. Include links and provide `details` for 4xx with
-issue, value, and field (JSON Pointer or parameter name with path/query
-location). Maintain shared error catalogs, declarations, and examples. The
-error schema enforces fewer fields than the prose.
+Absent fields SHOULD be omitted.
+
+Business objects SHOULD be extensible.
+
+Schemas SHOULD prefer `allOf` and `readOnly`.
+
+Clients MUST tolerate evolving values.
+
+Clients MUST ignore member order.
+
+The suggested nonempty response envelope requires `resources`, which may be
+empty, grouping `items` by namespaced type.
+
+Each item needs an `id`.
+
+The envelope SHOULD support attributes, metadata, related resources in the
+same container, and links with a lowercase `rel` and an absolute, opaque
+`href`.
+
+Expandable relations SHOULD be documented.
+
+2xx statuses MUST be reserved for success.
+
+Dependency errors SHOULD be remapped.
+
+APIs SHOULD use 400 for invalid input and 422 for semantic failures.
+
+JSON errors MUST include `name`, `debug_id`, and a problem-focused `message`.
+
+Errors SHOULD include links.
+
+4xx errors SHOULD provide `details`, with the issue, the value, and the field,
+as a JSON Pointer or a parameter name with its path or query location.
+
+Teams SHOULD maintain shared error catalogs, declarations, and examples.
+
+The error schema enforces fewer fields than the prose describes.
 
 ## Versioning and managing breaking changes
 
-Preserve accepted values, required parameters, types, methods, statuses, and
-meanings. Add optional fields without changing defaults. Clients MUST ignore
-unknown response fields. Servers SHOULD reject unknown request fields with 400.
+Changes SHOULD preserve accepted values, required parameters, types, methods,
+statuses, and meanings.
 
-Document lifecycle (planned, beta, live, deprecated, retired). Justify breaking
-changes and release a new major with migration support. Prefer one live version
-and a published deprecation window before retirement. Unused live or deprecated
-versions MAY retire immediately. Retire superseded minors directly.
+Optional fields MAY be added, without changing defaults.
 
-Highlight deprecated elements in specifications using TS-21's `x-deprecated`
-schemas. Signal affected exchanges by custom response header. Clients MUST NOT
-act on its value. Support elements throughout the major version or until
+Clients MUST ignore unknown response fields.
+
+Servers SHOULD reject unknown request fields with 400.
+
+Teams SHOULD document the lifecycle of each version: planned, beta, live,
+deprecated, or retired.
+
+Breaking changes MUST be justified, and released as a new major version with
+migration support.
+
+One live version is RECOMMENDED, with a published deprecation window before
+retirement.
+
+Unused live or deprecated versions MAY be retired immediately.
+
+Superseded minor versions SHOULD be retired directly.
+
+Specifications SHOULD highlight deprecated elements using the `x-deprecated`
+schemas defined in TS-21.
+
+APIs SHOULD signal affected exchanges with a custom response header.
+
+Clients MUST NOT act on the value of that header.
+
+Elements SHOULD be supported throughout the major version, or until they are
 unused.
 
 ## Documentation and interface definition
 
-Document thoroughly. Version an executable interface definition alongside
-implementation. Choose design-first or verify code-generated definitions
-against behavior.
+APIs SHOULD be documented thoroughly.
+
+An executable interface definition SHOULD be versioned alongside the
+implementation.
+
+Teams SHOULD choose design-first development, or verify code-generated
+definitions against behavior.
 
 ## Common types
 
-Share types. Money requires ISO 4217 `currency_code` and string `value`. Prefer
-decimal percentage strings in percentage units. Use ISO 3166-1 alpha-2
-countries, BCP 47 languages, and international address components. Return RFC
-3339 timestamps in UTC. Never infer zones from offsets. Preserve zone-free
-local dates, YYYY-MM months, and ISO 8601 durations and intervals.
+Types SHOULD be shared.
+
+Money MUST use an ISO 4217 `currency_code` and a string `value`.
+
+Percentages SHOULD be decimal strings, in percentage units.
+
+APIs SHOULD use ISO 3166-1 alpha-2 country codes, BCP 47 language tags, and
+international address components.
+
+APIs SHOULD return RFC 3339 timestamps in UTC.
+
+Time zones MUST NOT be inferred from offsets.
+
+Zone-free local dates, `YYYY-MM` months.
+
+ISO 8601 durations and intervals SHOULD be preserved as they are.
 
 ## Alternative HTTP API styles
 
-Consider HAL, JSON:API, Siren, Ion, OData, or JSON-LD for specialized
-representations and JSON-RPC for action-heavy APIs.
+Teams MAY consider HAL, JSON:API, Siren, Ion, OData, or JSON-LD for
+specialized representations.
+
+Teams MAY consider JSON-RPC for action-heavy APIs.

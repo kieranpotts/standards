@@ -1,81 +1,146 @@
 # TS-60: GitHub Actions
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-60 for AI agents.
 
 Apply when authoring or reviewing GitHub Actions workflows, actions, and
-runners. Consult the full standard for details, examples, and exceptions. The
-full standard takes precedence over this summary.
+runners. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not assume event data, contributors, or third-party actions are trusted.
-Flag missing permissions and runner boundaries for clarification.
+You MUST NOT assume event data, contributors, or third-party actions are
+trusted. You SHOULD flag missing permissions and runner boundaries for
+clarification.
 
 Source: https://kieranpotts.com/standards/060
 -->
 
-Compose small automation units with explicit triggers and limited access.
-Review what each event can execute and which resources it can reach.
+Teams SHOULD compose small automation units, with explicit triggers and limited
+access.
+
+Teams SHOULD review what each event can execute, and which resources it can
+reach.
 
 ## YAML syntax
 
-Apply TS-30 throughout. Prefer block sequences for evolving lists such as
-trigger branches. Account for YAML punctuation in workflow expressions.
+TS-30 (YAML) SHOULD apply throughout.
+
+Block sequences are RECOMMENDED for evolving lists, such as trigger branches.
+
+Authors SHOULD account for YAML punctuation in workflow expressions.
 
 ## Designing workflows and actions
 
-Reuse actions, workflows, and templates. Choose clear, consistent workflow,
-job, and step names. Steps SHOULD have unique names. Name secrets and variables
-so their purpose is clear in context or add an adjacent explanation.
+Teams SHOULD reuse actions, workflows, and templates.
 
-Specify activity types and filters explicitly. Give each job one concern, break
-it into discrete steps, and test all trigger, condition, and dependency
-combinations. Wrap expressions in `${{ }}` even in `if` (RECOMMENDED). Leading
-`!` MUST be wrapped or escaped with quotes or parentheses.
+Workflow, job.
 
-Repository variables SHOULD have fallbacks. Scripts MUST validate secrets and
-fail the step if missing.
+Step names SHOULD be clear and consistent.
+
+Steps SHOULD have unique names.
+
+Secrets and variables SHOULD be named so that their purpose is clear in
+context, or have an adjacent explanation.
+
+Workflows SHOULD specify activity types and filters explicitly.
+
+Each job SHOULD have one concern, broken into discrete steps.
+
+Teams SHOULD test all combinations of triggers, conditions, and dependencies.
+
+Expressions SHOULD be wrapped in `${{ }}`, even in `if`.
+
+An expression with a leading `!` MUST be wrapped, or escaped with quotes or
+parentheses.
+
+Repository variables SHOULD have fallbacks.
+
+Scripts MUST validate secrets, and fail the step if they are missing.
 
 ## Performance optimization
 
-Minimize setup and dependencies. Prefer simple shell composites, then
-JavaScript, then lightweight containers where necessary. Cache dependencies and
-reusable artifacts where safe. Set appropriate job `timeout-minutes` and use
-concurrency groups to cancel superseded work, especially expensive runs
-(RECOMMENDED).
+Teams SHOULD minimize setup and dependencies.
+
+Teams SHOULD prefer simple shell composites, then JavaScript, then lightweight
+containers where necessary.
+
+Teams SHOULD cache dependencies and reusable artifacts where safe.
+
+Jobs SHOULD set an appropriate `timeout-minutes`.
+
+Concurrency groups that cancel superseded work are RECOMMENDED, especially for
+expensive runs.
 
 ## Security
 
-Sensitive values MUST use GitHub Secrets. Avoid hard-coding even privately.
-Prefer primitive values, restrict editors, rotate regularly, remove unused
-secrets, mask generated values, and check action logs and code for leaks.
-Consider automated secret detection.
+Sensitive values MUST use GitHub Secrets.
 
-Prefer OIDC for cloud access with a dedicated least-privilege role,
-repository-restricted trust, and short-lived job credentials. For
-cross-repository access, avoid classic PATs. Prefer GitHub App credentials or a
-narrowly scoped, regularly rotated fine-grained PAT. TS-60 recommends a generic
-shared account for PATs.
+Sensitive values SHOULD NOT be hard-coded, even privately.
 
-Workflows SHOULD explicitly minimize `GITHUB_TOKEN` permissions by job or
-workflow. Never pass it to untrusted software. Workflows SHOULD keep
-environment variables at step scope, widening only for sharing.
+Teams SHOULD prefer primitive values, restrict editors, rotate secrets
+regularly, remove unused secrets, mask generated values, and check action logs
+and code for leaks.
 
-Treat titles, bodies, reviews, comments, page names, commit metadata, refs, and
-labels as untrusted. Avoid direct script interpolation. Prefer JavaScript or
-container actions taking arguments. An intermediate environment variable with
-quoted shell expansion reduces risk but does not sanitize input. Scan workflow
-code (RECOMMENDED).
+Teams MAY consider automated secret detection.
 
-Teams MUST audit open source actions before use. Prefer maintained, verified
-Marketplace actions. Compare `action.yml` with implementation and pin the
-audited commit SHA.
+OIDC (OpenID Connect) is RECOMMENDED for cloud access, with a dedicated
+least-privilege role, repository-restricted trust, and short-lived job
+credentials.
 
-Disable automatic fork and outside contributor runs (RECOMMENDED). Maintainers
-MUST review external changes before triggering CI. Restrict
-`pull_request_target` to tasks such as labels and comments. It MUST NOT check
-out, build, or run repository code and SHOULD NOT save caches.
+For cross-repository access, teams SHOULD NOT use classic personal access
+tokens (PATs).
 
-Self-hosted runners MUST run private code only. Restrict to trusted users and
-private repositories. Isolate ephemeral jobs under low-privilege accounts and
-monitor them. Prefer pinned GitHub-hosted runner versions and update as they
-retire.
+GitHub App credentials, or a narrowly scoped, regularly rotated fine-grained
+PAT, are RECOMMENDED.
+
+TS-60 recommends a generic shared account for PATs.
+
+Workflows SHOULD explicitly minimize `GITHUB_TOKEN` permissions, by job or
+workflow.
+
+The `GITHUB_TOKEN` MUST NOT be passed to untrusted software.
+
+Workflows SHOULD keep environment variables at step scope, widening only for
+sharing.
+
+Titles, bodies, reviews, comments, page names, commit metadata, refs.
+
+Labels MUST be treated as untrusted.
+
+Workflows SHOULD NOT interpolate untrusted values directly into scripts.
+
+JavaScript or container actions that take arguments are RECOMMENDED.
+
+An intermediate environment variable with quoted shell expansion reduces risk,
+but does not sanitize input.
+
+Scanning workflow code is RECOMMENDED.
+
+Teams MUST audit open source actions before use.
+
+Maintained, verified Marketplace actions are RECOMMENDED.
+
+Teams SHOULD compare `action.yml` with the implementation, and pin the audited
+commit SHA.
+
+Disabling automatic runs for forks and outside contributors is RECOMMENDED.
+
+Maintainers MUST review external changes before triggering CI.
+
+`pull_request_target` SHOULD be restricted to tasks such as labels and
+comments.
+
+`pull_request_target` MUST NOT check out, build, or run repository code.
+
+`pull_request_target` SHOULD NOT save caches.
+
+Self-hosted runners MUST run private code only.
+
+Self-hosted runners SHOULD be restricted to trusted users and private
+repositories.
+
+Teams SHOULD isolate ephemeral jobs under low-privilege accounts, and monitor
+them.
+
+Pinned GitHub-hosted runner versions are RECOMMENDED, updated as they retire.

@@ -1,14 +1,16 @@
 # TS-30: YAML
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-30 for AI agents.
 
 Apply when authoring, parsing, validating, or reviewing YAML documents and
-configuration. Consult the full standard for details, examples, and exceptions.
-The full standard takes precedence over this summary.
+configuration. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not invent parser versions, implicit types, or accepted extensions. Flag
-ambiguous values and unknown schema requirements for clarification.
+You MUST NOT invent parser versions, implicit types, or accepted extensions. You
+SHOULD flag ambiguous values and unknown schema requirements for clarification.
 
 Source: https://kieranpotts.com/standards/030
 -->
@@ -17,84 +19,133 @@ YAML represents scalar values, mappings, and sequences in human-readable text.
 
 ## Overview
 
-Use YAML for hand-edited configuration, comments, and multiline text. Prefer
-alternatives for exclusively machine-generated data, strict exchange contracts,
-and machine-to-machine communication.
+YAML SHOULD be used for hand-edited configuration, comments, and multiline
+text.
+
+Alternatives are RECOMMENDED for exclusively machine-generated data, strict
+exchange contracts, and machine-to-machine communication.
 
 ## Specification and versions
 
-Write unambiguously for both YAML 1.1 and 1.2. Many parsers still apply 1.1
-implicit typing. An optional version directive immediately precedes the
-document start.
+YAML SHOULD be written unambiguously for both YAML 1.1 and 1.2, because many
+parsers still apply 1.1 implicit typing.
+
+An optional version directive immediately precedes the document start.
 
 ## File extensions
 
-Prefer .yaml for new projects. Preserve an existing .yml or .yaml convention
-consistently.
+`.yaml` is RECOMMENDED for new projects.
+
+An existing `.yml` or `.yaml` convention SHOULD be preserved consistently.
 
 ## Document structure
 
-Separate documents with `---` (REQUIRED) and prefer it even for one document.
+Documents MUST be separated with `---`.
+
+`---` SHOULD be used even for a single document.
+
 The explicit end marker `...` is rarely necessary.
 
 ## Indentation
 
-Use spaces only with consistent widths and aligned siblings (REQUIRED). Indent
-children further, preferably by two spaces. Sequence dashes MAY align with the
-parent key but deeper indentation is preferred.
+YAML MUST use spaces only, with consistent widths and aligned siblings.
+
+Children SHOULD be indented further than their parents, preferably by two
+spaces.
+
+Sequence dashes MAY align with the parent key.
+
+Deeper indentation is RECOMMENDED.
 
 ## Scalars and quoting
 
-Prefer plain identifiers. Quote strings whenever omission would alter meaning,
-including empty or whitespace strings, syntax-sensitive punctuation, numeric
-strings, null-like values, and 1.1 booleans such as `NO` and `on`. Double
-apostrophes inside single quotes. Use double quotes for backslash escapes.
+Plain identifiers are RECOMMENDED.
 
-Prefer block scalars for multiline text. A pipe preserves breaks and a
-greater-than sign folds ordinary lines. Strip trailing breaks with a minus
-suffix, keep all with plus, or clip by default.
+Strings SHOULD be quoted whenever omitting the quotes would alter their
+meaning.
+
+That includes empty or whitespace strings, syntax-sensitive punctuation,
+numeric strings, null-like values, and YAML 1.1 booleans such as `NO` and `on`.
+
+Apostrophes inside single quotes SHOULD be doubled.
+
+Double quotes SHOULD be used for backslash escapes.
+
+Block scalars are RECOMMENDED for multiline text.
+
+A pipe preserves line breaks, and a greater-than sign folds ordinary lines.
+
+A minus suffix strips trailing breaks, a plus suffix keeps them all, and the
+default clips them.
 
 ## Collections and style
 
-Prefer block style for editable mappings and sequences. Flow style MAY suit
-short, stable single-line collections. Stay consistent within each collection.
+Block style is RECOMMENDED for editable mappings and sequences.
+
+Flow style MAY suit short, stable, single-line collections.
+
+Style SHOULD stay consistent within each collection.
 
 ## Comments
 
-Start comments with a hash at line start or after whitespace. Explain reasons
-and surprising values. Keep essential data outside comments.
+Comments start with a hash at the start of a line or after whitespace.
+
+Comments SHOULD explain reasons and surprising values.
+
+Essential data SHOULD stay outside comments.
 
 ## Anchors, aliases, and merge keys
 
-Use anchors and aliases within a document for simple repetition where
-supported. Merge keys are a 1.1 convention. Local keys override inherited keys
-shallowly. Spell out sensitive settings and access controls. Consider
-templating for complex reuse.
+Anchors and aliases MAY be used within a document for simple repetition, where
+supported.
+
+Merge keys are a YAML 1.1 convention.
+
+Local keys override inherited keys, shallowly.
+
+Sensitive settings and access controls SHOULD be spelled out in full.
+
+Templating MAY be considered for complex reuse.
 
 ## Types and tags
 
-Prefer quoting to explicit tags. Unsafe tags that construct objects or invoke
-code MUST NOT occur in potentially untrusted content.
+Quoting is RECOMMENDED over explicit tags.
+
+Unsafe tags, which construct objects or invoke code, MUST NOT occur in
+potentially untrusted content.
 
 ## Schema validation
 
-Prefer JSON Schema for validating parsed structures. Reuse established schemas
-and apply the same rules in editors and CI.
+JSON Schema is RECOMMENDED for validating parsed structures.
+
+Teams SHOULD reuse established schemas, and apply the same rules in editors
+and CI.
 
 ## Security
 
-Untrusted YAML MUST use safe loading restricted to built-in scalar and
-collection types. Limit size, nesting, or alias expansion separately to bound
-resource consumption. Keep secrets outside YAML.
+Untrusted YAML MUST use safe loading, restricted to built-in scalar and
+collection types.
+
+Size, nesting, or alias expansion SHOULD be limited separately, to bound
+resource consumption.
+
+Secrets SHOULD be kept outside YAML.
 
 ## Readability and formatting
 
-Group related keys, minimize diff noise, and explain unusual decisions.
-Consider restructuring beyond four or five levels. Prefer under 80 columns
-except long values.
+Authors SHOULD group related keys, minimize diff noise, and explain unusual
+decisions.
+
+Authors MAY consider restructuring beyond four or five levels of nesting.
+
+Lines SHOULD stay under 80 columns, except for long values.
 
 ## Tooling
 
-Prefer yamllint, compatible optional formatting, YAML Language Server, and CI
-exercising runtime safe loading. Configure spaces, visible trailing whitespace,
-and one final newline.
+yamllint, compatible optional formatting, and the YAML Language Server are
+RECOMMENDED.
+
+CI that exercises runtime safe loading is RECOMMENDED.
+
+Editors SHOULD be configured with spaces, visible trailing whitespace, and one
+final newline.

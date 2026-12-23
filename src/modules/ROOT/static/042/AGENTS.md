@@ -1,86 +1,155 @@
 # TS-42: Vue
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-42 for AI agents.
 
 Apply when building, reviewing, organizing, or documenting Vue 3 components and
-shared state. Consult the full standard for details, examples, and exceptions.
-The full standard takes precedence over this summary.
+shared state. You SHOULD consult the full standard for details, examples, and
+exceptions. The full standard takes precedence over this summary.
 
-Do not invent component contracts or composable filename conventions. Flag
-missing or ambiguous project conventions for clarification.
+You MUST NOT invent component contracts or composable filename conventions. You
+SHOULD flag missing or ambiguous project conventions for clarification.
 
 Source: https://kieranpotts.com/standards/042
 -->
 
-Vue is a progressive UI framework. TS-42 assumes Vue 3 with the Composition API
-and single-file components.
+Vue is a progressive UI framework.
+
+TS-42 assumes Vue 3 with the Composition API and single-file components.
 
 ## Single-file components
 
-Prefer `.vue` files. Blocks MUST follow the order `<template>`, `<script>`,
-optional `<style>`. New components MUST use the Composition API with
-`<script setup>`. Migrated code MAY retain the Options API. Prefer `lang="ts"`
-and type-only `defineProps<T>()` and `defineEmits<T>()`.
+`.vue` files are RECOMMENDED.
+
+Blocks MUST follow the order `<template>`, `<script>`, and then an optional
+`<style>`.
+
+New components MUST use the Composition API with `<script setup>`.
+
+Migrated code MAY retain the Options API.
+
+`lang="ts"` and type-only `defineProps<T>()` and `defineEmits<T>()` are
+RECOMMENDED.
 
 ## Reactivity
 
-Prefer `ref()` even for objects and arrays. `reactive()` MAY suit fixed-shape
-objects never reassigned wholesale. Use `toRefs()` to preserve reactivity when
-destructuring.
+`ref()` is RECOMMENDED, even for objects and arrays.
+
+`reactive()` MAY suit fixed-shape objects that are never reassigned wholesale.
+
+`toRefs()` SHOULD be used to preserve reactivity when destructuring.
 
 Values derived solely from reactive state MUST use pure, cached `computed()`
-getters. Reserve watchers for effects. Prefer `watch()` for explicit sources,
-previous values or lazy execution and `watchEffect()` for immediate automatic
-tracking.
+getters.
 
-Shared stateful logic MUST use camelCase composables prefixed `use`, avoiding
-mixins. Clean up effects in `onUnmounted()` (REQUIRED). Prefer single concerns,
-named exports, options objects for multiple optional arguments, `toValue()` or
-`unref()` for plain or reactive inputs, readonly state with mutation methods and
-encapsulated third-party dependencies.
+Watchers SHOULD be reserved for effects.
+
+`watch()` is RECOMMENDED for explicit sources, previous values, or lazy
+execution.
+
+`watchEffect()` is RECOMMENDED for immediate, automatic tracking.
+
+Shared stateful logic MUST use composables, which are camelCase functions
+prefixed `use`.
+
+Mixins MUST NOT be used.
+
+Effects MUST be cleaned up in `onUnmounted()`.
+
+Composables SHOULD have a single concern, use named exports, and take an
+options object for multiple optional arguments.
+
+Composables SHOULD use `toValue()` or `unref()` to accept plain or reactive
+inputs.
+
+Composables SHOULD expose readonly state with mutation methods, and
+encapsulate third-party dependencies.
 
 ## Components
 
-Names MUST contain multiple words except root `App` and Vue built-ins. Match
-PascalCase filenames and template references. Self-close empty components.
-Prefer `Base` for presentation-only primitives.
+Component names MUST contain multiple words, except for the root `App` and Vue
+built-ins.
 
-Props MUST use camelCase in script and kebab-case in templates. Declare required
-status or defaults and prefer precise types and question-like boolean names.
-Treat props as read-only. Local edits require copying into a `ref` first.
+PascalCase filenames and template references MUST match.
 
-Communicate upward only through events declared with `defineEmits()`. Prefer
-kebab-case descriptions of what happened. Use named slots for markup and scoped
-slots for access to child data.
+Empty components SHOULD be self-closing.
 
-Every `v-for` MUST bind a stable unique `:key`. Indexes qualify only for
-provably static lists. Never combine `v-if` and `v-for` on one element. Wrap the
-condition or prefilter with `computed()`.
+The `Base` prefix is RECOMMENDED for presentation-only primitives.
+
+Props MUST use camelCase in script and kebab-case in templates.
+
+Props SHOULD declare their required status or defaults.
+
+Precise types and question-like boolean names are RECOMMENDED.
+
+Props MUST be treated as read-only.
+
+Local edits MUST first copy the prop into a `ref`.
+
+Components MUST communicate upward only through events declared with
+`defineEmits()`.
+
+Kebab-case event names that describe what happened are RECOMMENDED.
+
+Named slots SHOULD be used for markup, and scoped slots for access to child
+data.
+
+Every `v-for` MUST bind a stable, unique `:key`.
+
+Indexes qualify as keys only for provably static lists.
+
+`v-if` and `v-for` MUST NOT be combined on one element.
+
+Instead, authors SHOULD wrap the condition or prefilter with `computed()`.
 
 ## State management
 
-Keep parent-child state local. Prefer Pinia for unrelated consumers and actions
-for changes. External code MUST NOT mutate store state directly except by
-assigning a whole ref. `provide()` and `inject()` MAY supply implicit subtree
-context like themes. Provide reactive objects or refs for updates.
+Parent-child state SHOULD stay local.
+
+Pinia is RECOMMENDED for unrelated consumers, with actions for changes.
+
+External code MUST NOT mutate store state directly, except by assigning a whole
+ref.
+
+`provide()` and `inject()` MAY supply implicit subtree context, such as themes.
+
+Providers SHOULD supply reactive objects or refs, so that updates propagate.
 
 ## Filesystem
 
-Prefer `components/base/` for primitives, `components/` for reusable UI,
-`views/` for route components suffixed `View`, `router/` for routing,
-`stores/use<Name>Store.js` for stores and one composable per file in
-`composables/`. Colocate complex components with styles, tests and owned
-children. Smaller projects can use `tests/`.
+`components/base/` SHOULD hold primitives, and `components/` reusable UI.
 
-TS-42 gives conflicting composable filename guidance. Reactivity recommends
-kebab-case (`badge.ts`) while Filesystem recommends matching the camelCase
-export (`useMousePosition.js`).
+`views/` SHOULD hold route components, suffixed `View`.
+
+`router/` SHOULD hold routing.
+
+`stores/use<Name>Store.js` SHOULD hold stores.
+
+`composables/` SHOULD hold one composable per file.
+
+Complex components SHOULD be colocated with their styles, tests, and owned
+children.
+
+Smaller projects MAY use `tests/`.
+
+TS-42 gives conflicting composable filename guidance. The Reactivity guidance
+recommends kebab-case, as in `badge.ts`, while the Filesystem guidance
+recommends matching the camelCase export, as in `useMousePosition.js`.
 
 ## Component documentation
 
-Prefer Storybook Autodocs for reusable components. Configure `docgen` with
-`vue-component-meta` and the application's TypeScript settings. Each prop, event
-and slot MUST have JSDoc. Supply defaults with `withDefaults()` and declare
-dynamic slots manually in `argTypes`. Components MUST undergo Storybook
-accessibility tab checks.
+Storybook Autodocs is RECOMMENDED for reusable components.
+
+`docgen` SHOULD be configured with `vue-component-meta` and the application's
+TypeScript settings.
+
+Each prop, event.
+
+Slot MUST have JSDoc.
+
+Defaults SHOULD be supplied with `withDefaults()`, and dynamic slots declared
+manually in `argTypes`.
+
+Components MUST pass Storybook accessibility tab checks.

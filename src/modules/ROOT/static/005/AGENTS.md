@@ -1,116 +1,206 @@
 # TS-5: Application Architecture
 
+<!-- 📝 DRAFT -->
+
 <!--
 Compact version of TS-5 for AI agents.
 
 Apply when structuring a deployable application, selecting dependencies or
-defining and retiring services. Consult the full standard for details,
-examples, and exceptions. The full standard takes precedence over this summary.
+defining and retiring services. You SHOULD consult the full standard for
+details, examples, and exceptions. The full standard takes precedence over this
+summary.
 
-Do not invent service boundaries, consumers or retention obligations. Flag
-missing deployment or ownership constraints for clarification.
+You MUST NOT invent service boundaries, consumers or retention obligations. You
+SHOULD flag missing deployment or ownership constraints for clarification.
 
 Source: https://kieranpotts.com/standards/005
 -->
 
-An application deploys as one unit and may be an executable, library or service.
-Clients and servers can be separate applications. Specialist GUI architecture
-falls outside this scope.
+An application is a unit that deploys as one. It may be an executable, a
+library, or a service.
+
+Clients and servers can be separate applications.
+
+Specialist GUI architecture falls outside the scope of this standard.
 
 ## Horizontal layers
 
-Applications SHOULD use layers with dependencies pointing down. The recommended
-order from top to bottom is I/O, Kernel, Model, System and optionally Vendors.
-I/O handles external interactions. All communication between I/O and deeper
-layers MUST pass through the kernel. Keep it thin, coordinating work and
-tracking task progress while leaving domain state to the model.
+Applications SHOULD use layers with dependencies pointing down.
 
-Design model data structures first. Prefer representations that simplify logic.
-Put database, filesystem and network abstractions in System. Isolate third-party
-details in Vendors.
+The recommended order of layers, from top to bottom, is I/O, Kernel, Model,
+System, and optionally Vendors.
+
+The I/O layer handles external interactions.
+
+All communication between the I/O layer and the deeper layers MUST pass through
+the Kernel.
+
+The Kernel SHOULD be thin, coordinating work and tracking task progress while
+leaving domain state to the Model.
+
+Teams SHOULD design the Model's data structures first, preferring
+representations that simplify logic.
+
+Database, filesystem.
+
+Network abstractions SHOULD live in the System layer.
+
+Third-party details SHOULD be isolated in the Vendors layer.
 
 ## Vertical slices
 
-A modular monolith can divide layered code by capability. Modules SHOULD NOT
-call each other directly. Communicate indirectly through a system channel,
-ideally with asynchronous messages or events. This keeps extraction feasible.
+A modular monolith is a single deployable application whose layered code is
+divided by capability into modules.
+
+Modules SHOULD NOT call each other directly.
+
+Modules SHOULD communicate indirectly through a system channel, ideally with
+asynchronous messages or events. This keeps later extraction into separate
+services feasible.
 
 ## Feature flags
 
 Non-trivial applications MUST incorporate feature flags as a foundation.
-Strongly prefer deploying code independently of releasing functionality. Build
-bottom up and gate exposure at the UI. Start with a configurable mapping from
-feature names to release states, preferably environment variables. More
-sophisticated targeting enables canaries and experiments.
+
+Teams SHOULD strongly prefer deploying code independently of releasing
+functionality.
+
+Features SHOULD be built bottom up, with exposure gated at the UI.
+
+A team SHOULD start with a configurable mapping from feature names to release
+states, preferably held in environment variables.
+
+More sophisticated targeting can later enable canary releases and experiments.
 
 ## Dependencies
 
-Minimize third-party libraries and services. Each dependency, including
-framework components, MUST be justified. Review development tools too. Keep
-dependencies updated and prefer application-defined facades in Vendors.
+Teams SHOULD minimize third-party libraries and services.
+
+Each dependency, including framework components, MUST be justified.
+
+Development tools SHOULD be reviewed in the same way.
+
+Dependencies SHOULD be kept updated.
+
+Teams SHOULD prefer application-defined facades in the Vendors layer.
 
 Applications MUST degrade gracefully when external dependencies are unavailable
-or unacceptably slow. Anticipate failures, set timeouts and adapt functionality
-to preserve usable features.
+or unacceptably slow.
 
-Prefer proven technology. Consider changes for unsustainable cost, hard scaling
-limits or unmet requirements. Compare building and buying on performance, scale,
-total cost, reliability, maturity, support and interoperability. Favor portable
-open standards where otherwise equal. Pilot before broad adoption. Large
-organizations SHOULD coordinate evaluations.
+To degrade gracefully, applications SHOULD anticipate failures, set timeouts,
+and adapt functionality to preserve the features that remain usable.
+
+Teams SHOULD prefer proven technology.
+
+Teams SHOULD consider changing technology for unsustainable cost, hard scaling
+limits, or unmet requirements.
+
+A build-versus-buy decision SHOULD compare performance, scale, total cost,
+reliability, maturity, support, and interoperability.
+
+Where options are otherwise equal, teams SHOULD favor portable open standards.
+
+Teams SHOULD pilot a technology before broad adoption.
+
+Large organizations SHOULD coordinate evaluations.
 
 ## Application frameworks
 
-Framework conventions can reduce ownership costs through standardization. Choose
-a framework that closely matches the design you would reach independently, then
-follow its conventions. Limit coupling through application-owned interfaces for
-requests and framework services wherever practical.
+Framework conventions can reduce ownership costs through standardization.
+
+Teams SHOULD choose a framework that closely matches the design they would
+reach independently, and then follow its conventions.
+
+Teams SHOULD limit coupling to the framework, through application-owned
+interfaces for requests and framework services wherever practical.
 
 ## Services
 
-Start with a modular monolith until boundaries stabilize. Align independently
-deployable services with business capabilities, bounded contexts and team
-communication. Microservice interfaces MUST be defined up front and remain
-stable and backward compatible.
+Teams SHOULD start with a modular monolith until service boundaries stabilize.
 
-Treat each interface as a separate context with one shared, documented wire
-representation. Services MUST translate concepts across contexts. Avoid
-importing another service's internal model or sharing domain classes.
+Independently deployable services SHOULD align with business capabilities,
+bounded contexts, and team communication.
 
-Reactive services change state only through messages. Infrastructure MUST
-preserve order, account for lost messages and be highly available. Consider
-command-query responsibility segregation to scale reads and writes
-independently.
+Microservice interfaces MUST be defined up front.
 
-Accepting an antipattern MUST be deliberate and evidence-based. Name the
-deviation, explain rejected alternatives, bound the risk, record the decision
-and revisit it as constraints change.
+Microservice interfaces MUST remain stable and backward compatible.
+
+Each interface SHOULD be treated as a separate context, with one shared,
+documented wire representation.
+
+Services MUST translate concepts across contexts.
+
+A service SHOULD NOT import another service's internal model or share domain
+classes with it.
+
+Reactive services change state only through messages.
+
+The infrastructure behind reactive services MUST preserve message order,
+account for lost messages, and be highly available.
+
+Teams SHOULD consider command-query responsibility segregation to scale reads
+and writes independently.
+
+Accepting an antipattern MUST be deliberate and evidence-based.
+
+When accepting an antipattern, the team SHOULD name the deviation, explain the
+rejected alternatives, bound the risk, record the decision, and revisit it as
+constraints change.
 
 ## Decommissioning
 
-Replaced or obsolete services MUST be deliberately retired. Announce the plan
-early to all consumers. Identify the replacement or confirm removal with
-stakeholders. Plan archival, migration or deletion against retention
-obligations. Migrate every consumer, including batch jobs and third parties.
-Verify any replacement is live, data handled and traffic gone before shutdown.
+Replaced or obsolete services MUST be deliberately retired.
+
+The plan SHOULD be announced early to all consumers.
+
+Teams SHOULD identify the replacement, or confirm removal with stakeholders.
+
+Teams SHOULD plan archival, migration, or deletion against retention
+obligations.
+
+Every consumer MUST be migrated, including batch jobs and third parties.
+
+Before shutdown, teams SHOULD verify that any replacement is live, that data
+has been handled, and that traffic has gone.
 
 ## Programming languages
 
-Choose for the problem's mix of object-oriented and functional styles. Consider
-type safety against overhead. Large, long-lived multi-team applications using
-dynamic languages SHOULD adopt gradual typing. Match concurrency to workload.
-Check domain libraries, runtime behavior in the target environment,
-interoperability with existing systems and hiring and training costs.
+Teams SHOULD choose a language to suit the problem's mix of object-oriented and
+functional styles.
+
+Teams SHOULD weigh type safety against overhead.
+
+Large, long-lived, multi-team applications that use dynamic languages SHOULD
+adopt gradual typing.
+
+Teams SHOULD match the concurrency model to the workload.
+
+Teams SHOULD check domain libraries, runtime behavior in the target
+environment, interoperability with existing systems, and hiring and training
+costs.
 
 ## Cloud-ready design
 
-Design for cloud deployment from the outset. Favor stateless processes, one per
-container. Minimize environment differences and express unavoidable ones in
-configuration. Remove single points of failure and account for portability and
-cost.
+Teams SHOULD design for cloud deployment from the outset.
 
-Share capabilities through services and avoid duplicating another service's
-data. Design API-first even for internal use. Every API MUST have a documented
-machine-readable contract and consistent style. APIs SHOULD be versioned, serve
-all consumers and support monitoring. Front ends SHOULD use only APIs to reach
-back ends.
+Teams SHOULD favor stateless processes, one per container.
+
+Differences between environments SHOULD be minimized, and unavoidable ones
+expressed in configuration.
+
+Single points of failure SHOULD be removed.
+
+Designs SHOULD account for portability and cost.
+
+Services SHOULD share capabilities through services.
+
+Services SHOULD NOT duplicate another service's data.
+
+Teams SHOULD design API-first, even for internal use.
+
+Every API MUST have a documented, machine-readable contract and a consistent
+style.
+
+APIs SHOULD be versioned, serve all consumers, and support monitoring.
+
+Front ends SHOULD use only APIs to reach back ends.
