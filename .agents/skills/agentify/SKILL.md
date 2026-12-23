@@ -48,6 +48,9 @@ about the required parameters, prompt the user for clarification.
 - The summary MUST be free of template placeholders, unresolved AsciiDoc
   markup, and whitespace errors introduced by the edit.
 
+- The summary MUST be readable in its own right, MUST use only RFC 2119
+  requirement terms, and MUST put one point in each paragraph.
+
 - The run MUST leave all other files and the Git index unchanged.
 
 ## Step-by-step instructions
@@ -68,8 +71,8 @@ about the required parameters, prompt the user for clarification.
 
 4.  Use the opening template — see "Assets", below — to compose or check the
     title and comment. Substitute the TS number, title, tasks, scope, and a
-    specific caution about assumptions an agent might make. Use the padded 
-    number in the source URL. Include the reference implementation line only 
+    specific caution about assumptions an agent might make. Use the padded
+    number in the source URL. Include the reference implementation line only
     when the TS identifies one, resolving its URL from the source.
 
 5.  Write a short, unheaded introduction explaining the purpose and key terms.
@@ -79,8 +82,10 @@ about the required parameters, prompt the user for clarification.
 
 6.  Check the summary against the outline in both directions. Verify the
     opening, links, headings, and requirement levels against the source.
-    Review the complete file, especially for new files that Git omits from
-    the diff. Run these checks with the target number substituted.
+    Confirm that it reads standalone, uses only RFC 2119 terms, and has one
+    point per paragraph. Review the complete file, especially for new files
+    that Git omits from the diff. Run these checks with the target number
+    substituted.
 
     ```sh
     wc -w static/NNN/AGENTS.md
@@ -102,17 +107,31 @@ about the required parameters, prompt the user for clarification.
   requirements. You MUST NOT turn recommendations, examples, or agent-specific
   cautions into obligations imposed by the TS.
 
+- The summary MUST be readable in its own right. Understanding MUST NOT depend
+  on the reader being familiar with the source content. Define terms, spell
+  out acronyms on first use, and state conditions and rationale in full
+  instead of pointing the reader to the full standard for them.
+
+- You MUST express requirements using only this subset of RFC 2119: MUST,
+  MUST NOT, REQUIRED, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED,
+  MAY, and OPTIONAL. You MUST NOT use non-standard requirement phrasing, such
+  as "do not", "don't", "never", "avoid", "always", or "must not be". Rewrite
+  imperatives such as "Avoid vague terms" as "Requirements SHOULD NOT use
+  vague terms".
+
+- You MUST write one point per paragraph. When a paragraph makes two or more
+  distinct points, split it.
+
 - You SHOULD combine direct instructions with principles, rationale,
   trade-offs, and best practices. Keep concrete conventions, identifiers,
   lifecycle states, and brief examples where they help an agent apply the TS.
 
 - You SHOULD aim for less than 1,000 words, excluding the opening comment,
-  but do not trim where doing so will lose important guidelines. Scale the 
+  but do not trim where doing so will lose important guidelines. Scale the
   length to the source.
 
-- You SHOULD use short paragraphs, usually one or two sentences per section,
-  and wrap prose at about 80 columns. You MUST NOT split inline Markdown
-  constructs.
+- You SHOULD keep paragraphs short, usually one or two sentences, and wrap
+  prose at about 80 columns. You MUST NOT split inline Markdown constructs.
 
 - You MUST preserve accurate user edits and unrelated notes. You SHOULD avoid
   cosmetic churn and MUST leave an up-to-date summary untouched.
