@@ -71,6 +71,8 @@ Message-driven systems MUST be observable. The lack of a synchronous request/res
 
 Producers and consumers MUST log, at minimum, the `message_id` and `type`+ `name` of every message sent or received, together with the outcome (success, failure, retry, dead-lettered). Logging the `message_id` on both sides is what makes it possible to trace a single message's journey across a distributed system, correlating producer and consumer log entries for the same event, command, or query.
 
+Message payloads (the `data` field) often carry personally identifiable information or other private data, so they MUST NOT be logged. Where more detail is needed for debugging, log the _schema_ of the payload (its field names, types, and `spec_version`) rather than its values. See xref:057.adoc[TS-57] for the organization's general rules on what must not be sent to log output.
+
 It is RECOMMENDED to monitor, at minimum: delivery latency (time from message creation to successful delivery); the retry rate (proportion of messages requiring at least one retry); and the dead-letter rate (proportion of messages exhausting all retries). A sustained rise in any of these metrics is usually the earliest signal of a failing consumer or a degrading network path, well before the failure is otherwise noticed.
 
 Alerts SHOULD be configured for: a consumer's circuit breaker opening (see <<retries-and-circuit-breakers,Retries and circuit breakers>>); the dead-letter rate exceeding the threshold defined in the relevant SLA (see <<service-level-agreements,Service level agreements>>); and a sustained backlog in the delivery pipeline, which typically indicates that a consumer cannot keep pace with the rate of incoming messages.
