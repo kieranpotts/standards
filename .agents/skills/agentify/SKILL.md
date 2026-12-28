@@ -18,11 +18,10 @@ find details in the full standard.
 
 ## Parameters
 
-Determine the following information from the session context, the current
-working directory, and the local environment, if possible. If you're uncertain
-about the required parameters, prompt the user for clarification.
+Infer the inputs from the conversation, working directory, and environment.
+Ask the user if a required input is missing or ambiguous.
 
-- **Target codebase — REQUIRED.** The standards repository. If the current
+- **Target codebase (REQUIRED)** — The standards repository. If the current
   working directory sits inside a Git worktree, that worktree is the target.
   Otherwise identify the target repository from the session context, eg. a path
   the user named. In a bare repository with worktrees, the target is the
@@ -30,7 +29,7 @@ about the required parameters, prompt the user for clarification.
   repository, the target is its checked-out branch. The target MUST already
   exist on disk — do not clone an upstream repository.
 
-- **Target standard — REQUIRED.** Identify one TS from the request, selected
+- **Target standard (REQUIRED)** — Identify one TS from the request, selected
   file, or working directory. Use its number as `N` and its three-digit,
   zero-padded number as `NNN`, eg. `1` and `001` for TS-1.
 
@@ -154,5 +153,5 @@ about the required parameters, prompt the user for clarification.
 
 ## Assets
 
-- [Opening template](./assets/agentify/opening.md) \
-  Load in step 4 when creating or checking the summary's title and comment.
+- [Opening template](./assets/agentify/opening.md) — Load in step 4 when
+  creating or checking the summary's title and comment.

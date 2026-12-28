@@ -20,21 +20,20 @@ and the standard does not — never the reverse.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment, if possible. If you're uncertain about the required parameters,
-prompt the user for clarification.
+Infer the inputs from the conversation, working directory, and environment.
+Ask the user if a required input is missing or ambiguous.
 
-- **The target standard — REQUIRED.** One technical standard, identified as
-  `TS-<N>`. Its number zero-padded to three digits identifies its files, so
-  TS-1 is the page `src/modules/ROOT/pages/001-<slug>.adoc` plus everything
-  under `src/modules/ROOT/partials/001/`.
+- **Target standard (REQUIRED)** — One technical standard, identified as
+  `TS-<N>`. Its number zero-padded to three digits identifies its files, so TS-1
+  is the page `src/modules/ROOT/pages/001.adoc` plus everything under
+  `src/modules/ROOT/partials/001/`.
 
-- **The reference resources — REQUIRED.** A web URL, a local file, or a local
+- **Reference resources (REQUIRED)** — A web URL, a local file, or a local
   directory. For a directory, recurse through every Markdown, AsciiDoc, and
-  other plain-text file within it and its subdirectories, and treat each as
-  its own resource. Read directories with a shell command such as `cat`
-  rather than your file tools, in case they are Git-ignored and therefore
-  invisible to those tools. Follow the `URL=` path of any `.URL` file.
+  other plain-text file within it and its subdirectories, and treat each as its
+  own resource. Read directories with a shell command such as `cat` rather than
+  your file tools, in case they are Git-ignored and therefore invisible to those
+  tools. Follow the `URL=` path of any `.URL` file.
 
 ## Success criteria
 
@@ -57,10 +56,10 @@ prompt the user for clarification.
 - Every reference resource that could not be retrieved or read MUST be named
   in the report and in the unresolved section, with the actual error.
 
-- The standard's `.adoc` files MUST be unchanged, no file other than `GAPS.md`
-  MUST have been written, and nothing MUST be staged or committed.
+- `GAPS.md` MUST be the only file written, and MUST NOT be staged or committed.
+  The standard's `.adoc` files MUST be unchanged.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Resolve the target from the standard's index at
     `src/modules/ROOT/pages/index.adoc`, then check for
@@ -138,30 +137,29 @@ prompt the user for clarification.
 
 ## Edge cases
 
-- The standard is a stub, holding only a heading and a placeholder. Its scope
-  for comparison is effectively unbounded, so almost anything in the reference
-  material could be called a gap. Report this and ask the user whether to
-  proceed.
+- If the standard is a stub, holding only a heading and a placeholder, then
+  report this and ask the user whether to proceed. Its scope for comparison is
+  effectively unbounded, so almost anything in the reference material could be
+  called a gap.
 
-- Some resources were retrieved and others were not. Proceed with what you have
-  and list the failures separately in the report, rather than abandoning the
-  whole analysis.
+- If some resources were retrieved and others were not, then proceed with what
+  you have and list the failures separately in the report, rather than
+  abandoning the whole analysis.
 
-- The reference material is far broader than the standard. Where a comprehensive
-  general reference meets a narrow standard, most of the reference will be
-  out-of-scope. Say so plainly, rather than forcing out a long "missing" list.
+- If the reference material is far broader than the standard, then say plainly
+  that most of it is out-of-scope, rather than forcing out a long "missing"
+  list.
 
-- The reference material is far narrower than the standard. Most of the standard
-  will then have nothing to compare against. That is not itself a finding, and
-  should not be reported as one.
+- If the reference material is far narrower than the standard, then do not
+  report the lack of anything to compare against as a finding.
 
 ## Assets
 
-- [GAPS.md template](./assets/gap-analysis/GAPS.md) \
-  The structure to follow when writing or updating the report.
+- [GAPS.md template](./assets/gap-analysis/GAPS.md) — The structure to follow
+  when writing or updating the report.
 
 ## References
 
-- [Expanding a GitHub issue](./references/gap-analysis-github-issues.md) \
-  Read before ingesting any reference resource under
+- [Expanding a GitHub issue](./references/gap-analysis-github-issues.md) — Read
+  before ingesting any reference resource under
   `https://github.com/kieranpotts/*/issues/`.

@@ -17,9 +17,9 @@ each one against the standard. Every point is classified as one of:
 Only missing and partial items count as gaps. Out-of-scope items are recorded
 anyway, so the user can overrule the agent's scope call.
 
-A `kieranpotts/*` GitHub issue URL is treated as an index rather than a resource.
-The agent is instructed to use `gh` to pull its description, comments, and
-sub-issues, and expands it into whatever is actually linked from there,
+A `kieranpotts/*` GitHub issue URL is treated as an index rather than a
+resource. The agent is instructed to use `gh` to pull its description, comments,
+and sub-issues, and expands it into whatever is actually linked from there,
 recursing into sub-issues under the same account.
 
 For large reference material, the reading is fanned out to sub-agents, one per
@@ -29,9 +29,9 @@ needs the whole standard in context.
 
 ## Interactivity
 
-The agent is instructed to prompt for the target standard or the reference
-resources when either is unclear. It also asks before analyzing a standard that
-is still a stub.
+This skill is interactive. The agent asks for the target standard or the
+reference resources when either is unclear. It also asks before analyzing a
+standard that is still a stub.
 
 ## How to invoke
 
@@ -43,6 +43,13 @@ is still a stub.
 
 Both the target standard and the reference resources are required. The agent
 will not proceed until it can identify a single specific standard.
+
+## Outcomes
+
+You get a `GAPS.md` beside the standard, listing each gap with its source and
+where the fix belongs. The agent reports the number of gaps in each category,
+and any resource it couldn't read. It doesn't edit the standard, and it leaves
+`GAPS.md` uncommitted.
 
 ## Recommended models
 

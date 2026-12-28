@@ -19,19 +19,18 @@ separate.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment, if possible. If you're uncertain about the required parameters,
-prompt the user for clarification.
+Infer the inputs from the conversation, working directory, and environment.
+Ask the user if a required input is missing or ambiguous.
 
-- **The target standard — REQUIRED.** One technical standard, identified as
-  `TS-<N>`. Its number zero-padded to three digits identifies its files, so
-  TS-1 is the page `src/modules/ROOT/pages/001-<slug>.adoc` plus everything
-  under `src/modules/ROOT/partials/001/`. If the user does not name one, and
-  the context or the working directory already establishes a standard, treat
-  that as the target.
+- **Target standard (REQUIRED)** — One technical standard, identified as
+  `TS-<N>`. Its number zero-padded to three digits identifies its files, so TS-1
+  is the page `src/modules/ROOT/pages/001.adoc` plus everything under
+  `src/modules/ROOT/partials/001/`. If the user does not name one, and the
+  context or the working directory already establishes a standard, treat that as
+  the target.
 
-- **The tier to work — OPTIONAL.** Which tier of an existing plan to
-  remediate. If not specified, take the lowest-numbered tier that is still open.
+- **Tier to work (OPTIONAL)** — Which tier of an existing plan to remediate. If
+  not specified, take the lowest-numbered tier that is still open.
 
 ## Success criteria
 
@@ -56,11 +55,11 @@ prompt the user for clarification.
   and its results — including anything that could not be verified, and why —
   MUST be in the report back to the user.
 
-- Nothing MUST be staged or committed, and no file outside the standard's page
-  and its `src/modules/ROOT/partials/<NNN>/` directory MUST have been
-  modified. The user commits, and the user approves any wider sweep.
+- You MUST NOT stage or commit anything, and MUST NOT modify files outside the
+  standard's page and its `src/modules/ROOT/partials/<NNN>/` directory. The user
+  commits, and the user approves any wider sweep.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Resolve the target from the standards index at
     `src/modules/ROOT/pages/index.adoc`, then check for
@@ -69,7 +68,7 @@ prompt the user for clarification.
     remaining scope to the user before doing any work.
 
 2.  Read everything, in full, before reviewing anything. Read the standard's
-    page (`src/modules/ROOT/pages/<NNN>-<slug>.adoc`), every file it pulls in
+    page (`src/modules/ROOT/pages/<NNN>.adoc`), every file it pulls in
     via `include::`, and any subdirectory under `partials/<NNN>/` carrying its
     own `README.adoc`.
 
@@ -99,9 +98,9 @@ prompt the user for clarification.
     find src/modules/ROOT/partials -name '[0-9][0-9][a-z]-*.adoc'
     ```
 
-4.  Collect findings into the six categories below. Take one category at a
-    time and read the whole standard for it. Do not stop at the first defect
-    in a file. You MAY choose to delegate these tasks to sub-agents.
+4.  Collect findings into the six categories below. Take one category at a time
+    and read the whole standard for it. Do not stop at the first defect in a
+    file.
 
     1.  Contradictions. The same rule stated two ways. These are the most
         damaging defects, because a reader cannot comply with both. Look
@@ -164,26 +163,27 @@ prompt the user for clarification.
           if len(l) > 80: print(f'{fn}:{i} ({len(l)})')
       ```
 
-    - Check xref uniqueness, not existence. An xref to a title held by two
-      sections is ambiguous and resolves unpredictably. Assert exactly one
-      match:
+    - Check that every `<<id>>` cross-reference resolves to exactly one `[#id]`
+      anchor. Build `ids`, a map of each anchor to the files that define it,
+      from the page and every partial it includes.
 
       ```python
       for t in re.findall(r'<<([^>,]+?)(?:,[^>]*)?>>', text):
-          if len(heads.get(t, [])) != 1: print("PROBLEM:", t)
+          if len(ids.get(t, [])) != 1: print("PROBLEM:", t)
       ```
 
     - Resolve every `xref:`, `include::`, and `link:` target. An `xref:` to
-      another standard's page is `NNN.adoc` — confirm that file exists
-      under `pages/`. An `include::` from a page targets `partial$NNN/<file>`
-      — confirm that file exists under `partials/NNN/`. A bare relative
-      `include::` inside a partial targets a sibling in the same
-      subdirectory. A `link:` should only remain for genuinely external URLs
-      — anything pointing at another standard is a style-guide violation, not
-      a broken link, and belongs in the conventions tier. Before reporting a
-      broken reference as your own breakage, check it against a clean tree
-      (`git stash`). The repository has pre-existing broken references, and
-      attributing them to your change wastes the user's time.
+      another standard's page is `NNN.adoc` — confirm that file exists under
+      `pages/`. An `include::` from a page targets `partial$NNN/<file>` —
+      confirm that file exists under `partials/NNN/`. A bare relative
+      `include::` inside a partial targets a sibling in the same subdirectory. A
+      `link:` should only remain for genuinely external URLs — anything pointing
+      at another standard is a style-guide violation, not a broken link, and
+      belongs in the conventions tier. Before reporting a broken reference as
+      your own breakage, check it against the committed version
+      (`git show HEAD:<path>`). Do not stash the working tree. The repository
+      has pre-existing broken references, and attributing them to your change
+      wastes the user's time.
 
     - Prove a reorder moved nothing. After relocating a section, assert the
       file's word multiset is identical before and after.
@@ -208,14 +208,18 @@ prompt the user for clarification.
   elsewhere. Confirm they predate your work, report them, and leave them alone
   unless the user asks otherwise.
 
-- You MUST re-read a file you drafted earlier before editing it again. The
-  user may make further edit between tiers, and if they have trimmed your prose
-  you MUST match their wording rather than restoring your own.
+- You MUST re-read a file you drafted earlier before editing it again. The user
+  may make further edits between tiers, and if they have trimmed your prose you
+  MUST match their wording rather than restoring your own.
 
 - Edits to the standard MUST follow TS-28 and `docs/style-guide.md`, and
   `TODO.md` MUST follow TS-27.
 
-- A fix MUST NOT add a cross-reference within the standard unless it removes content that would otherwise be duplicated between two sections. Where the same material sits at length in two places, keeping it in one and cross-referencing from the other is the justified case. Pointing a reader at related material is not.
+- A fix MUST NOT add a cross-reference within the standard unless it removes
+  content that would otherwise be duplicated between two sections. Where the
+  same material sits at length in two places, keeping it in one and
+  cross-referencing from the other is the justified case. Pointing a reader at
+  related material is not.
 
 - Renaming or renumbering a file MUST use `git mv`, so Git history follows the
   file. Rename highest-numbered first, to avoid collisions. Afterwards, you
@@ -224,15 +228,15 @@ prompt the user for clarification.
 
 ## Edge cases
 
-- The standard is a stub, holding only a heading and a placeholder. There is
-  nothing to review. Report this and stop.
+- If the standard is a stub, holding only a heading and a placeholder, then
+  report this and stop. There is nothing to review.
 
-- The plan's own claims have gone stale. `TODO.md` records what was true when
-  it was written. Re-verify an item's premise before acting on it. A note saying
-  a retrofit "requires renumbering identifiers" may be wrong by the time you
-  reach it.
+- If the plan's own claims have gone stale, then re-verify an item's premise
+  before acting on it. `TODO.md` records what was true when it was written. A
+  note saying a retrofit "requires renumbering identifiers" may be wrong by the
+  time you reach it.
 
 ## Assets
 
-- [TODO.md template](./assets/deep-dive/TODO.md) \
-  The structure to follow when writing or updating the plan in step 5.
+- [TODO.md template](./assets/deep-dive/TODO.md) — The structure to follow when
+  writing or updating the plan in step 5.

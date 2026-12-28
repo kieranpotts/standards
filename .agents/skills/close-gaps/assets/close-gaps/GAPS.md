@@ -97,14 +97,12 @@ This section is guidance about the template, and does not belong in a real
 `GAPS.md`. Delete it, along with the rule above it, when copying.
 
 - The four headings above — `## Missing`, `## Partial`, `## Out-of-scope`,
-  `## Unresolved` — are the only ones a real file carries. The counting
-  script in the root `TODO.md` keys on them, so any extra heading or
-  sub-label between an item and its heading breaks the counts. All four
-  appear even when empty; a heading with nothing under it carries a
-  parenthetical saying so.
+  `## Unresolved` — are the only ones a real file carries. Don't add any other
+  heading or sub-label. All four appear even when empty; a heading with
+  nothing under it carries a parenthetical saying so.
 
 - Items come in two lengths, and both are correct. An item written directly
-  by `gap-analysis` is short — source, what is missing, and a placement
+  by a gap analysis is short — source, what is missing, and a placement
   recommendation — because that is all its template captures. An item
   **converted from the legacy format** is longer, as the first one above is,
   because the legacy file recorded `**What the source says**`, `**Gap**`,
@@ -123,6 +121,5 @@ This section is guidance about the template, and does not belong in a real
   later agent that this specific gap may belong to another standard.
 
 - An item closed by content written in a _different_ standard is ticked here
-  with a note naming that standard's file, exactly as
-  `src/modules/ROOT/partials/005/GAPS.md` does for the six gaps TS-6 closed.
+  with a note naming that standard's file.
   That only happens after the user has agreed to the split.
