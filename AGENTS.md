@@ -79,6 +79,9 @@ The language, formatting, file-naming, and content-structure conventions for
 authoring standards are defined in `docs/style-guide.md`. Those
 conventions are normative for all content under `src/`.
 
+Agents SHOULD use `tmp/` at the repository root as their scratchpad. Create
+the directory as needed. Git ignores its contents.
+
 ## Skills
 
 The `.agents/skills/` directory provides on-demand skills for managing this
