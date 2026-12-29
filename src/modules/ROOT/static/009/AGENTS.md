@@ -117,12 +117,23 @@ Only the commit header is required.
 The header SHOULD use American English and ASCII, for example
 `fix: restore session expiry`.
 
-The header SHOULD include a lowercase imperative description without terminal
-punctuation.
+The header MUST include a description in lowercase, including names and
+acronyms, that starts with a letter or a digit and does not end with a period.
+
+The description SHOULD use the imperative mood.
+
+Besides lowercase ASCII letters, digits, and spaces, the description MUST use
+only this punctuation: `` ` ' " - . , : ; / ( ) # + * _ & % = < > @ ``.
+
+Version numbers in `version` commits MAY include uppercase letters.
+
+The header MUST NOT include a Conventional Commits scope or `!` marker, as in
+`fix(parser)!: handle empty input`.
 
 The header SHOULD aim for 50 characters.
 
-The header MUST NOT exceed 72 characters.
+The header MUST NOT exceed 72 characters, except in `merge` and `revert`
+commits.
 
 Flags are appended to the header, as in `behavior: remove legacy login -
 BREAKING`.
@@ -138,7 +149,9 @@ Disposable commits SHOULD use the `TEMPORARY` flag.
 
 The `WIP` and `EXPERIMENT` flags are covered under Workflows.
 
-The optional body and footers SHOULD be separated by blank lines.
+The optional body MUST be separated from the header by a blank line.
+
+The optional footers SHOULD be separated from the preceding text by a blank line.
 
 The body SHOULD explain motivation and alternatives, in sentences wrapped at
 72 columns.
@@ -150,7 +163,7 @@ Footer parsers MUST ignore key case and preserve repeated values in order.
 
 Merge headers MAY be customized, while retaining the default bodies.
 
-A revert commit SHOULD quote the original header after `revert: `, omit the
+A revert commit SHOULD repeat the original header after `revert: `, omit the
 body, and use only a `Reverts` footer containing the original hash.
 
 ## Branches
