@@ -2,8 +2,9 @@
 
 This repository contains a set of general-purpose technical standards for
 software development, curated to support the creation of high-quality software
-products. The standards are written for a technical audience — software engineers,
-architects, and technical leads. They are reference material, not tutorials.
+products. The standards are written for a technical audience — software
+engineers, architects, and technical leads. They are reference material, not
+tutorials.
 
 Content changes MUST preserve the established document structure, writing style,
 and formatting conventions described below.
@@ -17,8 +18,9 @@ and formatting conventions described below.
 
 - **AsciiDoc** files (`.adoc`) for all standard content, arranged in a native
   [**Antora**](https://antora.org) module. This becomes a content source for
-  [kieranpotts.com](https://kieranpotts.com). See the adjacent `kieranpotts/website`
-  repository, which aggregates all the content and builds and deploys the site.
+  [kieranpotts.com](https://kieranpotts.com). See the adjacent
+  `kieranpotts/website` repository, which aggregates all the content and builds
+  and deploys the site.
 
 ## Project structure
 
@@ -63,8 +65,9 @@ that they're imported into. The images directory captures images and diagrams,
 also organized by the technical standards that use them.
 
 The `examples/` subdirectory, sometimes included under `partials/<NNN>/`, is
-reserved for standalone example files, such template reports and worked examples,
-that are referenced inline from prose, but not included via `include::` directives.
+reserved for standalone example files, such template reports and worked
+examples, that are referenced inline from prose, but not included via
+`include::` directives.
 
 The file `src/modules/ROOT/nav.adoc` defines the Antora component's navigation
 menu. It lists every standard, in numeric order.
@@ -72,6 +75,11 @@ menu. It lists every standard, in numeric order.
 Any `.adoc` file may cross-reference another, using Antora's `xref:` syntax.
 Cross-references MUST only target pages, never partials. Relative link paths,
 eg. `link:../NNN/...`, MUST NOT be used, either.
+
+## Tools
+
+- **`make format`** — Format the Markdown files, in place. To format only some
+  files, run `./run/format <file>...` directly.
 
 ## Rules
 
