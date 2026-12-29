@@ -12,6 +12,7 @@ You SHOULD flag missing or ambiguous requirements for clarification.
 
 Source: https://kieranpotts.com/standards/001
 Reference implementation: https://github.com/kieranpotts/specs
+Reference implementation for PRDs: https://github.com/kieranpotts/ideas
 -->
 
 A software requirements specification (SRS) is a document that defines the
