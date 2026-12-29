@@ -121,7 +121,8 @@ Images MUST have alternative text.
 
 Footnotes SHOULD NOT be used where broad compatibility is required.
 
-Hard breaks SHOULD be used sparingly, with a space and a trailing backslash.
+Hard breaks SHOULD be used sparingly, with a trailing backslash. A space MAY
+precede the backslash.
 
 Writers SHOULD NOT use invisible double spaces for line breaks.
 
