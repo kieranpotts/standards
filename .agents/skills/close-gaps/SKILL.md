@@ -215,7 +215,7 @@ Ask the user if a required input is missing or ambiguous.
       entry in the plain form without converting the old entries. Converting
       them is not a side effect of closing a gap. Report it.
 
-      Judge a list by what it *is*, not by where it sits. A list of the
+      Judge a list by what it _is_, not by where it sits. A list of the
       sources that fed the standard's own claims is a reference list,
       whatever the file is called. A curated reading list of books, tools,
       and further material, such as TS-54's `09-useful-links.adoc`, is not.
@@ -266,85 +266,85 @@ Ask the user if a required input is missing or ambiguous.
     new error and the date, so the next agent can see the failure is persistent
     rather than fresh.
 
-10. Update the `**Status:**` line, then verify mechanically before reporting.
-    Each check below exists because its absence has produced a false report.
+10.  Update the `**Status:**` line, then verify mechanically before reporting.
+     Each check below exists because its absence has produced a false report.
 
-    - Check that the prose you added to an `.adoc` file is hard-wrapped at 80
-      columns. Check that no line break falls inside a bold span, a link macro,
-      or an `xref:`, which can silently break its rendering. A line can exceed
-      80 columns to keep one of these whole. Table cells are not wrapped.
+     - Check that the prose you added to an `.adoc` file is hard-wrapped at 80
+       columns. Check that no line break falls inside a bold span, a link macro,
+       or an `xref:`, which can silently break its rendering. A line can exceed
+       80 columns to keep one of these whole. Table cells are not wrapped.
 
-    - Check line length in `GAPS.md` too. It is Markdown, governed by TS-27,
-      and is wrapped. Count characters, not bytes: `awk 'length>80'` counts
-      bytes, and an em dash is three bytes in UTF-8, so every em-dash line
-      reads two columns wider than it is. Use Python:
+     - Check line length in `GAPS.md` too. It is Markdown, governed by TS-27,
+       and is wrapped. Count characters, not bytes: `awk 'length>80'` counts
+       bytes, and an em dash is three bytes in UTF-8, so every em-dash line
+       reads two columns wider than it is. Use Python:
 
-      ```python
-      for i, l in enumerate(open(fn).read().split('\n'), 1):
-          if len(l) > 80: print(f'{fn}:{i} ({len(l)})')
-      ```
+       ```python
+       for i, l in enumerate(open(fn).read().split('\n'), 1):
+           if len(l) > 80: print(f'{fn}:{i} ({len(l)})')
+       ```
 
-      A line over 80 characters is only acceptable where a URL cannot be
-      broken.
+       A line over 80 characters is only acceptable where a URL cannot be
+       broken.
 
-    - Resolve every `xref:`, `include::`, and `link:` target you introduced.
-      An `xref:` to another standard's page is `NNN.adoc` — confirm that file
-      exists under `pages/`. An `include::` from a page targets
-      `partial$NNN/<file>` — confirm that file exists under `partials/NNN/`.
-      A bare relative `include::` inside a partial targets a sibling in the
-      same subdirectory. A `link:` to another standard is a style-guide
-      violation, not a broken link.
+     - Resolve every `xref:`, `include::`, and `link:` target you introduced.
+       An `xref:` to another standard's page is `NNN.adoc` — confirm that file
+       exists under `pages/`. An `include::` from a page targets
+       `partial$NNN/<file>` — confirm that file exists under `partials/NNN/`.
+       A bare relative `include::` inside a partial targets a sibling in the
+       same subdirectory. A `link:` to another standard is a style-guide
+       violation, not a broken link.
 
-      Editing a page fires one IDE diagnostic per include, of the form
-      `include file not found: .../pages/partial$NNN/01-….adoc`. Ignore
-      them. They are a plain-Asciidoctor resolver failing on Antora's
-      `partial$` resource ID, they appear for every page in the repository,
-      and no run has ever caused one.
+       Editing a page fires one IDE diagnostic per include, of the form
+       `include file not found: .../pages/partial$NNN/01-….adoc`. Ignore
+       them. They are a plain-Asciidoctor resolver failing on Antora's
+       `partial$` resource ID, they appear for every page in the repository,
+       and no run has ever caused one.
 
-    - Check that every `<<id>>` cross-reference resolves to exactly one `[#id]`
-      anchor. Search the whole merged document: the page plus every partial it
-      includes. A check built from one file misses references to an anchor in a
-      sibling partial, which is where most of them point.
+     - Check that every `<<id>>` cross-reference resolves to exactly one `[#id]`
+       anchor. Search the whole merged document: the page plus every partial it
+       includes. A check built from one file misses references to an anchor in a
+       sibling partial, which is where most of them point.
 
-      ```python
-      ids = {}            # id -> [file, ...], across page + partials
-      for f in [page] + included_partials:
-          for i in re.findall(r'\[(?:#|\[)([\w-]+)', open(f).read()):
-              ids.setdefault(i, []).append(f)
+       ```python
+       ids = {}            # id -> [file, ...], across page + partials
+       for f in [page] + included_partials:
+           for i in re.findall(r'\[(?:#|\[)([\w-]+)', open(f).read()):
+               ids.setdefault(i, []).append(f)
 
-      for f in [page] + included_partials:
-          for t in re.findall(r'<<([^>,]+?)(?:,[^>]*)?>>', open(f).read()):
-              if len(ids.get(t, [])) != 1: print("PROBLEM:", f, t)
-      ```
+       for f in [page] + included_partials:
+           for t in re.findall(r'<<([^>,]+?)(?:,[^>]*)?>>', open(f).read()):
+               if len(ids.get(t, [])) != 1: print("PROBLEM:", f, t)
+       ```
 
-    - Only if the previous two checks found a broken reference, confirm whether
-      it predates the run before reporting it as your own breakage. Prefer
-      reading the committed version — `git show HEAD:<path>` — over `git stash`.
-      The run's entire product is an uncommitted working tree, and stashing it
-      to satisfy a check is a risk taken for nothing. Where every reference
-      resolved, skip this check; there is nothing to attribute.
+     - Only if the previous two checks found a broken reference, confirm whether
+       it predates the run before reporting it as your own breakage. Prefer
+       reading the committed version — `git show HEAD:<path>` — over
+       `git stash`. The run's entire product is an uncommitted working tree, and
+       stashing it to satisfy a check is a risk taken for nothing. Where every
+       reference resolved, skip this check; there is nothing to attribute.
 
-    - Assert every partial under `partials/<NNN>/` is included exactly once by
-      the page, that the include order matches the files' numeric order, and
-      that no `.adoc` file is orphaned. The style guide forbids an included
-      file that is not on the page, and a page entry with no file.
+     - Assert every partial under `partials/<NNN>/` is included exactly once by
+       the page, that the include order matches the files' numeric order, and
+       that no `.adoc` file is orphaned. The style guide forbids an included
+       file that is not on the page, and a page entry with no file.
 
-    - Only if you renumbered a file, check the diff size against expectation.
-      Three new sections that report 2,000 changed lines mean a renumbering
-      rewrote more than intended. Investigate before proceeding. A run that only
-      extended existing partials cannot hit this, and its diff needs no such
-      scrutiny.
+     - Only if you renumbered a file, check the diff size against expectation.
+       Three new sections that report 2,000 changed lines mean a renumbering
+       rewrote more than intended. Investigate before proceeding. A run that
+       only extended existing partials cannot hit this, and its diff needs no
+       such scrutiny.
 
-    - Bound every script with `timeout 60`, and prefer `while IFS= read -r`
-      over `for x in $(...)`, which word-splits on spaces and silently
-      corrupts multi-word values.
+     - Bound every script with `timeout 60`, and prefer `while IFS= read -r`
+       over `for x in $(...)`, which word-splits on spaces and silently
+       corrupts multi-word values.
 
-11. Report: which items were closed and what was written for each, which were
-    withdrawn or needed no change, what remains open in the file, the
-    out-of-scope items awaiting the user's decision, and any unresolved
-    resource that failed to fetch again.
+11.  Report: which items were closed and what was written for each, which were
+     withdrawn or needed no change, what remains open in the file, the
+     out-of-scope items awaiting the user's decision, and any unresolved
+     resource that failed to fetch again.
 
-    Then stop. The user reviews the working tree and commits.
+     Then stop. The user reviews the working tree and commits.
 
 ## Rules
 

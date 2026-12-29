@@ -151,7 +151,8 @@ The `WIP` and `EXPERIMENT` flags are covered under Workflows.
 
 The optional body MUST be separated from the header by a blank line.
 
-The optional footers SHOULD be separated from the preceding text by a blank line.
+The optional footers SHOULD be separated from the preceding text by a blank
+line.
 
 The body SHOULD explain motivation and alternatives, in sentences wrapped at
 72 columns.

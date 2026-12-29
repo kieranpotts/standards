@@ -3,9 +3,9 @@
 Read this when a reference resource is a URL matching
 `https://github.com/kieranpotts/<repo>/issues/<number>`.
 
-An issue under `kieranpotts/*` SHOULD NOT itself be treated as reference material,
-but rather as an index of reference material. The real resources are the URLs
-and attachments named in the issue's description, its comments, and its
+An issue under `kieranpotts/*` SHOULD NOT itself be treated as reference
+material, but rather as an index of reference material. The real resources are
+the URLs and attachments named in the issue's description, its comments, and its
 sub-issues.
 
 Follow the below steps to extract information from a GitHub issue.

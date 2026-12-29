@@ -20,17 +20,17 @@ end of every tier — it is the first thing a resuming agent reads.
 
 ## Priority order
 
-1. **Correctness.** Contradictions and factual errors. A reader cannot comply
-   with a standard that says two incompatible things.
+1.  **Correctness.** Contradictions and factual errors. A reader cannot comply
+    with a standard that says two incompatible things.
 
-2. **Coherence.** Structural problems. Structure must settle before content is
-   added to it.
+2.  **Coherence.** Structural problems. Structure must settle before content is
+    added to it.
 
-3. **Completeness.** Coverage gaps. Filled into a structure that has stopped
-   moving.
+3.  **Completeness.** Coverage gaps. Filled into a structure that has stopped
+    moving.
 
-4. **Conventions.** Style-guide conformance. Last, because content edits
-   invalidate cosmetic fixes made too early.
+4.  **Conventions.** Style-guide conformance. Last, because content edits
+    invalidate cosmetic fixes made too early.
 
 ## 1. Contradictions
 

@@ -9,10 +9,10 @@ first, for a human to read and judge before any of them are acted on.
 
 The tiers are:
 
-1. **Correctness.** Contradictions within the standard.
-2. **Coherence.** Structure, rather than content.
-3. **Completeness.** Gaps in the content.
-4. **Conventions.** Cosmetic fixes.
+1.  **Correctness.** Contradictions within the standard.
+2.  **Coherence.** Structure, rather than content.
+3.  **Completeness.** Gaps in the content.
+4.  **Conventions.** Cosmetic fixes.
 
 ## Interactivity
 

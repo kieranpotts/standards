@@ -101,11 +101,11 @@ A much longer proposal SHOULD be split.
 The recommended order of an RFC's content is below. An RFC MAY deliberately
 omit or add sections.
 
-1. Establish objective context and scope.
-2. List goals and explicit non-goals.
-3. Explain the design from overview to detail.
-4. Weigh serious alternatives. Every rejection MUST have reasons.
-5. Address cross-cutting obligations, linking companion RFCs if appropriate.
+1.  Establish objective context and scope.
+2.  List goals and explicit non-goals.
+3.  Explain the design from overview to detail.
+4.  Weigh serious alternatives. Every rejection MUST have reasons.
+5.  Address cross-cutting obligations, linking companion RFCs if appropriate.
 
 Each RFC SHOULD be classified as covering one of: architecture, process,
 technology, or tooling.
