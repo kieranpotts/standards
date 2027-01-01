@@ -100,6 +100,9 @@ A repository SHOULD be deleted only for a positive reason.
 
 ## Commits
 
+The commit log is the source of truth for how a codebase evolved, and it often
+outlasts issue trackers and decision logs.
+
 Commits SHOULD be small, stable, atomic changes that include relevant tests.
 
 Commits SHOULD separate concerns and layers, unless stability requires a larger
@@ -107,20 +110,49 @@ change.
 
 Every commit MUST have exactly one type.
 
-The types are `behavior`, `quality`, `fix`, `step`, `refactor`, `style`,
-`maintenance`, `chore`, `version`, `merge`, and `revert`.
+The types are:
+
+- `behavior`: adds, changes, deprecates, or removes user-facing behavior.
+- `quality`: changes a runtime quality that is measurable from outside the
+  system, such as latency, throughput, or security.
+- `fix`: resolves a bug, regression, vulnerability, or incident.
+- `step`: completes part of a larger change, with no user-facing effect yet.
+- `refactor`: improves internal design or structure, preserving behavior and
+  qualities.
+- `style`: changes presentation only, such as whitespace or line wrapping.
+- `maintenance`: upkeep, such as dependency, CI, test, or documentation changes.
+- `chore`: housekeeping too small to track as an issue.
+- `version`: prepares a numbered release.
+- `merge`: records an explicit merge.
+- `revert`: reverts an earlier commit.
 
 Non-executable repositories MAY add `create`, `update`, and `delete`.
 
-Only the commit header is required.
+A message has a header, an optional body, and optional footers:
 
-The header SHOULD use American English and ASCII, for example
-`fix: restore session expiry`.
+```txt
+<type>: <description>[ - <flag>]
+
+[<body>]
+
+[<footers>]
+```
+
+Only the header is REQUIRED.
+
+Commit messages SHOULD use American English and US-ASCII characters.
+
+The type and description MUST be separated by a colon and exactly one space, for
+example `fix: restore session expiry`.
 
 The header MUST include a description in lowercase, including names and
 acronyms, that starts with a letter or a digit and does not end with a period.
 
-The description SHOULD use the imperative mood.
+The description SHOULD use the imperative mood and present tense, completing the
+sentence "If applied, this commit will …".
+
+The description SHOULD start with a verb, although a `fix` MAY name only the
+problem and a `version` MAY give only the version number.
 
 Besides lowercase ASCII letters, digits, and spaces, the description MUST use
 only this punctuation: `` ` ' " - . , : ; / ( ) # + * _ & % = < > @ ``.
@@ -135,13 +167,24 @@ The header SHOULD aim for 50 characters.
 The header MUST NOT exceed 72 characters, except in `merge` and `revert`
 commits.
 
-Flags are appended to the header, as in `behavior: remove legacy login -
-BREAKING`.
+Issue numbers SHOULD NOT appear in the header.
+
+Headers SHOULD make `git log --oneline` a readable summary of the history.
+
+A header MAY end with an uppercase flag after a spaced hyphen, as in
+`behavior: remove legacy login - BREAKING`.
+
+The standard flags are `BREAKING`, `INCOMPAT`, `WIP`, `EXPERIMENT`, and
+`TEMPORARY`, and projects MAY add others.
 
 An external breaking change that requires user communication MUST carry the
 `BREAKING` flag.
 
-An internal incompatibility SHOULD be marked `INCOMPAT`.
+An internal incompatibility, such as a changed function signature, SHOULD be
+marked `INCOMPAT`.
+
+The body of a `BREAKING` or `INCOMPAT` commit SHOULD describe the change, why
+the interface had to break, and the consequences.
 
 Callers SHOULD be updated together.
 
@@ -154,11 +197,33 @@ The optional body MUST be separated from the header by a blank line.
 The optional footers SHOULD be separated from the preceding text by a blank
 line.
 
-The body SHOULD explain motivation and alternatives, in sentences wrapped at
-72 columns.
+The body SHOULD explain motivation, context, rejected alternatives, and
+deliberate omissions that the diff cannot convey.
 
-Issues SHOULD be referenced in footers, using full URLs where there is no
-tracker integration.
+The body SHOULD NOT repeat what Git records, such as the list of changed files.
+
+The body SHOULD use full sentences, in paragraphs separated by blank lines.
+
+The body MAY include Markdown-style bullet lists, with hanging indents.
+
+Body lines SHOULD NOT exceed 72 characters.
+
+Each footer has the form `<key>: <value>`, on its own line.
+
+It is RECOMMENDED to capitalize only the first word of a footer key, as in
+`Reviewed-by`.
+
+It is RECOMMENDED to cross-reference relevant issues and PRs in footers.
+
+`Closes` conventionally closes the issue when the commit reaches the default
+branch, where the hosting provider supports it, whereas `Refs` only references
+it.
+
+The `Closes` key SHOULD be repeated for each issue, because providers typically
+close only one issue per keyword.
+
+Where the issue tracker is not integrated with the repository host, issue
+references SHOULD use full URLs.
 
 Footer parsers MUST ignore key case and preserve repeated values in order.
 
